@@ -833,4 +833,10 @@ ZH = {
 '«Ya regresamos» está en pantalla. Si pones «Ya casi iniciamos», se quita «Ya regresamos».\n\n¿Continuar?': '“马上回来”正在屏幕上。如果显示“马上开始”，“马上回来”会被移除。\n\n继续吗？',
 '«Ya casi iniciamos» está en pantalla. Si pones «Ya regresamos», se quita «Ya casi iniciamos».\n\n¿Continuar?': '“马上开始”正在屏幕上。如果显示“马上回来”，“马上开始”会被移除。\n\n继续吗？',
 '⚠ Activo, pero falta su fuente': '⚠ 已打开，但缺少来源',
+'🎠 Carrusel (se mueven solas)': '🎠 轮播（自动滚动）',
+'↕ Vertical (suben)': '↕ 垂直（向上）',
+'↔ Horizontal (de derecha a izquierda)': '↔ 水平（从右到左）',
+'Se ven': '显示数量',
+'{0} s por meta': '每个目标 {0} 秒',
+'🎠 Las metas pasan solas y sin brincos: la que va saliendo se desvanece en la orilla y la que va entrando aparece poco a poco. Cuando terminan, vuelven a empezar sin que se note.': '🎠 目标会自动平滑滚动：离开的在边缘渐隐，进入的逐渐出现。播完后会无缝重新开始。',
 }

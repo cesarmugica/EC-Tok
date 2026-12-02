@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "5.3.3"
+APP_VERSION = "5.4.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -141,6 +141,8 @@ DEFAULT_CONFIG: dict = {
     "likers": {"count": 5, "title": "Top likes"},
     # Metas de acción: lista fija (hasta 10) de imagen + texto, ej. «🌌 Baile con canto»
     "actions": {"title": "", "layout": "side", "cols": 4, "gap": 2, "bg": 0, "size": 100, "circle": False, "items": [],
+                # 5.4.0 🎠 carrusel: las metas pasan solas en una fila (vertical u horizontal), con las orillas desvanecidas
+                "carousel": False, "car_dir": "v", "car_show": 5, "car_speed": 3,
                 # colores: vacío = el de siempre (título en el color de acento, texto blanco con sombra)
                 "title_color": "", "title_outline": "", "text_color": "", "text_outline": ""},
     "likes_rule_added": True,
@@ -733,6 +735,12 @@ def clean_config(data: dict) -> dict:
         a["size"] = int(_num(actions.get("size"), a["size"], 40, 250))
         if isinstance(actions.get("circle"), bool):
             a["circle"] = actions["circle"]
+        if isinstance(actions.get("carousel"), bool):
+            a["carousel"] = actions["carousel"]
+        if actions.get("car_dir") in ("v", "h"):
+            a["car_dir"] = actions["car_dir"]
+        a["car_show"] = int(_num(actions.get("car_show"), a.get("car_show", 5), 3, 9))
+        a["car_speed"] = round(_num(actions.get("car_speed"), a.get("car_speed", 3), 1, 15), 1)
         for key in ("title_color", "title_outline", "text_color", "text_outline"):
             if key in actions:
                 value = str(actions.get(key) or "")

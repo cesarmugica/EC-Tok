@@ -214,6 +214,16 @@
   #actions .st .tx { margin-top: calc(var(--au) * -.28); padding: calc(var(--au) * .05) calc(var(--au) * .38); border-radius: calc(var(--au) * .4); background: rgba(20,20,20,.82);
     border: calc(var(--au) * .07) solid #E9B949; font-size: calc(var(--au) * .5); font-weight: 800; white-space: pre-line; text-align: center; line-height: 1.15; max-width: 60vw; position: relative; }
   /* cuadrícula: N columnas de regalos, imagen arriba y su etiqueta abajo (recomendado hasta 6×6) */
+  /* 🎠 carrusel (5.4.0): las metas pasan solas, sin brincos, y se desvanecen en las orillas */
+  #actions .car { overflow: hidden; --fade: 20%;
+    -webkit-mask-image: linear-gradient(var(--cdir, to bottom), transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
+            mask-image: linear-gradient(var(--cdir, to bottom), transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%); }
+  #actions .car .trk { display: flex; flex-direction: column; gap: calc(var(--au) * .18 * var(--agap, 1)); will-change: transform; }
+  #actions.stack .car .trk { gap: calc(var(--au) * .12 * var(--agap, 1)); align-items: center; }
+  #actions .car.h { --cdir: to right; }
+  #actions .car.h .trk { flex-direction: row; align-items: center; width: max-content; }
+  #actions .car.go .trk { animation: carmove var(--cdur) linear infinite; }
+  @keyframes carmove { from { transform: translate(0, 0); } to { transform: translate(var(--cx, 0), var(--cy, 0)); } }
   #actions.grid .gr { display: grid; grid-template-columns: repeat(var(--cols, 4), auto); gap: calc(var(--au) * .18 * var(--agap, 1)) calc(var(--au) * .22 * var(--agap, 1)); justify-content: center; }
   #actions.grid .st img, #actions.grid .st .ph { width: calc(var(--au) * 1.7); height: calc(var(--au) * 1.7); }
   #actions.grid .st .tx { font-size: calc(var(--au) * .36); max-width: calc(var(--au) * 4.2); margin-top: calc(var(--au) * -.2); }
@@ -838,8 +848,26 @@
     const paint = (color, outline) => (color ? `color:${color};` : '') + (outline ? `text-shadow:${ring(outline)};` : ''); box.style.setProperty('--asz', (a.size || 100) / 100);
     const items = (a.items || []).filter(i => i.url || i.text);
     const tStyle = paint(a.title_color, a.title_outline), xStyle = paint(a.text_color, a.text_outline);
-    box.innerHTML = (a.title ? `<h1 class="${a.title_outline ? '' : 'shadow'}" style="${tStyle}">${esc(a.title)}</h1>` : '') + (grid ? '<div class="gr">' : '') + items.map(i =>
-      `<div class="${stack ? 'st' : 'side'}">${i.url ? `<img src="${esc(i.url)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;ph&quot;>🎁</div>'">` : '<div class="ph">🎁</div>'}${i.text ? `<span class="tx ${a.text_outline ? '' : 'shadow'}" style="${xStyle}">${esc(i.text)}</span>` : ''}</div>`).join('') + (grid ? '</div>' : '');
+    const one = i => `<div class="${stack ? 'st' : 'side'}">${i.url ? `<img src="${esc(i.url)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;ph&quot;>🎁</div>'">` : '<div class="ph">🎁</div>'}${i.text ? `<span class="tx ${a.text_outline ? '' : 'shadow'}" style="${xStyle}">${esc(i.text)}</span>` : ''}</div>`;
+    const title = a.title ? `<h1 class="${a.title_outline ? '' : 'shadow'}" style="${tStyle}">${esc(a.title)}</h1>` : '';
+    const car = a.carousel && !grid && items.length > 1;
+    if (car) {  // 🎠 la lista se repite para que nunca se vea el final; se mueve una lista completa y vuelve a empezar sin que se note
+      const show = Math.max(3, Math.min(9, a.car_show || 5)), reps = Math.max(2, Math.ceil(show / items.length) + 1);
+      box.innerHTML = title + `<div class="car ${a.car_dir === 'h' ? 'h' : 'v'}"><div class="trk">${Array(reps).fill(items.map(one).join('')).join('')}</div></div>`;
+      requestAnimationFrame(() => fitCarousel(box, items.length, show, a.car_dir === 'h', a.car_speed || 3));
+    } else box.innerHTML = title + (grid ? '<div class="gr">' : '') + items.map(one).join('') + (grid ? '</div>' : '');
+  }
+  function fitCarousel(box, n, show, horiz, speed) {
+    const car = box.querySelector('.car'), kids = car && car.querySelector('.trk').children; if (!kids || kids.length <= n) return;
+    const pos = el => horiz ? el.offsetLeft : el.offsetTop;
+    const dist = pos(kids[n]) - pos(kids[0]); if (dist <= 0) return setTimeout(() => fitCarousel(box, n, show, horiz, speed), 200);
+    const pitch = dist / n, gap = pitch - (horiz ? kids[0].offsetWidth : kids[0].offsetHeight);
+    const size = pitch * show - gap;  // se ven «show» metas; la de cada orilla, desvanecida
+    if (horiz) { car.style.width = size + 'px'; car.style.height = ''; } else { car.style.height = size + 'px'; car.style.width = ''; }
+    car.style.setProperty('--fade', Math.min(45, 100 / show * 0.9) + '%');
+    car.style.setProperty(horiz ? '--cx' : '--cy', -dist + 'px'); car.style.setProperty(horiz ? '--cy' : '--cx', '0px');
+    car.style.setProperty('--cdur', (n * speed) + 's');
+    car.classList.add('go');
   }
 
   // ---------- animaciones (una a la vez, en fila) ----------

@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 5.4.0
+- 🎠 **Metas de acción en carrusel** (Metas y top › 🎯 Metas de acción › Diseño: «🎠 Carrusel»): las metas pasan solas en una fila, **vertical** (suben) u **horizontal** (de derecha a izquierda), **sin brincos**: se mueven continuo, la que sale se desvanece en la orilla y la que entra aparece poco a poco. Al terminar la lista vuelve a empezar sin que se note.
+  - Eliges cuántas se ven a la vez (3 a 9, 5 por defecto) y la velocidad (segundos por meta). Funciona con los dos estilos (texto a la derecha o abajo), colores, tamaño y fondo. Hasta 48 metas.
+
 ## 5.3.3
 - ✨ «Ya casi iniciamos» ahora **se desintegra** al quitarla (sola 5 s después de llegar a 0, con su tecla o con el botón): el título y el reloj se deshacen en polvo brillante que sube, las fotitos de la sala de espera salen volando y todo se desvanece (2 s). Antes desaparecía de golpe.
 

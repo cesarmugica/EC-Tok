@@ -833,4 +833,10 @@ T = {
 '«Ya regresamos» está en pantalla. Si pones «Ya casi iniciamos», se quita «Ya regresamos».\n\n¿Continuar?': ('“Be right back” is on screen. If you show “Starting soon”, “Be right back” is removed.\n\nContinue?', '«Já voltamos» está na tela. Se você colocar «Já vamos começar», «Já voltamos» sai.\n\nContinuar?'),
 '«Ya casi iniciamos» está en pantalla. Si pones «Ya regresamos», se quita «Ya casi iniciamos».\n\n¿Continuar?': ('“Starting soon” is on screen. If you show “Be right back”, “Starting soon” is removed.\n\nContinue?', '«Já vamos começar» está na tela. Se você colocar «Já voltamos», «Já vamos começar» sai.\n\nContinuar?'),
 '⚠ Activo, pero falta su fuente': ('⚠ On, but its source is missing', '⚠ Ativo, mas falta a fonte'),
+'🎠 Carrusel (se mueven solas)': ('🎠 Carousel (they move by themselves)', '🎠 Carrossel (se movem sozinhas)'),
+'↕ Vertical (suben)': ('↕ Vertical (moving up)', '↕ Vertical (sobem)'),
+'↔ Horizontal (de derecha a izquierda)': ('↔ Horizontal (right to left)', '↔ Horizontal (da direita para a esquerda)'),
+'Se ven': ('Visible', 'Visíveis'),
+'{0} s por meta': ('{0} s per goal', '{0} s por meta'),
+'🎠 Las metas pasan solas y sin brincos: la que va saliendo se desvanece en la orilla y la que va entrando aparece poco a poco. Cuando terminan, vuelven a empezar sin que se note.': ('🎠 The goals glide by on their own, without jumps: the one leaving fades out at the edge and the one coming in fades in. When they finish, they start over seamlessly.', '🎠 As metas passam sozinhas e sem pulos: a que está saindo some na borda e a que está entrando aparece aos poucos. Quando terminam, recomeçam sem que se perceba.'),
 }
