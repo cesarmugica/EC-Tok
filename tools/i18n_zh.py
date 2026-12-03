@@ -901,4 +901,5 @@ ZH = {
 '📌 Hacer flotante': '📌 浮动窗口',
 'Abre esta misma lista en una ventanita que se queda encima de LIVE Studio': '在一个保持在 LIVE Studio 之上的小窗口中打开这个列表',
 '📘 Cómo empezar': '📘 入门指南',
+'💜 Staff EC-Tok': '💜 EC-Tok 团队',
 }

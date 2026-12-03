@@ -50,4 +50,11 @@ G = {
         "<b>Something doesn't show?</b> Check that the source is added in LIVE Studio, that its checkbox is on in EC-Tok and that EC-Tok is connected (green dot at the top). If a source stays blank after an update, close and reopen LIVE Studio.",
     ],
     "note": "💡 If you were already using EC-Tok, your checkboxes stayed as you had them: nothing was turned off.",
+    'staff_tab': '💜 EC-Tok Staff',
+    'staff_title': '💜 EC-Tok Staff',
+    'staff_intro': 'EC-Tok is the result of a collaboration between a group of people who, with their experience and knowledge in:',
+    'staff_list': ['Live streaming', 'Using the TikTok LIVE Studio platform', 'Streaming formats (dance, contests, personal, singing…)', 'Animation and graphic design', 'Technology development and programming'],
+    'staff_after': ['have contributed enormously to improving EC-Tok in every new version.', 'Every idea, every test in a real LIVE and every “this could be better” has become a new feature. Thanks to them EC-Tok is easier, smoother and made to fit those who stream every day.', "EC-Tok is <b>free and always will be</b>. If you like it, the best way to support us is to follow the Staff on TikTok, recommend EC-Tok and tell us what you'd like it to do next."],
+    'staff_people': 'Who we are',
+    'staff_follow': 'View on TikTok',
 }

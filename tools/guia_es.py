@@ -50,4 +50,11 @@ G = {
         "<b>¿Algo no sale?</b> Revisa: que la fuente esté agregada en LIVE Studio, que su casilla esté prendida en EC-Tok y que EC-Tok esté conectado (punto verde arriba). Si una fuente se queda en blanco después de actualizar, cierra y vuelve a abrir LIVE Studio.",
     ],
     "note": "💡 Si ya usabas EC-Tok, tus casillas se quedaron como las tenías: nada se apagó.",
+    'staff_tab': '💜 Staff EC-Tok',
+    'staff_title': '💜 Staff EC-Tok',
+    'staff_intro': 'EC-Tok es resultado de la colaboración de un grupo de personas que, con su experiencia y conocimiento en:',
+    'staff_list': ['Transmisiones en vivo', 'Uso de la plataforma TikTok LIVE Studio', 'Modalidades de transmisión (baile, concursos, personal, canto…)', 'Animación y diseño gráfico', 'Desarrollo tecnológico y programación'],
+    'staff_after': ['han contribuido enormemente a la mejora de EC-Tok en cada nueva versión.', 'Cada idea, cada prueba en un live real y cada «esto se podría hacer mejor» se ha convertido en una función nueva. Gracias a ellos EC-Tok es más fácil, más fluido y hecho a la medida de quienes transmiten todos los días.', 'EC-Tok es <b>gratis y siempre lo será</b>. Si te gusta, la mejor forma de apoyarnos es seguir al Staff en TikTok, recomendar EC-Tok y contarnos qué te gustaría que hiciera después.'],
+    'staff_people': 'Quiénes somos',
+    'staff_follow': 'Ver en TikTok',
 }

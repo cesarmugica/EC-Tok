@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 5.9.0
+- 💜 **Nueva página «Staff EC-Tok»** (después de ⚙ Ajustes): quiénes hacen EC-Tok y en qué aportan (transmisiones en vivo, TikTok LIVE Studio, modalidades de transmisión, animación y diseño, desarrollo y programación), con el Staff en orden alfabético y su enlace a TikTok. En los 4 idiomas.
+- 💜 Nueva en el Staff: **@admeeli** (también en el pie de página).
+
 ## 5.8.1
 - 📘 «Cómo empezar»: el paso a paso ahora empieza por las fuentes más sencillas (🏆 Top donadores, ❤️ Top likes y 🎯 Meta de likes) y después sigue con Animaciones, Alertas y las demás.
 
