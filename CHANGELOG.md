@@ -1,5 +1,8 @@
 # Cambios de EC-Tok
 
+## 5.8.1
+- 📘 «Cómo empezar»: el paso a paso ahora empieza por las fuentes más sencillas (🏆 Top donadores, ❤️ Top likes y 🎯 Meta de likes) y después sigue con Animaciones, Alertas y las demás.
+
 ## 5.8.0
 - 🗂 **Pestañas en 2 renglones**, todas del mismo ancho y alto, cada una con su borde redondeado y una línea entre renglones: arriba 🔴 En vivo, 🔔 Alertas, 🎬 Animaciones, 🔊 Sonidos, 🗣 Voz, 🎯 Metas y top; abajo 🧪 Entorno de prueba, 📘 Cómo empezar, ⚙ Ajustes.
 - 📘 **Nueva página «Cómo empezar»** (en los 4 idiomas): qué es EC-Tok y por qué es fácil, qué hace cada cosa, advertencias (RAM, eventos que se juntan, internet, derechos de autor, sonido doble…), recomendaciones y el paso a paso (agregar las fuentes en LIVE Studio, darles tamaño con una prueba y Alt + arrastrar para recortar, prender una cosa a la vez, conectar).

@@ -42,7 +42,7 @@ G = {
     ],
     "steps_title": "🛠 Passo a passo",
     "steps": [
-        "<b>Adicione as fontes no TikTok LIVE Studio.</b> Em 🔴 Ao vivo › 📺 «Colocar os alertas na sua live» copie cada endereço (📋). No LIVE Studio: «➕ Adicionar fonte» → «Link» e cole. Comece com <b>🔔 Alertas</b> e <b>🎬 Animações</b>; as outras, quando for usar.",
+        "<b>Adicione as fontes no TikTok LIVE Studio.</b> Em 🔴 Ao vivo › 📺 «Colocar os alertas na sua live» copie cada endereço (📋). No LIVE Studio: «➕ Adicionar fonte» → «Link» e cole. Comece pelas mais simples: <b>🏆 Top doadores</b>, <b>❤️ Top curtidas</b> e a <b>🎯 Meta de curtidas</b> (toques). Depois você pode seguir com <b>🎬 Animações</b>, <b>🔔 Alertas</b> e as outras, quando for usar.",
         "<b>Dê tamanho a elas.</b> No 🧪 Ambiente de teste mande um teste para aparecer algo na fonte. No LIVE Studio <b>puxe o canto</b> da fonte para aumentar ou diminuir e <b>recorte</b> com <b>Alt + arrastar a borda</b>. Coloque onde quiser na sua tela.",
         "<b>Ligue uma coisa de cada vez.</b> Em 🔔 Alertas ligue, por exemplo, «Presentes» e teste. Depois vá em 🎬 Animações › Animações automáticas e ligue as que quiser, uma por uma, testando cada uma. Assim você vê o que sai em cada evento e evita que se acumulem.",
         "<b>Conecte sua live.</b> Em 🔴 Ao vivo escreva seu @usuário e clique em «▶ Conectar». Você pode conectar antes de começar: o EC-Tok espera e se conecta sozinho assim que você inicia.",

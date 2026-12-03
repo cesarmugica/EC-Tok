@@ -42,7 +42,7 @@ G = {
     ],
     "steps_title": "🛠 Paso a paso",
     "steps": [
-        "<b>Agrega las fuentes en TikTok LIVE Studio.</b> En 🔴 En vivo › 📺 «Poner las alertas en tu live» copia cada dirección (📋). En LIVE Studio: «➕ Agregar fuente» → «Enlace (Link)» y pégala. Empieza con <b>🔔 Alertas</b> y <b>🎬 Animaciones</b>; las demás, cuando las vayas a usar.",
+        "<b>Agrega las fuentes en TikTok LIVE Studio.</b> En 🔴 En vivo › 📺 «Poner las alertas en tu live» copia cada dirección (📋). En LIVE Studio: «➕ Agregar fuente» → «Enlace (Link)» y pégala. Empieza por las más sencillas: <b>🏆 Top donadores</b>, <b>❤️ Top likes</b> y la <b>🎯 Meta de likes</b> (taps). Luego puedes seguir con <b>🎬 Animaciones</b>, <b>🔔 Alertas</b> y las demás, cuando las vayas a usar.",
         "<b>Dales tamaño.</b> En 🧪 Entorno de prueba manda una prueba para que en la fuente salga algo. En LIVE Studio <b>jala la esquina</b> de la fuente para agrandarla o achicarla, y <b>recorta</b> con <b>Alt + arrastrar el borde</b>. Acomódala donde quieras en tu pantalla.",
         "<b>Prende una cosa a la vez.</b> En 🔔 Alertas prende, por ejemplo, «Regalos» y pruébala. Luego ve a 🎬 Animaciones › Animaciones automáticas y prende las que quieras, una por una, probando cada una. Así ves qué sale con cada evento y evitas que se te junten.",
         "<b>Conecta tu live.</b> En 🔴 En vivo escribe tu @usuario y dale «▶ Conectar». Puedes conectarte antes de empezar: EC-Tok espera y se conecta solo en cuanto inicias.",

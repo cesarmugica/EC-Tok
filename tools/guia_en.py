@@ -42,7 +42,7 @@ G = {
     ],
     "steps_title": "🛠 Step by step",
     "steps": [
-        "<b>Add the sources in TikTok LIVE Studio.</b> In 🔴 Live › 📺 “Put the alerts on your LIVE” copy each address (📋). In LIVE Studio: “➕ Add source” → “Link” and paste it. Start with <b>🔔 Alerts</b> and <b>🎬 Animations</b>; the rest, when you're going to use them.",
+        "<b>Add the sources in TikTok LIVE Studio.</b> In 🔴 Live › 📺 “Put the alerts on your LIVE” copy each address (📋). In LIVE Studio: “➕ Add source” → “Link” and paste it. Start with the simplest ones: <b>🏆 Top gifters</b>, <b>❤️ Top likes</b> and the <b>🎯 Likes goal</b> (taps). Then you can continue with <b>🎬 Animations</b>, <b>🔔 Alerts</b> and the rest, when you're going to use them.",
         "<b>Give them a size.</b> In 🧪 Test environment send a test so something shows in the source. In LIVE Studio <b>drag the corner</b> of the source to make it bigger or smaller, and <b>crop</b> with <b>Alt + drag the edge</b>. Place it wherever you want on your screen.",
         "<b>Turn on one thing at a time.</b> In 🔔 Alerts turn on, for example, “Gifts” and test it. Then go to 🎬 Animations › Automatic animations and turn on the ones you want, one by one, testing each. That way you see what shows on each event and avoid them piling up.",
         "<b>Connect your LIVE.</b> In 🔴 Live type your @username and click “▶ Connect”. You can connect before starting: EC-Tok waits and connects by itself as soon as you go live.",
