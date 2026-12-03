@@ -906,4 +906,6 @@ ZH = {
 'Colombia': '哥伦比亚',
 'Brasil': '巴西',
 'Color de las canciones': '歌曲颜色',
+'Color de «Pide tu canción»': '“点歌方式”文字颜色',
+'Color de cómo se pide': '点歌格式颜色',
 }

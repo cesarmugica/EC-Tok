@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "5.9.3"
+APP_VERSION = "5.9.4"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -145,7 +145,8 @@ DEFAULT_CONFIG: dict = {
     "songs": {"on": True, "prefix": "⭐", "max": 10, "show": 5, "one_per_user": True, "title": "🎵 Canciones pedidas", "show_user": True,
               "bg": 60, "font": "system", "color": "#FFFFFF", "outline": False, "outline_color": "#000000", "size": 100,
               "motion": "static", "speed": 3, "how": True, "ontop": True,
-              "title_color": "", "title_outline": ""},  # 5.9.3: color del título ("" = el de siempre)  # how: abajo dice cómo pedir («⭐ * Canción - Cantante»)  # 5.4.1: fondo de las barras de metas (0 = transparente … 100 = oscuro sólido)
+              "title_color": "", "title_outline": "",  # 5.9.3: color del título ("" = el de siempre)
+              "how_color": "", "how_outline": "", "fmt_color": "", "fmt_outline": ""},  # 5.9.4: «Pide tu canción:» y «⭐ * Canción - Cantante»  # how: abajo dice cómo pedir («⭐ * Canción - Cantante»)  # 5.4.1: fondo de las barras de metas (0 = transparente … 100 = oscuro sólido)
     "top": {"count": 5, "title": "Top donadores", "bg": 72},  # bg: fondo del cuadro, 0 = transparente … 100 = oscuro sólido (5.4.1)
     "likers": {"count": 5, "title": "Top likes", "bg": 72},
     # Metas de acción: lista fija (hasta 10) de imagen + texto, ej. «🌌 Baile con canto»
@@ -748,7 +749,7 @@ def clean_config(data: dict) -> dict:
         for k in ("color", "outline_color"):
             if isinstance(songs.get(k), str) and HEX.fullmatch(songs[k]):
                 o[k] = songs[k].upper()
-        for k in ("title_color", "title_outline"):
+        for k in ("title_color", "title_outline", "how_color", "how_outline", "fmt_color", "fmt_outline"):
             if k in songs:
                 v = str(songs.get(k) or "")
                 o[k] = v.upper() if HEX.fullmatch(v) else ""

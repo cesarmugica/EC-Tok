@@ -1,5 +1,8 @@
 # Cambios de EC-Tok
 
+## 5.9.4
+- 🎵 Canciones pedidas: también puedes cambiar el color de **«Pide tu canción:»** y, por separado, el de **cómo se pide** («⭐ * Canción - Cantante»), con estilos listos o tu letra y orilla, para que no se confundan con otros elementos de tu live.
+
 ## 5.9.3
 - 🎵 Canciones pedidas: ahora puedes cambiar el **color del título** (estilos listos como en Metas de acción, o tu letra y orilla). El color de abajo ahora dice «Color de las canciones».
 

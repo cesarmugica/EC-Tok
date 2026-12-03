@@ -906,4 +906,6 @@ T = {
 'Colombia': ('Colombia', 'Colômbia'),
 'Brasil': ('Brazil', 'Brasil'),
 'Color de las canciones': ('Song color', 'Cor das músicas'),
+'Color de «Pide tu canción»': ('“Request your song” color', 'Cor de «Peça sua música»'),
+'Color de cómo se pide': ('Color of how to request', 'Cor de como pedir'),
 }

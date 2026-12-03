@@ -886,7 +886,8 @@
     if (!list.length) inner = `<div class="empty ${o.outline ? '' : 'shadow'}">${esc(L[4])}</div>`;
     else if (moving) { const reps = Math.max(2, Math.ceil(show / list.length) + 1); inner = `<div class="car ${horiz ? 'h' : 'v'}"><div class="trk">${Array(reps).fill(list.map(row).join('')).join('')}</div></div>`; }
     else inner = `<div class="trk">${list.slice(0, show).map(row).join('')}</div>`;
-    const how = o.how ? `<div class="how ${o.outline ? '' : 'shadow'}">${esc(L[0])} <b>${esc(o.prefix || '⭐')} * ${esc(L[1])} - ${esc(L[2])}</b></div>` : '';
+    const pnt = (c, ol) => (c ? `color:${c};` : '') + (ol ? `text-shadow:${ring(ol)};` : '');
+    const how = o.how ? `<div class="how ${o.how_outline || o.fmt_outline ? '' : 'shadow'}"><span style="${pnt(o.how_color, o.how_outline)}">${esc(L[0])}</span> <b style="${pnt(o.fmt_color, o.fmt_outline)}">${esc(o.prefix || '⭐')} * ${esc(L[1])} - ${esc(L[2])}</b></div>` : '';
     const tSt = (o.title_color ? `color:${o.title_color};` : '') + (o.title_outline ? `text-shadow:${ring(o.title_outline)};` : '');
     box.innerHTML = `<div class="songbox" style="${boxBg(o.bg ?? 60)};${txt}">${o.title ? `<h1 class="${o.title_outline ? '' : 'shadow'}" style="${tSt}">${esc(o.title)}</h1>` : ''}${inner}${how}</div>`;
     if (moving) requestAnimationFrame(() => fitSongCarousel(box, list.length, show, horiz, o.speed || 3));
