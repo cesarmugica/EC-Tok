@@ -1,5 +1,8 @@
 # Cambios de EC-Tok
 
+## 5.7.1
+- 🎵 Canciones pedidas (Metas y top): los colores (letra, «con orilla» y color de la orilla) quedan juntos en su renglón, y nuevo botón **«👁 Ver con canciones de ejemplo»** para ver en la vista previa cómo se va a ver la lista llena (no toca tu lista real).
+
 ## 5.7.0
 - 🎵 **Nuevo: Canciones pedidas.** Tus espectadores piden escribiendo en el chat **tu emoji + * + canción - cantante** (por ejemplo `⭐ * Tití me preguntó - Bad Bunny`; el emoji lo eliges tú). EC-Tok la agrega a la lista.
   - **Su propia fuente** (🎵 Canciones pedidas, en «Poner las alertas en tu live»): numeradas, con quién la pidió y abajo cómo pedir. Fondo de transparente a oscuro, tipo de letra, color, orilla y su color, tamaño; **fija o en carrusel** (vertical u horizontal, como las metas de acción). Por defecto: guarda 10, se ven 5.

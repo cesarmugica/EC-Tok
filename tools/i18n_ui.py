@@ -896,4 +896,6 @@ T = {
 'Buscar si hay una versión nueva de EC-Tok': ('Check if there is a new version of EC-Tok', 'Procurar se há uma versão nova do EC-Tok'),
 '🔄 Para buscar una versión nueva usa el botón <b>«🔄 Buscar actualización»</b> de arriba (junto al idioma). Si hay una, aparece arriba un aviso con el botón «Actualizar».': ('🔄 To look for a new version use the <b>“🔄 Check for updates”</b> button at the top (next to the language). If there is one, a notice with the “Update” button appears at the top.', '🔄 Para procurar uma versão nova use o botão <b>«🔄 Procurar atualização»</b> lá em cima (ao lado do idioma). Se houver, aparece em cima um aviso com o botão «Atualizar».'),
 '🆕 Hay una versión nueva: {0}': ('🆕 A new version is available: {0}', '🆕 Há uma versão nova: {0}'),
+'👁 Ver con canciones de ejemplo': ('👁 Preview with sample songs', '👁 Ver com músicas de exemplo'),
+'📋 Ver mi lista real': ('📋 See my real list', '📋 Ver minha lista real'),
 }

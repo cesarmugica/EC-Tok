@@ -869,7 +869,12 @@
     pt: ['Peça sua música:', 'Música', 'Cantor', 'pedida por', 'Ainda não há músicas pedidas.'],
     zh: ['点歌方式：', '歌名', '歌手', '点歌人', '还没有人点歌。']};
   let songList = [];
+  // 👁 vista previa de la ventana con canciones de ejemplo (&demo=1): no toca la lista real
+  const SONG_DEMO = [['Tití Me Preguntó', 'Bad Bunny', 'Ana López'], ['La Bachata', 'Manuel Turizo', 'DJ Pepe'], ['Ella Baila Sola', 'Eslabón Armado', 'La Chula'],
+    ['Flowers', 'Miley Cyrus', 'carlitos_mx'], ['Provenza', 'Karol G', 'maria.fer'], ['Monotonía', 'Shakira', 'El Compa'], ['Hey Mor', 'Ozuna', 'Sofi'],
+    ['Despacito', 'Luis Fonsi', 'Leo'], ['Amorfoda', 'Bad Bunny', 'Valeria'], ['Si Antes Te Hubiera Conocido', 'Karol G', 'Juanito']].map(([song, artist, user]) => ({song, artist, user}));
   function drawSongs() {
+    if (params.has('demo')) songList = SONG_DEMO.slice(0, Math.max(1, (cfg && cfg.songs_cfg && cfg.songs_cfg.max) || 10));
     if (!which.includes('songs') || !cfg || !cfg.songs_cfg) return;
     const o = cfg.songs_cfg, box = $('#songs'), L = SONG_TXT[cfg.lang] || SONG_TXT.es;
     const ring = c => { const r = []; for (let g = 0; g < 360; g += 30) r.push(`${(Math.cos(g * Math.PI / 180) * 0.06).toFixed(3)}em ${(Math.sin(g * Math.PI / 180) * 0.06).toFixed(3)}em 0 ${c}`); return r.join(',') + ',0 .1em .25em rgba(0,0,0,.5)'; };

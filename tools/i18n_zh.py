@@ -896,4 +896,6 @@ ZH = {
 'Buscar si hay una versión nueva de EC-Tok': '检查是否有新版本的 EC-Tok',
 '🔄 Para buscar una versión nueva usa el botón <b>«🔄 Buscar actualización»</b> de arriba (junto al idioma). Si hay una, aparece arriba un aviso con el botón «Actualizar».': '🔄 要查找新版本，请使用顶部（语言旁边）的 <b>“🔄 检查更新”</b> 按钮。如果有新版本，顶部会出现带“更新”按钮的提示。',
 '🆕 Hay una versión nueva: {0}': '🆕 有新版本：{0}',
+'👁 Ver con canciones de ejemplo': '👁 用示例歌曲预览',
+'📋 Ver mi lista real': '📋 查看我的真实列表',
 }
