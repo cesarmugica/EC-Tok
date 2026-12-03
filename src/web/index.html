@@ -1868,8 +1868,9 @@
   }
   $('#songFloat').addEventListener('click', () => api('/api/songs/window', {}).catch(err => notify(t(err.message))));
   $('#songDemo').addEventListener('click', () => {  // vista previa con canciones de ejemplo (no toca tu lista real)
-    const f = $('#previewSongs'), demo = !f.src.includes('demo=1');
-    f.src = '/overlay?w=songs&size=26' + (demo ? '&demo=1' : '');
+    // la vista previa se recarga al cambiar de pestaña: lo que manda es data-src (así el botón y la vista previa nunca se contradicen)
+    const f = $('#previewSongs'), demo = !f.dataset.src.includes('demo=1');
+    f.dataset.src = '/overlay?w=songs&size=26' + (demo ? '&demo=1' : ''); loadPreviews();
     $('#songDemo').textContent = demo ? t('📋 Ver mi lista real') : t('👁 Ver con canciones de ejemplo');
   });
   $('#songEmojis').addEventListener('click', e => { const b = e.target.closest('[data-emoji]'); if (!b) return; cfg.songs.prefix = b.dataset.emoji; fillSongs(); save(); });
@@ -1904,7 +1905,7 @@
     const base = `http://localtest.me:${port}/overlay?w=`;
     const list = [[t('🔔 Alertas'), base + 'alerts'], [t('🎬 Animaciones'), base + 'anim'], [t('🎯 Metas'), base + 'goal'], [t('🏆 Top donadores'), base + 'top'], [t('❤️ Top likes'), base + 'likes'], [t('🎯 Metas de acción'), base + 'actions'], [t('🌟 Especiales'), base + 'special'], [t('☕ Ya regresamos'), base + 'brb'], [t('🚀 Ya casi iniciamos'), base + 'soon'], [t('🎵 Canciones pedidas'), base + 'songs']];
     $('#urls').innerHTML = $('#simUrls').innerHTML = list.map(([n, u]) => `<div class="url"><b>${n}</b><code>${esc(u)}</code><button type="button" class="secondary small" data-copy="${esc(u)}">${t('📋 Copiar')}</button></div>`).join('');
-    $('#previewAlerts').dataset.src = '/overlay?w=alerts,anim&size=22&preview=1'; $('#previewGoal').dataset.src = '/overlay?w=goal&size=26'; $('#previewSongs').dataset.src = '/overlay?w=songs&size=26'; $('#previewTop').dataset.src = '/overlay?w=top&size=26'; $('#previewLikers').dataset.src = '/overlay?w=likes&size=26'; $('#previewActions').dataset.src = '/overlay?w=actions&size=26&preview=1';
+    $('#previewAlerts').dataset.src = '/overlay?w=alerts,anim&size=22&preview=1'; $('#previewGoal').dataset.src = '/overlay?w=goal&size=26'; $('#previewSongs').dataset.src = '/overlay?w=songs&size=26' + ($('#previewSongs').dataset.src?.includes('demo=1') ? '&demo=1' : ''); $('#previewTop').dataset.src = '/overlay?w=top&size=26'; $('#previewLikers').dataset.src = '/overlay?w=likes&size=26'; $('#previewActions').dataset.src = '/overlay?w=actions&size=26&preview=1';
     loadPreviews();
   }
   for (const box of ['#urls', '#simUrls']) $(box).addEventListener('click', async e => {

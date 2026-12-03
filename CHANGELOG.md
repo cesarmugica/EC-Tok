@@ -1,5 +1,8 @@
 # Cambios de EC-Tok
 
+## 5.9.5
+- 🎵 Canciones pedidas: arreglado «👁 Ver con canciones de ejemplo». Al cambiar de pestaña, la vista previa regresaba a la lista real (vacía) mientras el botón seguía diciendo «Ver mi lista real»; ahora el botón y la vista previa siempre coinciden.
+
 ## 5.9.4
 - 🎵 Canciones pedidas: también puedes cambiar el color de **«Pide tu canción:»** y, por separado, el de **cómo se pide** («⭐ * Canción - Cantante»), con estilos listos o tu letra y orilla, para que no se confundan con otros elementos de tu live.
 
