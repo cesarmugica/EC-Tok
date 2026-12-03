@@ -1,5 +1,11 @@
 # Cambios de EC-Tok
 
+## 5.8.0
+- 🗂 **Pestañas en 2 renglones**, todas del mismo ancho y alto, cada una con su borde redondeado y una línea entre renglones: arriba 🔴 En vivo, 🔔 Alertas, 🎬 Animaciones, 🔊 Sonidos, 🗣 Voz, 🎯 Metas y top; abajo 🧪 Entorno de prueba, 📘 Cómo empezar, ⚙ Ajustes.
+- 📘 **Nueva página «Cómo empezar»** (en los 4 idiomas): qué es EC-Tok y por qué es fácil, qué hace cada cosa, advertencias (RAM, eventos que se juntan, internet, derechos de autor, sonido doble…), recomendaciones y el paso a paso (agregar las fuentes en LIVE Studio, darles tamaño con una prueba y Alt + arrastrar para recortar, prender una cosa a la vez, conectar).
+- 🆕 **Instalaciones nuevas** traen las alertas (Regalos, Follows, Compartir) y todas las animaciones automáticas **apagadas**, para prenderlas una a una. A quien ya usa EC-Tok no se le cambia nada.
+- 🔄 «Buscar actualización»: el aviso («✓ Estás al día», «🆕 Hay una versión nueva…») sale a un lado del botón, en el mismo renglón que el idioma.
+
 ## 5.7.3
 - 📌 El botón «Hacer flotante» ahora muestra su ícono en Windows 10 (antes salía un cuadrito). La ventanita de canciones se abre con un ancho cómodo (ya no corta «📌 Encima» ni sale barra de lado) y del alto justo.
 

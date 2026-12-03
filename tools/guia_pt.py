@@ -1,0 +1,53 @@
+"""📘 «Como começar» (português do Brasil)."""
+
+G = {
+    "title": "📘 Como começar",
+    "intro": [
+        "<b>O EC-Tok parece muita coisa, mas é fácil.</b> Ele junta num só app tudo o que uma live precisa: alertas, animações, sons, uma voz que lê o chat, metas, tops, metas de ação, músicas pedidas, live de dança e mais.",
+        "A grande vantagem: <b>tudo é controlado por este painel</b>. Você adiciona as fontes no TikTok LIVE Studio <b>uma única vez</b> e não precisa mais ficar ligando e desligando fontes lá: aqui você decide o que aparece, quando e como. Por isso é tão fluido.",
+        "Para não sobrecarregar você, uma instalação nova vem com os alertas e as animações automáticas <b>desligados</b>. Siga os passos abaixo e vá ligando uma coisa de cada vez.",
+    ],
+    "what_title": "🧩 O que cada coisa faz",
+    "what": [
+        ["🔔 Alertas", "O cartaz que aparece quando alguém manda presente, segue, compartilha, a cada N curtidas ou manda um presente especial. Cada um pode ser cartaz <b>ou</b> animação."],
+        ["🎬 Animações", "Personagens e efeitos na sua live. <b>Automáticas</b>: saem sozinhas com um evento (um follow, um presente de 1.000 💎…). <b>Acesso rápido</b>: botões (ou Ctrl+Alt+tecla) para você lançar. <b>Especiais</b>: seus próprios vídeos com som. Aqui também estão «☕ Já voltamos» e «🚀 Já vamos começar»."],
+        ["🔊 Sons", "Um som quando algo acontece (um presente, um follow…) e a 🎛 mesa de sons para você tocar ao vivo."],
+        ["🗣 Voz (ler chat)", "Uma voz lê os comentários, os presentes ou os follows na sua live."],
+        ["🎯 Metas", "Barras que enchem (curtidas, diamantes, follows…). Ao completar, brilham, sai confete e uma animação."],
+        ["🏆 Top doadores e ❤️ Top curtidas", "Quem mais te deu presentes e quem mais curtiu nesta live."],
+        ["🎯 Metas de ação", "Sua lista fixa de «o que eu faço se você mandar…» (ex. «Dança com canto»), fixa, em grade ou em carrossel."],
+        ["🎵 Músicas pedidas", "Seus espectadores pedem músicas no chat (⭐ * Música - Cantor) e você vai tocando."],
+        ["💃 Live de dança", "Para lives com várias dançarinas: barra de ativação, batalhas 1vs1, turnos e relógios."],
+        ["🧪 Ambiente de teste", "Simula uma live cheia de presentes, curtidas e follows para ver como tudo fica <b>sem estar ao vivo</b>."],
+    ],
+    "warn_title": "⚠️ Avisos",
+    "warn": [
+        "<b>O EC-Tok precisa ficar aberto a live toda.</b> Se você fechar, suas fontes ficam vazias (sua live continua normal).",
+        "<b>Cada fonte usa memória (RAM) e processador</b>: é uma pequena página web dentro do LIVE Studio. Adicione só as fontes que você vai usar de verdade. As animações em vídeo do banco premium pesam mais que as de fábrica; em computadores simples use poucas ao mesmo tempo.",
+        "<b>Várias coisas podem responder ao mesmo evento</b>: um único presente pode lançar um alerta, uma animação automática e um som. Não se atrapalham, mas aparecem juntos e sua tela pode ficar poluída. Melhor escolher um por evento.",
+        "<b>Internet:</b> o EC-Tok só lê os eventos da sua live; usa pouquíssima internet e não afeta sua transmissão. A única coisa pesada é baixar o banco de animações (uns 180 MB, uma única vez).",
+        "<b>Os eventos demoram alguns segundos</b> para chegar (o TikTok manda com 1 a 3 segundos de atraso). É normal.",
+        "<b>A conexão usa um serviço gratuito</b> (Euler Stream) com limite de conexões por hora. Se aparecer que você chegou ao limite, espere um pouco ou coloque sua chave gratuita em ⚙ Ajustes.",
+        "<b>Música e direitos autorais:</b> se você tocar músicas pedidas ou vídeos com música comercial, o TikTok pode silenciar ou encerrar sua live.",
+        "<b>Som duplo:</b> se o EC-Tok toca pelo seu computador e você também liga «Habilitar áudio» na fonte, você ouve duas vezes. Veja ⚙ Ajustes › 🔈 Áudio.",
+    ],
+    "rec_title": "✅ Recomendações",
+    "rec": [
+        "Logo depois de instalar, <b>atualize para a última versão</b> com «🔄 Procurar atualização» (em cima, ao lado do idioma).",
+        "<b>Baixe o banco de animações premium</b>: 🎬 Animações › 🗂 Banco de animações › 📥 Baixar.",
+        "<b>Teste tudo antes da sua live</b> no 🧪 Ambiente de teste.",
+        "Escolha o <b>idioma do EC-Tok</b> e o <b>idioma da sua live</b> (⚙ Ajustes › 🌐 Idiomas).",
+        "<b>Imprima suas teclas de acesso rápido</b> (🔴 Ao vivo › 🖨) e deixe à mão.",
+        "Se você usa a mesa de sons ou as músicas pedidas, abra como <b>janela flutuante</b>: elas ficam acima do LIVE Studio.",
+    ],
+    "steps_title": "🛠 Passo a passo",
+    "steps": [
+        "<b>Adicione as fontes no TikTok LIVE Studio.</b> Em 🔴 Ao vivo › 📺 «Colocar os alertas na sua live» copie cada endereço (📋). No LIVE Studio: «➕ Adicionar fonte» → «Link» e cole. Comece com <b>🔔 Alertas</b> e <b>🎬 Animações</b>; as outras, quando for usar.",
+        "<b>Dê tamanho a elas.</b> No 🧪 Ambiente de teste mande um teste para aparecer algo na fonte. No LIVE Studio <b>puxe o canto</b> da fonte para aumentar ou diminuir e <b>recorte</b> com <b>Alt + arrastar a borda</b>. Coloque onde quiser na sua tela.",
+        "<b>Ligue uma coisa de cada vez.</b> Em 🔔 Alertas ligue, por exemplo, «Presentes» e teste. Depois vá em 🎬 Animações › Animações automáticas e ligue as que quiser, uma por uma, testando cada uma. Assim você vê o que sai em cada evento e evita que se acumulem.",
+        "<b>Conecte sua live.</b> Em 🔴 Ao vivo escreva seu @usuário e clique em «▶ Conectar». Você pode conectar antes de começar: o EC-Tok espera e se conecta sozinho assim que você inicia.",
+        "<b>Durante a live</b> use os botões de acesso rápido (ou Ctrl+Alt+tecla), «🚀 Já vamos começar», «☕ Já voltamos» e a mesa de sons.",
+        "<b>Algo não aparece?</b> Confira se a fonte está adicionada no LIVE Studio, se a casinha está ligada no EC-Tok e se o EC-Tok está conectado (ponto verde em cima). Se uma fonte ficar em branco depois de atualizar, feche e abra de novo o LIVE Studio.",
+    ],
+    "note": "💡 Se você já usava o EC-Tok, suas casinhas ficaram como estavam: nada foi desligado.",
+}

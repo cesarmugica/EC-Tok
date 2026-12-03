@@ -1,0 +1,53 @@
+"""📘 «Getting started» (English)."""
+
+G = {
+    "title": "📘 Getting started",
+    "intro": [
+        "<b>EC-Tok looks like a lot, but it's easy.</b> It puts everything a LIVE needs in one app: alerts, animations, sounds, a voice that reads the chat, goals, top lists, action goals, song requests, dance lives and more.",
+        "The big advantage: <b>everything is controlled from this panel</b>. You add the sources in TikTok LIVE Studio <b>only once</b> and you no longer have to turn sources on and off there: here you decide what shows, when and how. That's why it's so smooth.",
+        "So it doesn't overwhelm you, a new install comes with alerts and automatic animations <b>turned off</b>. Follow the steps below and turn things on one at a time.",
+    ],
+    "what_title": "🧩 What each thing does",
+    "what": [
+        ["🔔 Alerts", "The banner that shows when someone sends a gift, follows, shares, every N likes or sends a special gift. Each one can be a banner <b>or</b> an animation."],
+        ["🎬 Animations", "Characters and effects on your LIVE. <b>Automatic</b>: they play by themselves on an event (a follow, a 1,000 💎 gift…). <b>Quick access</b>: buttons (or Ctrl+Alt+key) to launch them yourself. <b>Special</b>: your own videos with sound. “☕ Be right back” and “🚀 Starting soon” are here too."],
+        ["🔊 Sounds", "A sound when something happens (a gift, a follow…) and the 🎛 sound console to play them yourself live."],
+        ["🗣 Voice (read chat)", "A voice reads comments, gifts or follows on your LIVE."],
+        ["🎯 Goals", "Bars that fill up (likes, diamonds, follows…). When reached they glow, confetti bursts and an animation plays."],
+        ["🏆 Top gifters and ❤️ Top likes", "Who has gifted you the most and who has liked the most in this LIVE."],
+        ["🎯 Action goals", "Your fixed list of “what I do if you send…” (e.g. “Dance and sing”), static, in a grid or in a carousel."],
+        ["🎵 Song requests", "Your viewers request songs in the chat (⭐ * Song - Artist) and you play them."],
+        ["💃 Dance live", "For lives with several dancers: activation bar, 1vs1 battles, turns and timers."],
+        ["🧪 Test environment", "Simulates a busy LIVE with gifts, likes and follows so you can see how everything looks <b>without being live</b>."],
+    ],
+    "warn_title": "⚠️ Warnings",
+    "warn": [
+        "<b>EC-Tok must stay open during the whole LIVE.</b> If you close it, your sources go empty (your LIVE keeps going normally).",
+        "<b>Each source uses memory (RAM) and CPU</b>: it's a small web page inside LIVE Studio. Only add the sources you'll really use. The video animations of the premium library are heavier than the built-in ones; on modest computers use only a few at a time.",
+        "<b>Several things can respond to the same event</b>: a single gift can trigger an alert, an automatic animation and a sound. They don't clash, but they show together and your screen can look crowded. Better pick one per event.",
+        "<b>Internet:</b> EC-Tok only reads your LIVE's events; it uses very little internet and doesn't affect your stream. The only heavy thing is downloading the animation library (about 180 MB, only once).",
+        "<b>Events take a few seconds</b> to arrive (TikTok sends them 1 to 3 seconds late). That's normal.",
+        "<b>The connection uses a free service</b> (Euler Stream) with a limit of connections per hour. If it says you hit the limit, wait a while or add your free key in ⚙ Settings.",
+        "<b>Music and copyright:</b> if you play requested songs or videos with commercial music, TikTok may mute or end your LIVE.",
+        "<b>Double sound:</b> if EC-Tok plays through your computer and you also turn on “Enable audio” in the source, you'll hear it twice. Check ⚙ Settings › 🔈 Audio.",
+    ],
+    "rec_title": "✅ Recommendations",
+    "rec": [
+        "Right after installing, <b>update to the latest version</b> with “🔄 Check for updates” (at the top, next to the language).",
+        "<b>Download the premium animation library</b>: 🎬 Animations › 🗂 Animation library › 📥 Download.",
+        "<b>Test everything before your LIVE</b> in 🧪 Test environment.",
+        "Choose your <b>EC-Tok language</b> and your <b>LIVE language</b> (⚙ Settings › 🌐 Languages).",
+        "<b>Print your quick-access keys</b> (🔴 Live › 🖨) and keep them at hand.",
+        "If you use the sound console or song requests, open them as a <b>floating window</b>: they stay on top of LIVE Studio.",
+    ],
+    "steps_title": "🛠 Step by step",
+    "steps": [
+        "<b>Add the sources in TikTok LIVE Studio.</b> In 🔴 Live › 📺 “Put the alerts on your LIVE” copy each address (📋). In LIVE Studio: “➕ Add source” → “Link” and paste it. Start with <b>🔔 Alerts</b> and <b>🎬 Animations</b>; the rest, when you're going to use them.",
+        "<b>Give them a size.</b> In 🧪 Test environment send a test so something shows in the source. In LIVE Studio <b>drag the corner</b> of the source to make it bigger or smaller, and <b>crop</b> with <b>Alt + drag the edge</b>. Place it wherever you want on your screen.",
+        "<b>Turn on one thing at a time.</b> In 🔔 Alerts turn on, for example, “Gifts” and test it. Then go to 🎬 Animations › Automatic animations and turn on the ones you want, one by one, testing each. That way you see what shows on each event and avoid them piling up.",
+        "<b>Connect your LIVE.</b> In 🔴 Live type your @username and click “▶ Connect”. You can connect before starting: EC-Tok waits and connects by itself as soon as you go live.",
+        "<b>During the LIVE</b> use the quick-access buttons (or Ctrl+Alt+key), “🚀 Starting soon”, “☕ Be right back” and the sound console.",
+        "<b>Something doesn't show?</b> Check that the source is added in LIVE Studio, that its checkbox is on in EC-Tok and that EC-Tok is connected (green dot at the top). If a source stays blank after an update, close and reopen LIVE Studio.",
+    ],
+    "note": "💡 If you were already using EC-Tok, your checkboxes stayed as you had them: nothing was turned off.",
+}

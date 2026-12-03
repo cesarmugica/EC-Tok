@@ -900,4 +900,5 @@ T = {
 '📋 Ver mi lista real': ('📋 See my real list', '📋 Ver minha lista real'),
 '📌 Hacer flotante': ('📌 Make it floating', '📌 Deixar flutuante'),
 'Abre esta misma lista en una ventanita que se queda encima de LIVE Studio': ('Opens this same list in a small window that stays on top of LIVE Studio', 'Abre esta mesma lista numa janelinha que fica acima do LIVE Studio'),
+'📘 Cómo empezar': ('📘 Getting started', '📘 Como começar'),
 }

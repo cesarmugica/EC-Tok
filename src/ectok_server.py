@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "5.7.3"
+APP_VERSION = "5.8.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -107,13 +107,15 @@ DEFAULT_CONFIG: dict = {
     "username": "",
     "euler_key": "",
     "autoconnect": False,
+    # 5.8.0: instalación nueva = alertas y animaciones automáticas apagadas (se prenden una a una, ver «📘 Cómo empezar»)
+    "fresh_off": False,
     "alerts": {
         # banner = el cartelito de siempre; anim = además (o en su lugar) una animación del banco con el mismo texto
-        "gift": {"on": True, "min_diamonds": 1, "text": "{user} envió {count}× {gift}", "seconds": 6,
+        "gift": {"on": False, "min_diamonds": 1, "text": "{user} envió {count}× {gift}", "seconds": 6,
                  "banner": True, "anim": False, "anim_file": "", "anim_size": 70},
-        "follow": {"on": True, "text": "{user} te empezó a seguir", "seconds": 4,
+        "follow": {"on": False, "text": "{user} te empezó a seguir", "seconds": 4,
                    "banner": True, "anim": False, "anim_file": "", "anim_size": 70},
-        "share": {"on": True, "text": "{user} compartió el live", "seconds": 4,
+        "share": {"on": False, "text": "{user} compartió el live", "seconds": 4,
                   "banner": True, "anim": False, "anim_file": "", "anim_size": 70},
         "like": {"on": False, "every": 1000, "text": "¡Ya llevamos {likes} likes!", "seconds": 4,
                  "banner": True, "anim": False, "anim_file": "", "anim_size": 70},
@@ -161,21 +163,21 @@ DEFAULT_CONFIG: dict = {
         # trigger: any_gift | gift | min_diamonds | follow | share | likes | subscribe | superfan | envelope |
         #          battle_start | battle_end | booster
         "rules": [
-            {"id": "heartme", "on": True, "trigger": "gift", "gift": "Heart Me", "min_diamonds": 1, "every": 1000, "multiplier": 0,
+            {"id": "heartme", "on": False, "trigger": "gift", "gift": "Heart Me", "min_diamonds": 1, "every": 1000, "multiplier": 0,
              "file": "globo-corazon.webp", "seconds": 2, "name": True, "size": 80},
-            {"id": "follow", "on": True, "trigger": "follow", "gift": "", "min_diamonds": 1, "every": 1000, "multiplier": 0,
+            {"id": "follow", "on": False, "trigger": "follow", "gift": "", "min_diamonds": 1, "every": 1000, "multiplier": 0,
              "file": "escena-chico.webp", "seconds": 5, "name": True, "size": 70, "text": ""},
-            {"id": "big", "on": True, "trigger": "min_diamonds", "gift": "", "min_diamonds": 1000, "every": 1000, "multiplier": 0,
+            {"id": "big", "on": False, "trigger": "min_diamonds", "gift": "", "min_diamonds": 1000, "every": 1000, "multiplier": 0,
              "file": "fuegos-artificiales.webp", "seconds": 5, "name": True, "size": 90},
-            {"id": "chest", "on": True, "trigger": "envelope", "gift": "", "min_diamonds": 1, "every": 1000, "multiplier": 0,
+            {"id": "chest", "on": False, "trigger": "envelope", "gift": "", "min_diamonds": 1, "every": 1000, "multiplier": 0,
              "file": "confeti.webp", "seconds": 4, "name": True, "size": 90},
-            {"id": "sub", "on": True, "trigger": "subscribe", "gift": "", "min_diamonds": 1, "every": 1000, "multiplier": 0,
+            {"id": "sub", "on": False, "trigger": "subscribe", "gift": "", "min_diamonds": 1, "every": 1000, "multiplier": 0,
              "file": "estrellas.webp", "seconds": 4, "name": True, "size": 80},
-            {"id": "likes", "on": True, "trigger": "user_likes", "gift": "", "min_diamonds": 1, "every": 1000, "multiplier": 0,
+            {"id": "likes", "on": False, "trigger": "user_likes", "gift": "", "min_diamonds": 1, "every": 1000, "multiplier": 0,
              "file": "escena-chica.webp", "seconds": 5, "name": True, "size": 70, "text": ""},
-            {"id": "x2", "on": True, "trigger": "booster", "gift": "", "min_diamonds": 1, "every": 1000, "multiplier": 2,
+            {"id": "x2", "on": False, "trigger": "booster", "gift": "", "min_diamonds": 1, "every": 1000, "multiplier": 2,
              "file": "x2.webp", "seconds": 4, "name": False, "size": 70},
-            {"id": "x3", "on": True, "trigger": "booster", "gift": "", "min_diamonds": 1, "every": 1000, "multiplier": 3,
+            {"id": "x3", "on": False, "trigger": "booster", "gift": "", "min_diamonds": 1, "every": 1000, "multiplier": 3,
              "file": "x3.webp", "seconds": 4, "name": False, "size": 70},
         ],
         # Botones de acceso rápido con texto: el texto sale en el letrero del personaje (o como alerta si no hay personaje).
@@ -367,6 +369,7 @@ def load_config() -> dict:
                     al["banner"] = False
             return cfg
     cfg = _merge(DEFAULT_CONFIG, {})
+    cfg["fresh_off"] = True
     dance_fix_config(cfg)
     cfg["anims"]["soon"]["_auto"] = True
     cfg["soon_key"] = True
@@ -1018,7 +1021,7 @@ def bank_defaults() -> None:
     with CONFIG_LOCK:
         a = CONFIG["anims"]
         if not any(r.get("trigger") == "battle_start" for r in a["rules"]):
-            a["rules"].append({"id": "battle", "on": True, "trigger": "battle_start", "gift": "", "min_diamonds": 1, "every": 1000,
+            a["rules"].append({"id": "battle", "on": not CONFIG.get("fresh_off"), "trigger": "battle_start", "gift": "", "min_diamonds": 1, "every": 1000,
                                "multiplier": 0, "file": duel, "seconds": 6, "size": 80, "name": False, "text": ""})
         if len(a["quick"]) < 12 and not any(q.get("file", "").startswith("Duel-") for q in a["quick"]):
             a["quick"].append({"id": "battle", "label": "⚔ Batalla", "file": duel, "key": "", "_auto": True})
@@ -3109,6 +3112,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_file(WEB_ROOT / "index.html", html.encode("utf-8"))
         elif path in ("/overlay", "/overlay.html"):
             self.send_file(WEB_ROOT / "overlay.html")
+        elif path == "/guia.js":  # 📘 Cómo empezar (los 4 idiomas)
+            self._send_bytes(WEB_ROOT / "guia.js", "text/javascript; charset=utf-8")
         elif path == "/overlay-worker.js":
             self._send_bytes(WEB_ROOT / "overlay-worker.js", "text/javascript; charset=utf-8")
         elif path in ("/canciones", "/canciones.html"):  # 🎵 la lista de canciones pedidas en su ventanita flotante

@@ -1,0 +1,53 @@
+"""📘 «Cómo empezar» (español). Lo convierte tools/build_guia.py en src/web/guia.js junto con los demás idiomas."""
+
+G = {
+    "title": "📘 Cómo empezar",
+    "intro": [
+        "<b>EC-Tok parece mucho, pero es fácil.</b> Junta en una sola app todo lo que un live necesita: alertas, animaciones, sonidos, voz que lee el chat, metas, tops, metas de acción, canciones pedidas, live de baile y más.",
+        "La gran ventaja: <b>todo se maneja desde este panel</b>. Agregas las fuentes en TikTok LIVE Studio <b>una sola vez</b> y ya no tienes que andar prendiendo y apagando fuentes allá: aquí decides qué sale, cuándo y cómo. Por eso es tan fluido.",
+        "Para que no te abrume, una instalación nueva trae las alertas y las animaciones automáticas <b>apagadas</b>. Sigue los pasos de abajo y ve prendiendo una cosa a la vez.",
+    ],
+    "what_title": "🧩 Qué hace cada cosa",
+    "what": [
+        ["🔔 Alertas", "El cintillo que sale cuando alguien te regala, te sigue, comparte, llegan N likes o te mandan un regalo especial. Cada una puede ser cintillo <b>o</b> animación."],
+        ["🎬 Animaciones", "Personajes y efectos en tu live. <b>Automáticas</b>: salen solas con un evento (un follow, un regalo de 1,000 💎…). <b>Acceso rápido</b>: botones (o Ctrl+Alt+tecla) para lanzarlas tú. <b>Especiales</b>: tus propios videos con sonido. Aquí también están «☕ Ya regresamos» y «🚀 Ya casi iniciamos»."],
+        ["🔊 Sonidos", "Un sonido cuando pasa algo (un regalo, un follow…) y la 🎛 consola de sonidos para tocarlos tú en vivo."],
+        ["🗣 Voz (leer chat)", "Una voz lee los comentarios, los regalos o los follows en tu live."],
+        ["🎯 Metas", "Barras que se llenan (likes, diamantes, follows…). Al cumplirse brillan, sale confeti y una animación."],
+        ["🏆 Top donadores y ❤️ Top likes", "Quién te ha regalado más y quién te ha dado más likes en este live."],
+        ["🎯 Metas de acción", "Tu lista fija de «qué hago si me mandan…» (ej. «Baile con canto»), fija, en cuadrícula o en carrusel."],
+        ["🎵 Canciones pedidas", "Tus espectadores piden canciones en el chat (⭐ * Canción - Cantante) y tú las vas tocando."],
+        ["💃 Live de baile", "Para lives con varias bailarinas: barra de activación, batallas 1vs1, turnos y relojes."],
+        ["🧪 Entorno de prueba", "Simula un live lleno de regalos, likes y follows para ver cómo se ve todo <b>sin estar en vivo</b>."],
+    ],
+    "warn_title": "⚠️ Advertencias",
+    "warn": [
+        "<b>EC-Tok tiene que estar abierto todo el live.</b> Si lo cierras, tus fuentes se quedan sin nada (tu live sigue normal).",
+        "<b>Cada fuente usa memoria (RAM) y procesador</b>: es una pequeña página web dentro de LIVE Studio. Agrega solo las fuentes que de verdad vas a usar. Las animaciones de video del banco premium pesan más que las de fábrica; en computadoras modestas usa pocas a la vez.",
+        "<b>Varias cosas pueden responder al mismo evento</b>: un solo regalo puede lanzar una alerta, una animación automática y un sonido. No chocan entre sí, pero salen juntas y tu pantalla se puede ver saturada. Mejor elige una por evento.",
+        "<b>Internet:</b> EC-Tok solo lee los eventos de tu live; usa muy poco internet y no afecta tu transmisión. Lo único pesado es descargar el banco de animaciones (unos 180 MB, una sola vez).",
+        "<b>Los eventos tardan unos segundos</b> en llegar (TikTok los manda con 1 a 3 segundos de retraso). Es normal.",
+        "<b>La conexión usa un servicio gratuito</b> (Euler Stream) con un límite de conexiones por hora. Si te sale que llegaste al límite, espera un rato o pon tu clave gratuita en ⚙ Ajustes.",
+        "<b>Música y derechos de autor:</b> si tocas canciones pedidas o videos con música comercial, TikTok puede silenciar o cortar tu live.",
+        "<b>Sonido doble:</b> si EC-Tok suena por tu computadora y además prendes «Habilitar audio» en la fuente, se oye dos veces. Revisa ⚙ Ajustes › 🔈 Audio.",
+    ],
+    "rec_title": "✅ Recomendaciones",
+    "rec": [
+        "Recién instalado, <b>actualiza a la última versión</b> con «🔄 Buscar actualización» (arriba, junto al idioma).",
+        "<b>Descarga el banco de animaciones premium</b>: 🎬 Animaciones › 🗂 Banco de animaciones › 📥 Descargar.",
+        "<b>Prueba todo antes de tu live</b> en 🧪 Entorno de prueba.",
+        "Elige tu <b>idioma de EC-Tok</b> y el <b>idioma de tu live</b> (⚙ Ajustes › 🌐 Idiomas).",
+        "<b>Imprime tus teclas de acceso rápido</b> (🔴 En vivo › 🖨) y tenlas a la mano.",
+        "Si usas la consola de sonidos o las canciones pedidas, ábrelas como <b>ventana flotante</b>: se quedan encima de LIVE Studio.",
+    ],
+    "steps_title": "🛠 Paso a paso",
+    "steps": [
+        "<b>Agrega las fuentes en TikTok LIVE Studio.</b> En 🔴 En vivo › 📺 «Poner las alertas en tu live» copia cada dirección (📋). En LIVE Studio: «➕ Agregar fuente» → «Enlace (Link)» y pégala. Empieza con <b>🔔 Alertas</b> y <b>🎬 Animaciones</b>; las demás, cuando las vayas a usar.",
+        "<b>Dales tamaño.</b> En 🧪 Entorno de prueba manda una prueba para que en la fuente salga algo. En LIVE Studio <b>jala la esquina</b> de la fuente para agrandarla o achicarla, y <b>recorta</b> con <b>Alt + arrastrar el borde</b>. Acomódala donde quieras en tu pantalla.",
+        "<b>Prende una cosa a la vez.</b> En 🔔 Alertas prende, por ejemplo, «Regalos» y pruébala. Luego ve a 🎬 Animaciones › Animaciones automáticas y prende las que quieras, una por una, probando cada una. Así ves qué sale con cada evento y evitas que se te junten.",
+        "<b>Conecta tu live.</b> En 🔴 En vivo escribe tu @usuario y dale «▶ Conectar». Puedes conectarte antes de empezar: EC-Tok espera y se conecta solo en cuanto inicias.",
+        "<b>Durante el live</b> usa los botones de acceso rápido (o Ctrl+Alt+tecla), «🚀 Ya casi iniciamos», «☕ Ya regresamos» y la consola de sonidos.",
+        "<b>¿Algo no sale?</b> Revisa: que la fuente esté agregada en LIVE Studio, que su casilla esté prendida en EC-Tok y que EC-Tok esté conectado (punto verde arriba). Si una fuente se queda en blanco después de actualizar, cierra y vuelve a abrir LIVE Studio.",
+    ],
+    "note": "💡 Si ya usabas EC-Tok, tus casillas se quedaron como las tenías: nada se apagó.",
+}
