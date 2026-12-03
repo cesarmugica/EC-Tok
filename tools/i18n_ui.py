@@ -902,4 +902,7 @@ T = {
 'Abre esta misma lista en una ventanita que se queda encima de LIVE Studio': ('Opens this same list in a small window that stays on top of LIVE Studio', 'Abre esta mesma lista numa janelinha que fica acima do LIVE Studio'),
 '📘 Cómo empezar': ('📘 Getting started', '📘 Como começar'),
 '💜 Staff EC-Tok': ('💜 EC-Tok Staff', '💜 Equipe EC-Tok'),
+'México': ('Mexico', 'México'),
+'Colombia': ('Colombia', 'Colômbia'),
+'Brasil': ('Brazil', 'Brasil'),
 }

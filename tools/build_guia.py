@@ -15,9 +15,10 @@ for lang, g in data.items():
     assert set(g) == keys, f"{lang}: faltan {keys - set(g)}"
     for k in ("what", "warn", "rec", "steps", "staff_list", "staff_after"):
         assert len(g[k]) == len(data["es"][k]), f"{lang}.{k}: {len(g[k])} ≠ {len(data['es'][k])}"
-STAFF = ["admeeli", "deysyzoneu.u", "imuxoficial", "laurely_blog", "soumariaac"]  # 💜 en orden alfabético
+# 💜 el Staff (en orden alfabético) y de dónde es cada quien: mx México, co Colombia, br Brasil
+STAFF = [("admeeli", "mx"), ("deysyzoneu.u", "co"), ("imuxoficial", "mx"), ("laurely_blog", "co"), ("soumariaac", "br")]
 for g in data.values():
-    g["staff"] = sorted(STAFF, key=str.lower)
+    g["staff"] = [list(x) for x in sorted(STAFF, key=lambda x: x[0].lower())]
 out = ROOT.parent / "src" / "web" / "guia.js"
 out.write_text("// Generado por tools/build_guia.py — no editar a mano.\nwindow.EC_GUIDE = " + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
 print("guia.js listo:", ", ".join(data))
