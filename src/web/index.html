@@ -270,10 +270,10 @@
     .brbbtn { padding: 12px 20px; font-size: 1rem; }
     .brbbtn.on { background: var(--ok); color: #0b2a18; }
     /* 5.6.0: Top likes en la ventana: top 10, todos o buscar */
-    .lkhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-    .lkhead h2 { margin: 0; margin-right: auto; }
-    .lkhead select, .lkhead input { padding: 6px 10px; font-size: .9rem; }
-    .lkhead input { width: 190px; }
+    /* siempre el mismo acomodo: título arriba; abajo el selector (ancho fijo) y el buscador (lo que sobra) */
+    .lkhead { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px 10px; align-items: center; margin-top: 16px; }
+    .lkhead h2 { margin: 0; grid-column: 1 / -1; }
+    .lkhead select, .lkhead input { padding: 6px 10px; font-size: .9rem; width: 100%; box-sizing: border-box; min-width: 0; }
     #likersList.all { max-height: 420px; overflow-y: auto; padding-right: 4px; }
     #likersList li .dm { color: var(--muted); font-weight: 600; font-size: .85em; margin-left: 6px; }
     /* 5.3.0: si «Ya regresamos» / «Ya casi iniciamos» se están viendo en tu live */

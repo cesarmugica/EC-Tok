@@ -1,5 +1,8 @@
 # Cambios de EC-Tok
 
+## 5.6.2
+- 📐 «❤️ Top likes» en 🔴 En vivo: el selector y el buscador ya no se mueven ni cambian de renglón al elegir «Todos» o «Top 10» (título arriba; abajo el selector de ancho fijo y el buscador).
+
 ## 5.6.1
 - 🔄 **Actualizar estando conectado a tu LIVE**: antes había que desconectarse a mano. Ahora EC-Tok te avisa que se va a desconectar (sin afectar tu LIVE ni tu transmisión), se actualiza, se reinicia solo y **se vuelve a conectar a tu LIVE**; tus fuentes de LIVE Studio se recargan solas.
 
