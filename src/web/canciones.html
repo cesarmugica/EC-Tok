@@ -8,13 +8,13 @@
 <style>
   :root { --bg: #121216; --card: #1c1c22; --card2: #24242c; --border: #2c2c35; --text: #f4f4f6; --muted: #9a9aa6; --accent: #FE2C55; }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  html, body { height: 100%; overflow-x: hidden; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.3 "Segoe UI", system-ui, sans-serif; }
   /* marco para que la ventana se distinga encima de fondos oscuros (igual que la consola de sonidos) */
   body::after { content: ""; position: fixed; inset: 0; border: 3px solid var(--accent); border-radius: 6px; pointer-events: none; z-index: 10;
                 box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), inset 0 0 18px rgba(254,44,85,.35); }
   header { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 7px 10px 6px; border-bottom: 1px solid var(--border); }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
   h1 { margin: 0; font-size: 14px; white-space: nowrap; } h1 small { color: var(--muted); font-weight: 600; font-size: 13px; }
   .how { color: var(--muted); font-size: 11.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .how b { color: var(--text); }
   .bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; color: var(--muted); }
@@ -118,7 +118,17 @@
       $('#list').innerHTML = `<li class="empty">${esc(t('EC-Tok está cerrado. Ábrelo para usar esta lista.'))}</li>`; sig = '';
     }
   }
-  render(); load(true); setInterval(load, 1500);
+  // Al abrir: ancho cómodo (360) y alto justo para lo que hay (entre 300 y 560), por si Edge recordó otro tamaño.
+  let sized = false;
+  function fitWindow() {
+    if (sized) return; sized = true;
+    try {
+      const fh = outerHeight - innerHeight;
+      const h = Math.max(300, Math.min(560, document.querySelector('footer').getBoundingClientRect().bottom + fh + 4));
+      window.resizeTo(Math.max(380, Math.min(440, outerWidth)), h);
+    } catch (_) {}
+  }
+  render(); load(true).then(() => requestAnimationFrame(fitWindow)); setInterval(load, 1500);
 })();
 </script>
 </body>

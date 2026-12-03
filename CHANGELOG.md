@@ -1,5 +1,8 @@
 # Cambios de EC-Tok
 
+## 5.7.3
+- 📌 El botón «Hacer flotante» ahora muestra su ícono en Windows 10 (antes salía un cuadrito). La ventanita de canciones se abre con un ancho cómodo (ya no corta «📌 Encima» ni sale barra de lado) y del alto justo.
+
 ## 5.7.2
 - 🪟 **Canciones pedidas flotante**: botón **«🪟 Hacer flotante»** en 🔴 En vivo › 🎵 Canciones pedidas. Abre la misma lista (▶ YouTube, ⬆ subir, ✅ ya la toqué, ➕ agregar) en una ventanita compacta que se queda **encima de LIVE Studio** (📌 «Encima» viene marcado; lo puedes quitar). Pensada chiquita para que no te tape YouTube. La lista de la ventana principal sigue igual.
 
