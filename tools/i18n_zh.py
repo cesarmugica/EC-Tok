@@ -905,4 +905,5 @@ ZH = {
 'México': '墨西哥',
 'Colombia': '哥伦比亚',
 'Brasil': '巴西',
+'Color de las canciones': '歌曲颜色',
 }

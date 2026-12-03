@@ -1,5 +1,8 @@
 # Cambios de EC-Tok
 
+## 5.9.3
+- 🎵 Canciones pedidas: ahora puedes cambiar el **color del título** (estilos listos como en Metas de acción, o tu letra y orilla). El color de abajo ahora dice «Color de las canciones».
+
 ## 5.9.2
 - 📘 «Cómo empezar»: se precisaron 4 advertencias (uso de RAM y procesador, internet y descarga del banco, límite de conexiones de Euler Stream y música con derechos de autor).
 

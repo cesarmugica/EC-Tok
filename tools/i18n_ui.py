@@ -905,4 +905,5 @@ T = {
 'México': ('Mexico', 'México'),
 'Colombia': ('Colombia', 'Colômbia'),
 'Brasil': ('Brazil', 'Brasil'),
+'Color de las canciones': ('Song color', 'Cor das músicas'),
 }
