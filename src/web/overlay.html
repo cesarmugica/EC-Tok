@@ -194,6 +194,27 @@
   @keyframes gconf { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
   .goal.done .head span:last-child::after { content: "  🎉"; }
 
+  /* ---------- 🎵 canciones pedidas (5.7.0) ---------- */
+  #songs { margin: 12px; --su: calc(var(--fs) * var(--ssz, 1)); }
+  .songbox { width: max-content; min-width: 12em; max-width: calc(100vw - 24px); box-sizing: border-box; padding: calc(var(--su) * .4) calc(var(--su) * .5); border-radius: 18px; border: 2px solid rgba(255,255,255,.12); }
+  .songbox h1 { margin: 0 0 calc(var(--su) * .25); font-size: calc(var(--su) * .66); color: var(--c2); }
+  .songbox .trk { display: flex; flex-direction: column; gap: calc(var(--su) * .22); }
+  .songbox .sg { display: flex; align-items: baseline; gap: calc(var(--su) * .3); font-size: calc(var(--su) * .56); font-weight: 800; line-height: 1.2; white-space: nowrap; }
+  .songbox .sg .n { color: var(--c1); min-width: 1.4em; text-align: right; }
+  .songbox .sg .t { display: flex; flex-direction: column; min-width: 0; }
+  .songbox .sg .nm { overflow: hidden; text-overflow: ellipsis; max-width: 18em; }
+  .songbox .sg .ar { opacity: .85; font-weight: 600; }
+  .songbox .sg .by { font-size: .66em; font-weight: 600; opacity: .75; }
+  .songbox .how { margin-top: calc(var(--su) * .3); font-size: calc(var(--su) * .42); font-weight: 700; opacity: .9; }
+  .songbox .how b { color: var(--c2); }
+  .songbox .empty { font-size: calc(var(--su) * .48); opacity: .8; }
+  .songbox .car { overflow: hidden; --fade: 20%;
+    -webkit-mask-image: linear-gradient(var(--cdir, to bottom), transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
+            mask-image: linear-gradient(var(--cdir, to bottom), transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%); }
+  .songbox .car.h { --cdir: to right; }
+  .songbox .car.h .trk { flex-direction: row; width: max-content; gap: calc(var(--su) * .9); }
+  .songbox .car.go .trk { animation: carmove var(--cdur) linear infinite; will-change: transform; }
+
   /* ---------- top donadores ---------- */
   #top, #likers { margin: 12px; }
   /* el cuadro abraza su contenido (no se estira a todo lo ancho): así la cantidad queda junto al nombre y no se
@@ -730,6 +751,7 @@
 <div id="alerts" class="top"></div>
 <div id="brb" hidden></div>
 <div id="soon" hidden></div>
+<div id="songs" hidden></div>
 <div id="special"></div>
 <div id="anim"></div>
 <div id="goal" hidden></div>
@@ -838,6 +860,40 @@
       c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); c.style.setProperty('--d', (1.4 + Math.random() * 1.4) + 's');
       document.body.appendChild(c); setTimeout(() => c.remove(), 3000);
     }
+  }
+  // ---------- 🎵 canciones pedidas (5.7.0): su propia fuente w=songs ----------
+  const SONG_FONT = {system: '', rounded: "'Nunito','Varela Round','Arial Rounded MT Bold','Segoe UI',sans-serif", impact: "Impact,'Arial Black',sans-serif",
+    serif: "Georgia,'Times New Roman',serif", mono: "Consolas,'Courier New',monospace", comic: "'Comic Sans MS','Comic Neue',cursive", script: "'Segoe Script','Brush Script MT',cursive"};
+  const SONG_TXT = {es: ['Pide tu canción:', 'Canción', 'Cantante', 'pedida por', 'Todavía no hay canciones pedidas.'],
+    en: ['Request your song:', 'Song', 'Artist', 'requested by', 'No song requests yet.'],
+    pt: ['Peça sua música:', 'Música', 'Cantor', 'pedida por', 'Ainda não há músicas pedidas.'],
+    zh: ['点歌方式：', '歌名', '歌手', '点歌人', '还没有人点歌。']};
+  let songList = [];
+  function drawSongs() {
+    if (!which.includes('songs') || !cfg || !cfg.songs_cfg) return;
+    const o = cfg.songs_cfg, box = $('#songs'), L = SONG_TXT[cfg.lang] || SONG_TXT.es;
+    const ring = c => { const r = []; for (let g = 0; g < 360; g += 30) r.push(`${(Math.cos(g * Math.PI / 180) * 0.06).toFixed(3)}em ${(Math.sin(g * Math.PI / 180) * 0.06).toFixed(3)}em 0 ${c}`); return r.join(',') + ',0 .1em .25em rgba(0,0,0,.5)'; };
+    box.style.setProperty('--ssz', (o.size || 100) / 100);
+    const txt = `color:${o.color || '#fff'};${o.outline ? `text-shadow:${ring(o.outline_color || '#000')};` : ''}${SONG_FONT[o.font] ? `font-family:${SONG_FONT[o.font]};` : ''}`;
+    const row = (x, i) => `<div class="sg ${o.outline ? '' : 'shadow'}"><span class="n">${i + 1}.</span><span class="t"><span class="nm">${esc(x.song)}${x.artist ? ` <span class="ar">— ${esc(x.artist)}</span>` : ''}</span>${o.show_user && x.user ? `<span class="by">${esc(L[3])} ${esc(x.user)}</span>` : ''}</span></div>`;
+    const show = Math.max(1, o.show || 5), list = songList, moving = o.motion !== 'static' && list.length > show, horiz = o.motion === 'h';
+    let inner;
+    if (!list.length) inner = `<div class="empty ${o.outline ? '' : 'shadow'}">${esc(L[4])}</div>`;
+    else if (moving) { const reps = Math.max(2, Math.ceil(show / list.length) + 1); inner = `<div class="car ${horiz ? 'h' : 'v'}"><div class="trk">${Array(reps).fill(list.map(row).join('')).join('')}</div></div>`; }
+    else inner = `<div class="trk">${list.slice(0, show).map(row).join('')}</div>`;
+    const how = o.how ? `<div class="how ${o.outline ? '' : 'shadow'}">${esc(L[0])} <b>${esc(o.prefix || '⭐')} * ${esc(L[1])} - ${esc(L[2])}</b></div>` : '';
+    box.innerHTML = `<div class="songbox" style="${boxBg(o.bg ?? 60)};${txt}">${o.title ? `<h1 class="shadow">${esc(o.title)}</h1>` : ''}${inner}${how}</div>`;
+    if (moving) requestAnimationFrame(() => fitSongCarousel(box, list.length, show, horiz, o.speed || 3));
+  }
+  function fitSongCarousel(box, n, show, horiz, speed) {
+    const car = box.querySelector('.car'), kids = car && car.querySelector('.trk').children; if (!kids || kids.length <= n) return;
+    const pos = el => horiz ? el.offsetLeft : el.offsetTop, dist = pos(kids[n]) - pos(kids[0]);
+    if (dist <= 0) return setTimeout(() => fitSongCarousel(box, n, show, horiz, speed), 200);
+    const pitch = dist / n, gap = pitch - (horiz ? kids[0].offsetWidth : kids[0].offsetHeight), size = pitch * show - gap;
+    if (horiz) car.style.width = Math.min(size, innerWidth - 60) + 'px'; else car.style.height = size + 'px';
+    car.style.setProperty('--fade', Math.min(45, 100 / show * 0.9) + '%');
+    car.style.setProperty(horiz ? '--cx' : '--cy', -dist + 'px'); car.style.setProperty(horiz ? '--cy' : '--cx', '0px');
+    car.style.setProperty('--cdur', (n * speed) + 's'); car.classList.add('go');
   }
   function drawGoals() {
     if (!which.includes('goal') || !stats) return;
@@ -1565,6 +1621,7 @@
     if (ev.type === 'anim') { if (which.includes('anim')) playAnim(ev); return; }
     if (ev.type === 'brb') { showBrb(ev.brb); return; }
     if (ev.type === 'soon') { showSoon(ev.soon); return; }
+    if (ev.type === 'songs') { songList = ev.songs || []; drawSongs(); return; }
     if (ev.type === 'goal_test') {  // ▶ prueba: la barra se ve llena y festejando 8 s, sin tocar los números
       if (!which.includes('goal')) return;
       goalTest[ev.id] = Date.now() + 8000; drawGoals(); setTimeout(() => goalConfetti(ev.id), 150); setTimeout(drawGoals, 8100); return;
@@ -1574,7 +1631,7 @@
     if (ev.type === 'soon_viewers') { soonViewers(ev.count); return; }
     if (ev.type === 'dance') { setDance(ev.dance); return; }
     if (ev.stats) stats = ev.stats;
-    if (ev.type === 'config') { cfg = ev.overlay; stats = ev.overlay.stats; applyStyle(); drawActions(); showBrb(cfg.brb); showSoon(cfg.soon); setDance(cfg.dance); }
+    if (ev.type === 'config') { cfg = ev.overlay; stats = ev.overlay.stats; applyStyle(); drawActions(); showBrb(cfg.brb); showSoon(cfg.soon); songList = cfg.songs || songList; drawSongs(); setDance(cfg.dance); }
     if (ev.type === 'stats_reset') { load(); return; }
     if (which.includes('alerts')) {
       const conf = wantAlert(ev); if (conf) { queue.push({ev, conf}); next(); }
@@ -1590,8 +1647,8 @@
     OV_VERSION = data.version || OV_VERSION;
     cfg = data; stats = data.stats; LOC = {en: 'en-US', pt: 'pt-BR', zh: 'zh-CN'}[data.lang] || 'es-MX'; likeMark = Math.floor(stats.likes / (cfg.alerts.like.every || 1)) * (cfg.alerts.like.every || 1);
     applyStyle();
-    showBrb(data.brb); showSoon(data.soon);
-    $('#goal').hidden = !which.includes('goal'); $('#top').hidden = !which.includes('top'); $('#likers').hidden = !which.includes('likes'); $('#alerts').hidden = !which.includes('alerts');
+    showBrb(data.brb); showSoon(data.soon); songList = data.songs || []; drawSongs();
+    $('#songs').hidden = !which.includes('songs'); $('#goal').hidden = !which.includes('goal'); $('#top').hidden = !which.includes('top'); $('#likers').hidden = !which.includes('likes'); $('#alerts').hidden = !which.includes('alerts');
     $('#actions').hidden = !which.includes('actions');
     drawGoals(); drawTop(); drawActions(); setDance(data.dance);
   }

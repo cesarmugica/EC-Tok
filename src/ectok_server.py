@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "5.6.2"
+APP_VERSION = "5.7.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -138,7 +138,11 @@ DEFAULT_CONFIG: dict = {
             "follow_text": "Gracias por seguirme, {user}", "share_text": "Gracias por compartir, {user}"},
     # 5.5.0: al llenarse, la barra brilla tipo neón, sale confeti y (si anim) una animación (vacío = FX Fireworks)
     "goals": [{"id": "likes", "on": True, "kind": "likes", "target": 10000, "title": "Meta de likes", "anim": True, "anim_file": ""}],
-    "goals_bg": 72,  # 5.4.1: fondo de las barras de metas (0 = transparente … 100 = oscuro sólido)
+    "goals_bg": 72,
+    # 5.7.0 🎵 canciones pedidas: en el chat «⭐ * Canción - Cantante» (el emoji lo eliges tú); su fuente w=songs
+    "songs": {"on": True, "prefix": "⭐", "max": 10, "show": 5, "one_per_user": True, "title": "🎵 Canciones pedidas", "show_user": True,
+              "bg": 60, "font": "system", "color": "#FFFFFF", "outline": False, "outline_color": "#000000", "size": 100,
+              "motion": "static", "speed": 3, "how": True},  # how: abajo dice cómo pedir («⭐ * Canción - Cantante»)  # 5.4.1: fondo de las barras de metas (0 = transparente … 100 = oscuro sólido)
     "top": {"count": 5, "title": "Top donadores", "bg": 72},  # bg: fondo del cuadro, 0 = transparente … 100 = oscuro sólido (5.4.1)
     "likers": {"count": 5, "title": "Top likes", "bg": 72},
     # Metas de acción: lista fija (hasta 10) de imagen + texto, ej. «🌌 Baile con canto»
@@ -460,6 +464,7 @@ DEFAULT_TEXTS: dict[tuple, dict[str, str]] = {
     ("tts", "follow_text"): {"es": "Gracias por seguirme, {user}", "en": "Thanks for following, {user}", "pt": "Obrigado por me seguir, {user}", "zh": "谢谢关注，{user}"},
     ("tts", "share_text"): {"es": "Gracias por compartir, {user}", "en": "Thanks for sharing, {user}", "pt": "Obrigado por compartilhar, {user}", "zh": "谢谢分享，{user}"},
     ("top", "title"): {"es": "Top donadores", "en": "Top gifters", "pt": "Top doadores", "zh": "送礼榜"},
+    ("songs", "title"): {"es": "🎵 Canciones pedidas", "en": "🎵 Song requests", "pt": "🎵 Músicas pedidas", "zh": "🎵 点歌列表"},
     ("likers", "title"): {"es": "Top likes", "en": "Top likers", "pt": "Top curtidas", "zh": "点赞榜"},
     ("anims", "brb", "text"): {"es": "Ya regresamos", "en": "Be right back", "pt": "Já voltamos", "zh": "马上回来"},
     ("anims", "soon", "text"): {"es": "Ya casi iniciamos", "en": "Starting soon", "pt": "Já vamos começar", "zh": "马上开始"},
@@ -717,6 +722,28 @@ def clean_config(data: dict) -> dict:
         cfg["likers"]["count"] = int(_num(likers.get("count"), cfg["likers"]["count"], 1, 10))
         cfg["likers"]["title"] = _text(likers.get("title"), cfg["likers"]["title"], 60)
         cfg["likers"]["bg"] = int(_num(likers.get("bg"), cfg["likers"].get("bg", 72), 0, 100))
+    songs = data.get("songs")
+    if isinstance(songs, dict):
+        o = cfg["songs"]
+        for k in ("on", "one_per_user", "show_user", "outline", "how"):
+            if isinstance(songs.get(k), bool):
+                o[k] = songs[k]
+        pre = str(songs.get("prefix", o["prefix"]) or "").strip()
+        if 1 <= len(pre) <= 12 and "*" not in pre and " " not in pre:  # un emoji (algunos ocupan varios caracteres)
+            o["prefix"] = pre
+        o["title"] = _text(songs.get("title"), o["title"], 60)
+        o["max"] = int(_num(songs.get("max"), o["max"], 1, 50))
+        o["show"] = int(_num(songs.get("show"), o["show"], 1, 15))
+        o["bg"] = int(_num(songs.get("bg"), o["bg"], 0, 100))
+        o["size"] = int(_num(songs.get("size"), o["size"], 50, 250))
+        o["speed"] = round(_num(songs.get("speed"), o["speed"], 1, 15), 1)
+        if songs.get("font") in SONG_FONTS:
+            o["font"] = songs["font"]
+        if songs.get("motion") in ("static", "v", "h"):
+            o["motion"] = songs["motion"]
+        for k in ("color", "outline_color"):
+            if isinstance(songs.get(k), str) and HEX.fullmatch(songs[k]):
+                o[k] = songs[k].upper()
     if "goals_bg" in data:
         cfg["goals_bg"] = int(_num(data.get("goals_bg"), cfg.get("goals_bg", 72), 0, 100))
     audio = data.get("audio")
@@ -1493,6 +1520,9 @@ def live_emit(event: dict) -> None:
         event["gift"]["label"] = gift_label(event["gift"].get("name", ""))  # 🤝 «Community Gift» → «Regalo de la Comunidad»
     if _is_special(event):
         event["special"] = True  # ⭐ el overlay le pone su alerta propia
+    if kind == "comment":
+        with contextlib.suppress(Exception):
+            song_from_comment(event)  # 🎵 «! * Canción - Cantante»
     BUS.emit(event)
     if event.get("type") == "gift":
         with contextlib.suppress(Exception):
@@ -1504,6 +1534,75 @@ def live_emit(event: dict) -> None:
             BUS.emit(anim)
         with contextlib.suppress(Exception):
             goals_check(bool(event.get("sim")))
+
+
+# ---------- 🎵 canciones pedidas (5.7.0) ----------
+SONG_FONTS = ("system", "rounded", "impact", "serif", "mono", "comic", "script")
+SONGS_FILE = HOME / "canciones-pedidas.json"
+SONGS: list = []
+with contextlib.suppress(OSError, ValueError):
+    SONGS[:] = [x for x in json.loads(SONGS_FILE.read_text(encoding="utf-8")) if isinstance(x, dict) and x.get("song")][:50]
+
+
+def songs_save() -> None:
+    with contextlib.suppress(OSError):
+        SONGS_FILE.write_text(json.dumps(SONGS, ensure_ascii=False), encoding="utf-8")
+
+
+def songs_emit(note: str = "") -> None:
+    BUS.emit(new_event("songs", songs=SONGS, note=note))
+
+
+def song_parse(text: str) -> tuple[str, str] | None:
+    """«⭐ * Canción - Cantante» (con o sin espacios) → (canción, cantante). El cantante es opcional.
+    Los emojis a veces llegan con o sin su «variante» (⭐ / ⭐️) o con otro tono de piel: eso se ignora al comparar."""
+    clean = lambda x: re.sub(r"[\ufe0e\ufe0f\U0001F3FB-\U0001F3FF]", "", x or "")
+    pre = clean(CONFIG["songs"].get("prefix") or "⭐")
+    m = re.match(rf"^\s*{re.escape(pre)}\s*\*\s*(.+)$", clean(text), re.S)
+    if not m:
+        return None
+    return song_split(m.group(1))
+
+
+def song_split(body: str) -> tuple[str, str] | None:
+    """«Canción - Cantante» → (canción, cantante); el cantante es opcional."""
+    body = re.sub(r"\s+", " ", body or "").strip()
+    parts = re.split(r"\s+[-–—]\s+", body, maxsplit=1)
+    if len(parts) == 1 and "-" in body:
+        parts = body.rsplit("-", 1)
+    song = parts[0].strip(" -–—")[:80]
+    artist = parts[1].strip(" -–—")[:60] if len(parts) > 1 else ""
+    return (song, artist) if song else None
+
+
+def song_add(song: str, artist: str, user: dict | None, by_host: bool = False) -> str:
+    """Agrega a la lista. Regresa "" si entró, o el motivo por el que no."""
+    o = CONFIG["songs"]
+    name = (user or {}).get("name", "") or ""
+    key = (user or {}).get("id") or name
+    if len(SONGS) >= o["max"]:
+        return "full"
+    same = (song.lower(), artist.lower())
+    if any((x["song"].lower(), x.get("artist", "").lower()) == same for x in SONGS):
+        return "dup"
+    if o.get("one_per_user") and not by_host and key and any(x.get("key") == key for x in SONGS):
+        return "user"
+    SONGS.append({"id": uuid.uuid4().hex[:8], "song": song, "artist": artist, "user": name, "avatar": (user or {}).get("avatar", ""),
+                  "key": key, "t": time.time()})
+    songs_save()
+    songs_emit()
+    return ""
+
+
+def song_from_comment(event: dict) -> None:
+    if not CONFIG["songs"].get("on"):
+        return
+    got = song_parse(event.get("text", ""))
+    if not got:
+        return
+    why = song_add(*got, event.get("user"))
+    if why:  # avisar en la ventana por qué no entró (la lista llena, ya estaba, ya pidió una)
+        songs_emit(f"{why}|{(event.get('user') or {}).get('name', '')}|{got[0]}")
 
 
 GOAL_FX = "FX-Fireworks.webm"           # 🎆 la animación de fábrica al llenar una meta (del banco)
@@ -2510,7 +2609,7 @@ def overlay_actions() -> dict:
 
 def overlay_payload() -> dict:
     """Lo que necesitan los overlays: estilos, alertas, metas y el estado del live."""
-    return {"style": CONFIG["style"], "alerts": CONFIG["alerts"], "goals": CONFIG["goals"], "goals_bg": CONFIG.get("goals_bg", 72), "top": CONFIG["top"], "likers": CONFIG["likers"],
+    return {"style": CONFIG["style"], "alerts": CONFIG["alerts"], "goals": CONFIG["goals"], "goals_bg": CONFIG.get("goals_bg", 72), "songs_cfg": CONFIG["songs"], "songs": SONGS, "top": CONFIG["top"], "likers": CONFIG["likers"],
             "actions": overlay_actions(), "stats": LIVE.stats.public(CONFIG["top"]["count"]), "brb": brb_payload(), "soon": soon_payload(),
             "audio": CONFIG["audio"], "lang": CONFIG["language"], "version": APP_VERSION, "dance": dance_payload()}
 
@@ -3051,7 +3150,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"console": CONFIG["console"], "audio": CONFIG["audio"], "lang": ui_lang(), "version": APP_VERSION})
         elif path == "/api/info":
             LAST_PING = time.time()
-            self.send_json({"version": APP_VERSION, "build_date": BUILD_DATE, "config": CONFIG, "brb": BRB, "soon": soon_payload(), "aliases": aliases_payload(),
+            self.send_json({"version": APP_VERSION, "build_date": BUILD_DATE, "config": CONFIG, "brb": BRB, "soon": soon_payload(), "songs": SONGS, "aliases": aliases_payload(),
                             "animations": list_animations(), "sound_bank": sound_bank(), "my_sounds": my_sounds(),
                             "live": LIVE.public(CONFIG["top"]["count"]), "port": self.port,
                             "recent": list(LIVE.recent)[-60:]})
@@ -3284,6 +3383,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"ok": True})
         elif path == "/api/test":
             event = test_event(str(data.get("type") or "gift"), str(data.get("gift") or ""))
+            if event.get("type") == "comment" and data.get("text"):
+                event["text"] = _text(data.get("text"), "", 300)  # 🧪 un comentario con el texto que tú quieras (p. ej. pedir una canción)
             LIVE.push(event)
             self.send_json({"ok": True, "event": event})
         elif path == "/api/tts":  # la voz como WAV, para reproducirla por la salida elegida
@@ -3362,6 +3463,31 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/brb":
             set_brb(bool(data.get("on")))
             self.send_json({"ok": True, "brb": BRB})
+        elif path == "/api/songs/done":  # ✅ ya la tocó (o la está tocando): sale de la lista
+            SONGS[:] = [x for x in SONGS if x["id"] != data.get("id")]
+            songs_save(); songs_emit()
+            self.send_json({"ok": True, "songs": SONGS})
+        elif path == "/api/songs/clear":
+            SONGS.clear(); songs_save(); songs_emit()
+            self.send_json({"ok": True, "songs": SONGS})
+        elif path == "/api/songs/move":  # ⬆ subir una canción en la fila
+            i = next((n for n, x in enumerate(SONGS) if x["id"] == data.get("id")), -1)
+            if i > 0:
+                SONGS[i - 1], SONGS[i] = SONGS[i], SONGS[i - 1]
+                songs_save(); songs_emit()
+            self.send_json({"ok": True, "songs": SONGS})
+        elif path == "/api/songs/add":  # ➕ la agrega el streamer (o 🧪 una de prueba)
+            if data.get("test"):
+                song, artist = random.choice([("Tití Me Preguntó", "Bad Bunny"), ("La Bachata", "Manuel Turizo"), ("Ella Baila Sola", "Eslabón Armado"),
+                                              ("Flowers", "Miley Cyrus"), ("Despacito", "Luis Fonsi"), ("Shakira: Bzrp Music Sessions, Vol. 53", "Bizarrap"),
+                                              ("Amorfoda", "Bad Bunny"), ("Monotonía", "Shakira"), ("Hey Mor", "Ozuna"), ("Provenza", "Karol G")])
+                user = {"id": f"t{random.randint(1, 9999)}", "name": random.choice(ectok_live.TEST_USERS), "avatar": ""}
+                why = song_add(song, artist, user)
+            else:
+                got = song_split(_text(data.get("text"), "", 160)) if data.get("text") else (_text(data.get("song"), "", 80).strip(), _text(data.get("artist"), "", 60).strip())
+                song, artist = got or ("", "")
+                why = song_add(song, artist, {"name": _text(data.get("user"), "", 40)}, by_host=True) if song else "empty"
+            self.send_json({"ok": not why, "why": why, "songs": SONGS})
         elif path == "/api/goal/test":  # ▶ probar el festejo de una meta (sin cambiar los números del live)
             g = next((x for x in CONFIG["goals"] if x["id"] == data.get("id")), None)
             if g:

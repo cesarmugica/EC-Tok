@@ -1,5 +1,12 @@
 # Cambios de EC-Tok
 
+## 5.7.0
+- 🎵 **Nuevo: Canciones pedidas.** Tus espectadores piden escribiendo en el chat **tu emoji + * + canción - cantante** (por ejemplo `⭐ * Tití me preguntó - Bad Bunny`; el emoji lo eliges tú). EC-Tok la agrega a la lista.
+  - **Su propia fuente** (🎵 Canciones pedidas, en «Poner las alertas en tu live»): numeradas, con quién la pidió y abajo cómo pedir. Fondo de transparente a oscuro, tipo de letra, color, orilla y su color, tamaño; **fija o en carrusel** (vertical u horizontal, como las metas de acción). Por defecto: guarda 10, se ven 5.
+  - **En 🔴 En vivo**, la lista con ▶ (la busca en YouTube), ⬆ (subirla en la fila) y ✅ (ya la tocaste o la estás tocando: sale de la lista). También puedes agregar una a mano, una de prueba o vaciar la lista.
+  - Opciones: una canción por persona a la vez, no se repiten, tamaño de la lista. La lista se guarda aunque cierres EC-Tok.
+- 🔄 **El botón «Buscar actualización» ahora está arriba** (junto al idioma) y ahí mismo dice si estás al día o si hay versión nueva; el aviso con «Actualizar» se queda a la vista.
+
 ## 5.6.2
 - 📐 «❤️ Top likes» en 🔴 En vivo: el selector y el buscador ya no se mueven ni cambian de renglón al elegir «Todos» o «Top 10» (título arriba; abajo el selector de ancho fijo y el buscador).
 
