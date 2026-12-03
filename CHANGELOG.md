@@ -1,5 +1,8 @@
 # Cambios de EC-Tok
 
+## 5.6.1
+- 🔄 **Actualizar estando conectado a tu LIVE**: antes había que desconectarse a mano. Ahora EC-Tok te avisa que se va a desconectar (sin afectar tu LIVE ni tu transmisión), se actualiza, se reinicia solo y **se vuelve a conectar a tu LIVE**; tus fuentes de LIVE Studio se recargan solas.
+
 ## 5.6.0
 - ❤️ En 🔴 En vivo, el cuadro **«Top likes»** ahora tiene un selector y un buscador (solo en la ventana; la fuente del live sigue igual):
   - **🏆 Top 10**: como siempre.

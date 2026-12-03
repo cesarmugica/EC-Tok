@@ -851,4 +851,6 @@ ZH = {
 'Nadie con «{0}» ha dado likes todavía.': '还没有名字含“{0}”的人点赞。',
 '{0} encontrados. El número de la izquierda es su lugar en el top.': '找到 {0} 个。左边的数字是他们在排行中的名次。',
 '1 encontrado. El número de la izquierda es su lugar en el top.': '找到 1 个。左边的数字是他的名次。',
+'EC-Tok se va a desconectar de tu LIVE para actualizarse.\n\nEsto NO afecta tu LIVE ni tu transmisión: solo se corta un momento la conexión de EC-Tok con TikTok (unos segundos sin alertas).\n\nEC-Tok se reinicia solo, se vuelve a conectar a tu LIVE y tus fuentes de LIVE Studio se recargan solas.': 'EC-Tok 将断开与你的直播的连接以进行更新。\n\n这不会影响你的直播或推流：只是 EC-Tok 与 TikTok 的连接会短暂中断（几秒钟没有提醒）。\n\nEC-Tok 会自动重启，重新连接到你的直播，你在 LIVE Studio 中的来源也会自动重新加载。',
+'Sí, actualizar': '是，更新',
 }
