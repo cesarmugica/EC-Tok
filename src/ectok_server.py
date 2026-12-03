@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "5.4.0"
+APP_VERSION = "5.4.1"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -137,8 +137,9 @@ DEFAULT_CONFIG: dict = {
             "comment_text": "{user} dice: {text}", "gift_text": "{user} envió {count} {gift}. ¡Gracias!",
             "follow_text": "Gracias por seguirme, {user}", "share_text": "Gracias por compartir, {user}"},
     "goals": [{"id": "likes", "on": True, "kind": "likes", "target": 10000, "title": "Meta de likes"}],
-    "top": {"count": 5, "title": "Top donadores"},
-    "likers": {"count": 5, "title": "Top likes"},
+    "goals_bg": 72,  # 5.4.1: fondo de las barras de metas (0 = transparente … 100 = oscuro sólido)
+    "top": {"count": 5, "title": "Top donadores", "bg": 72},  # bg: fondo del cuadro, 0 = transparente … 100 = oscuro sólido (5.4.1)
+    "likers": {"count": 5, "title": "Top likes", "bg": 72},
     # Metas de acción: lista fija (hasta 10) de imagen + texto, ej. «🌌 Baile con canto»
     "actions": {"title": "", "layout": "side", "cols": 4, "gap": 2, "bg": 0, "size": 100, "circle": False, "items": [],
                 # 5.4.0 🎠 carrusel: las metas pasan solas en una fila (vertical u horizontal), con las orillas desvanecidas
@@ -708,10 +709,14 @@ def clean_config(data: dict) -> dict:
     if isinstance(top, dict):
         cfg["top"]["count"] = int(_num(top.get("count"), cfg["top"]["count"], 1, 10))
         cfg["top"]["title"] = _text(top.get("title"), cfg["top"]["title"], 60)
+        cfg["top"]["bg"] = int(_num(top.get("bg"), cfg["top"].get("bg", 72), 0, 100))
     likers = data.get("likers")
     if isinstance(likers, dict):
         cfg["likers"]["count"] = int(_num(likers.get("count"), cfg["likers"]["count"], 1, 10))
         cfg["likers"]["title"] = _text(likers.get("title"), cfg["likers"]["title"], 60)
+        cfg["likers"]["bg"] = int(_num(likers.get("bg"), cfg["likers"].get("bg", 72), 0, 100))
+    if "goals_bg" in data:
+        cfg["goals_bg"] = int(_num(data.get("goals_bg"), cfg.get("goals_bg", 72), 0, 100))
     audio = data.get("audio")
     if isinstance(audio, dict):
         au = cfg["audio"]
@@ -2471,7 +2476,7 @@ def overlay_actions() -> dict:
 
 def overlay_payload() -> dict:
     """Lo que necesitan los overlays: estilos, alertas, metas y el estado del live."""
-    return {"style": CONFIG["style"], "alerts": CONFIG["alerts"], "goals": CONFIG["goals"], "top": CONFIG["top"], "likers": CONFIG["likers"],
+    return {"style": CONFIG["style"], "alerts": CONFIG["alerts"], "goals": CONFIG["goals"], "goals_bg": CONFIG.get("goals_bg", 72), "top": CONFIG["top"], "likers": CONFIG["likers"],
             "actions": overlay_actions(), "stats": LIVE.stats.public(CONFIG["top"]["count"]), "brb": brb_payload(), "soon": soon_payload(),
             "audio": CONFIG["audio"], "lang": CONFIG["language"], "version": APP_VERSION, "dance": dance_payload()}
 

@@ -647,13 +647,15 @@
       <h2>🎯 Metas</h2>
       <p class="help">Barras de progreso para el overlay de metas. Cuentan desde que te conectas (o desde «Empezar la cuenta de cero»).</p>
       <div id="goalRows"></div>
-      <div class="row"><button type="button" id="addGoal">➕ Agregar meta</button></div>
+      <div class="row"><button type="button" id="addGoal">➕ Agregar meta</button>
+        <label class="field">Fondo <input type="range" id="goalsBg" min="0" max="100" step="5" data-bgfor="goals"> <span class="bgtext"></span></label></div>
     </div>
     <div class="panel">
       <h2>🏆 Top donadores</h2>
       <div class="row">
         <label class="field">Título <input type="text" id="topTitle" style="width:240px"></label>
         <label class="field">Cuántos mostrar <input type="number" id="topCount" min="1" max="10"></label>
+        <label class="field">Fondo <input type="range" id="topBg" min="0" max="100" step="5" data-bgfor="top"> <span class="bgtext"></span></label>
       </div>
       <div class="row" style="align-items:stretch">
         <div class="preview grow" style="height:220px"><iframe id="previewGoal" title="Metas"></iframe></div>
@@ -666,6 +668,7 @@
       <div class="row">
         <label class="field">Título <input type="text" id="likersTitle" style="width:240px"></label>
         <label class="field">Cuántos mostrar <input type="number" id="likersCount" min="1" max="10"></label>
+        <label class="field">Fondo <input type="range" id="likersBg" min="0" max="100" step="5" data-bgfor="likers"> <span class="bgtext"></span></label>
       </div>
       <div class="row" style="align-items:stretch">
         <div class="preview grow" style="height:220px"><iframe id="previewLikers" title="Top likes"></iframe></div>
@@ -1476,6 +1479,8 @@
       <select data-f="kind">${Object.entries(GOAL_KINDS).map(([k, v]) => `<option value="${k}" ${k === g.kind ? 'selected' : ''}>${t(v)}</option>`).join('')}</select>
       <label class="field">${t('meta')} <input type="number" data-f="target" min="1" value="${g.target}" style="width:120px"></label>
       <button type="button" class="secondary small" data-act="del">🗑</button></div>`).join('') : `<p class="help">${t('Sin metas.')}</p>`;
+    for (const r of document.querySelectorAll('[data-bgfor]')) { const k = r.dataset.bgfor, v = k === 'goals' ? (cfg.goals_bg ?? 72) : (cfg[k].bg ?? 72);
+      r.value = v; r.nextElementSibling.textContent = v ? v + '%' : t('Transparente'); }
     $('#topTitle').value = cfg.top.title; $('#topCount').value = cfg.top.count; $('#likersTitle').value = cfg.likers.title; $('#likersCount').value = cfg.likers.count;
     fillActions();
   }
@@ -1606,6 +1611,10 @@
   $('#addGoal').addEventListener('click', () => { if (cfg.goals.length >= 6) return; cfg.goals.push({id: Math.random().toString(36).slice(2, 10), on: true, kind: 'diamonds', target: 1000, title: t('Meta de diamantes')}); fillGoals(); save(); });
   $('#topTitle').addEventListener('input', () => { cfg.top.title = $('#topTitle').value; save(); });
   $('#topCount').addEventListener('input', () => { cfg.top.count = +$('#topCount').value || 5; save(); });
+  for (const r of document.querySelectorAll('[data-bgfor]')) r.addEventListener('input', () => {  // fondo: 0 = transparente … 100 = oscuro sólido
+    const k = r.dataset.bgfor, v = +r.value; if (k === 'goals') cfg.goals_bg = v; else cfg[k].bg = v;
+    r.nextElementSibling.textContent = v ? v + '%' : t('Transparente'); save();
+  });
   $('#likersTitle').addEventListener('input', () => { cfg.likers.title = $('#likersTitle').value; save(); });
   $('#likersCount').addEventListener('input', () => { cfg.likers.count = +$('#likersCount').value || 5; save(); });
 
