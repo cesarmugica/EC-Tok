@@ -1,5 +1,12 @@
 # Cambios de EC-Tok
 
+## 5.6.0
+- ❤️ En 🔴 En vivo, el cuadro **«Top likes»** ahora tiene un selector y un buscador (solo en la ventana; la fuente del live sigue igual):
+  - **🏆 Top 10**: como siempre.
+  - **👥 Todos (N)**: todos los que te han dado likes en este live, en orden, con su lugar en el top, sus likes y los 💎 que te han regalado (con barra para desplazarse).
+  - **🔍 Buscar usuario…**: escribe parte del nombre y ves cuántos likes lleva esa persona y en qué lugar va.
+  Se actualiza solo mientras llegan likes.
+
 ## 5.5.0
 - 🎉 **Festejo al cumplir una meta** (como la meta de likes): cuando la barra se llena,
   - la barra **brilla tipo neón**, con una luz LED de colores que va y viene por la orilla y un destello que recorre la barra (se queda así mientras esté cumplida),

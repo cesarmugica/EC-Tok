@@ -843,4 +843,12 @@ ZH = {
 '🎆 Al llegar': '🎆 达成时',
 '🎆 FX Fireworks (de fábrica)': '🎆 FX Fireworks（自带）',
 'Probar el festejo de esta meta': '测试这个目标的庆祝效果',
+'Qué lista ver (solo aquí; la fuente del live no cambia)': '查看哪个列表（仅在这里；直播来源不变）',
+'🏆 Top 10': '🏆 前 10 名',
+'👥 Todos': '👥 全部',
+'👥 Todos ({0})': '👥 全部（{0}）',
+'🔍 Buscar usuario…': '🔍 搜索用户…',
+'Nadie con «{0}» ha dado likes todavía.': '还没有名字含“{0}”的人点赞。',
+'{0} encontrados. El número de la izquierda es su lugar en el top.': '找到 {0} 个。左边的数字是他们在排行中的名次。',
+'1 encontrado. El número de la izquierda es su lugar en el top.': '找到 1 个。左边的数字是他的名次。',
 }

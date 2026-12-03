@@ -843,4 +843,12 @@ T = {
 '🎆 Al llegar': ('🎆 When reached', '🎆 Ao chegar'),
 '🎆 FX Fireworks (de fábrica)': ('🎆 FX Fireworks (built-in)', '🎆 FX Fireworks (de fábrica)'),
 'Probar el festejo de esta meta': ("Test this goal's celebration", 'Testar a comemoração desta meta'),
+'Qué lista ver (solo aquí; la fuente del live no cambia)': ('Which list to see (only here; the LIVE source does not change)', 'Qual lista ver (só aqui; a fonte da live não muda)'),
+'🏆 Top 10': ('🏆 Top 10', '🏆 Top 10'),
+'👥 Todos': ('👥 Everyone', '👥 Todos'),
+'👥 Todos ({0})': ('👥 Everyone ({0})', '👥 Todos ({0})'),
+'🔍 Buscar usuario…': ('🔍 Search user…', '🔍 Buscar usuário…'),
+'Nadie con «{0}» ha dado likes todavía.': ('Nobody named “{0}” has liked yet.', 'Ninguém com «{0}» curtiu ainda.'),
+'{0} encontrados. El número de la izquierda es su lugar en el top.': ('{0} found. The number on the left is their place in the ranking.', '{0} encontrados. O número à esquerda é a posição no top.'),
+'1 encontrado. El número de la izquierda es su lugar en el top.': ('1 found. The number on the left is their place in the ranking.', '1 encontrado. O número à esquerda é a posição no top.'),
 }

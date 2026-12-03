@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "5.5.0"
+APP_VERSION = "5.6.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -3055,6 +3055,8 @@ class Handler(BaseHTTPRequestHandler):
                             "animations": list_animations(), "sound_bank": sound_bank(), "my_sounds": my_sounds(),
                             "live": LIVE.public(CONFIG["top"]["count"]), "port": self.port,
                             "recent": list(LIVE.recent)[-60:]})
+        elif path == "/api/likers":  # 5.6.0: todos los que dieron likes (con búsqueda), solo para la ventana
+            self.send_json(LIVE.stats.likers_list((query.get("q") or [""])[0][:60]))
         elif path == "/api/overlay":
             if query.get("here") == ["brb"]:  # la fuente propia de «Ya regresamos» avisa que está abierta
                 BRB_SEEN["t"] = time.time()

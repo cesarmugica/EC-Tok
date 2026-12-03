@@ -186,6 +186,22 @@ class Stats:
             elif kind == "comment":
                 self.comments += 1
 
+    def likers_list(self, query: str = "", limit: int = 3000) -> dict:
+        """5.6.0: todos los que han dado likes (para la ventana): su lugar, likes y 💎 regalados; con búsqueda por nombre."""
+        with self.lock:
+            rows = sorted(self.likers.items(), key=lambda kv: kv[1]["likes"], reverse=True)
+            total = len(rows)
+            q = query.strip().lower().lstrip("@")
+            out = []
+            for rank, (key, d) in enumerate(rows, 1):
+                if q and q not in d["name"].lower():
+                    continue
+                out.append({"rank": rank, "name": d["name"], "avatar": d["avatar"], "likes": d["likes"],
+                            "diamonds": (self.donors.get(key) or {}).get("diamonds", 0)})
+                if len(out) >= limit:
+                    break
+            return {"total": total, "items": out}
+
     def public(self, top: int = 10) -> dict:
         with self.lock:
             donors = sorted(self.donors.values(), key=lambda d: d["diamonds"], reverse=True)[:top]
