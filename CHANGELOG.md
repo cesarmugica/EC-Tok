@@ -1,5 +1,8 @@
 # Cambios de EC-Tok
 
+## 5.7.2
+- 🪟 **Canciones pedidas flotante**: botón **«🪟 Hacer flotante»** en 🔴 En vivo › 🎵 Canciones pedidas. Abre la misma lista (▶ YouTube, ⬆ subir, ✅ ya la toqué, ➕ agregar) en una ventanita compacta que se queda **encima de LIVE Studio** (📌 «Encima» viene marcado; lo puedes quitar). Pensada chiquita para que no te tape YouTube. La lista de la ventana principal sigue igual.
+
 ## 5.7.1
 - 🎵 Canciones pedidas (Metas y top): los colores (letra, «con orilla» y color de la orilla) quedan juntos en su renglón, y nuevo botón **«👁 Ver con canciones de ejemplo»** para ver en la vista previa cómo se va a ver la lista llena (no toca tu lista real).
 

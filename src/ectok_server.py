@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "5.7.1"
+APP_VERSION = "5.7.2"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -142,7 +142,7 @@ DEFAULT_CONFIG: dict = {
     # 5.7.0 🎵 canciones pedidas: en el chat «⭐ * Canción - Cantante» (el emoji lo eliges tú); su fuente w=songs
     "songs": {"on": True, "prefix": "⭐", "max": 10, "show": 5, "one_per_user": True, "title": "🎵 Canciones pedidas", "show_user": True,
               "bg": 60, "font": "system", "color": "#FFFFFF", "outline": False, "outline_color": "#000000", "size": 100,
-              "motion": "static", "speed": 3, "how": True},  # how: abajo dice cómo pedir («⭐ * Canción - Cantante»)  # 5.4.1: fondo de las barras de metas (0 = transparente … 100 = oscuro sólido)
+              "motion": "static", "speed": 3, "how": True, "ontop": True},  # how: abajo dice cómo pedir («⭐ * Canción - Cantante»)  # 5.4.1: fondo de las barras de metas (0 = transparente … 100 = oscuro sólido)
     "top": {"count": 5, "title": "Top donadores", "bg": 72},  # bg: fondo del cuadro, 0 = transparente … 100 = oscuro sólido (5.4.1)
     "likers": {"count": 5, "title": "Top likes", "bg": 72},
     # Metas de acción: lista fija (hasta 10) de imagen + texto, ej. «🌌 Baile con canto»
@@ -2973,6 +2973,7 @@ def open_app_window(url: str, size: str = "1180,860") -> None:
 
 
 CONSOLE_TITLE = "🎛 EC-Tok"  # la consola siempre se titula así (en cualquier idioma)
+SONGS_TITLE = "🎵 EC-Tok"  # 5.7.2: la ventanita de canciones pedidas (para ponerla «siempre encima»)
 
 
 def set_topmost(title_prefix: str, on: bool) -> int:
@@ -3110,6 +3111,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_file(WEB_ROOT / "overlay.html")
         elif path == "/overlay-worker.js":
             self._send_bytes(WEB_ROOT / "overlay-worker.js", "text/javascript; charset=utf-8")
+        elif path in ("/canciones", "/canciones.html"):  # 🎵 la lista de canciones pedidas en su ventanita flotante
+            html = (WEB_ROOT / "canciones.html").read_text(encoding="utf-8").replace('<html lang="es">', f'<html lang="{ui_lang()}">', 1)
+            self.send_file(WEB_ROOT / "canciones.html", html.encode("utf-8"))
+        elif path == "/api/songs/state":
+            self.send_json({"songs": SONGS, "cfg": CONFIG["songs"], "lang": ui_lang(), "version": APP_VERSION})
         elif path in ("/consola", "/consola.html"):
             html = (WEB_ROOT / "consola.html").read_text(encoding="utf-8").replace('<html lang="es">', f'<html lang="{ui_lang()}">', 1)
             self.send_file(WEB_ROOT / "consola.html", html.encode("utf-8"))
@@ -3587,6 +3593,16 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/bank/remove":
             bank_remove()
             self.send_json({"ok": True, "bank": bank_status(), "animations": list_animations()})
+        elif path == "/api/songs/window":  # 🎵 abrir la lista de canciones como ventanita flotante
+            open_app_window(f"http://127.0.0.1:{self.port}/canciones", "380,470")  # compacta: que no tape YouTube
+            self.send_json({"ok": True})
+        elif path == "/api/songs/ontop":
+            on = bool(data.get("on"))
+            if not data.get("refresh"):
+                with CONFIG_LOCK:
+                    CONFIG["songs"]["ontop"] = on
+                save_config(CONFIG)
+            self.send_json({"ok": True, "windows": set_topmost(SONGS_TITLE, on)})
         elif path == "/api/console/open":
             open_app_window(f"http://127.0.0.1:{self.port}/consola", "760,600")
             self.send_json({"ok": True})

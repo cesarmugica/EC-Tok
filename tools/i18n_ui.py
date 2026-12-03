@@ -898,4 +898,6 @@ T = {
 '🆕 Hay una versión nueva: {0}': ('🆕 A new version is available: {0}', '🆕 Há uma versão nova: {0}'),
 '👁 Ver con canciones de ejemplo': ('👁 Preview with sample songs', '👁 Ver com músicas de exemplo'),
 '📋 Ver mi lista real': ('📋 See my real list', '📋 Ver minha lista real'),
+'🪟 Hacer flotante': ('🪟 Make it floating', '🪟 Deixar flutuante'),
+'Abre esta misma lista en una ventanita que se queda encima de LIVE Studio': ('Opens this same list in a small window that stays on top of LIVE Studio', 'Abre esta mesma lista numa janelinha que fica acima do LIVE Studio'),
 }
