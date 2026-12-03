@@ -1,5 +1,8 @@
 # Cambios de EC-Tok
 
+## 5.9.2
+- 📘 «Cómo empezar»: se precisaron 4 advertencias (uso de RAM y procesador, internet y descarga del banco, límite de conexiones de Euler Stream y música con derechos de autor).
+
 ## 5.9.1
 - 💜 Staff EC-Tok: cada tarjeta lleva en su esquina la banderita de dónde es cada quien (🇲🇽 México, 🇨🇴 Colombia, 🇧🇷 Brasil).
 
