@@ -176,6 +176,22 @@
   .goal .bar { margin-top: 8px; height: calc(var(--fs) * .62); border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
   .goal .fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--c2), var(--c1)); transition: width .6s ease; }
   .goal.done .fill { background: linear-gradient(90deg, #ffd600, #ff8a00); }
+  /* 5.5.0: meta cumplida = luz neón tipo LED que va y viene + la barra brilla */
+  .goal { position: relative; }
+  .goal.done { border-color: transparent !important; animation: neonpulse 1.6s ease-in-out infinite; }
+  .goal.done::before { content: ''; position: absolute; inset: -3px; border-radius: 20px; padding: 3px; pointer-events: none;
+    background: linear-gradient(90deg, #ff2d6f, #ffd600, #3ee6ff, #8b5cff, #ff2d6f) 0 0 / 300% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: ledrun 2.4s ease-in-out infinite alternate; }
+  .goal.done .fill { position: relative; box-shadow: 0 0 12px #ffd600, 0 0 26px #ff8a00; }
+  .goal.done .fill::after { content: ''; position: absolute; top: 0; bottom: 0; width: 22%; border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent); animation: ledsweep 1.8s ease-in-out infinite alternate; }
+  .goal.done .head span:last-child { text-shadow: 0 0 8px #ffd600, 0 0 16px #ff8a00; }
+  @keyframes neonpulse { 0%, 100% { box-shadow: 0 0 10px rgba(255,214,0,.45), 0 0 22px rgba(255,45,111,.35); } 50% { box-shadow: 0 0 22px rgba(255,214,0,.85), 0 0 44px rgba(62,230,255,.55); } }
+  @keyframes ledrun { from { background-position: 0 0; } to { background-position: 100% 0; } }
+  @keyframes ledsweep { from { left: 0; } to { left: 78%; } }
+  .gconf { position: fixed; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; z-index: 30; animation: gconf var(--d) cubic-bezier(.15,.6,.4,1) forwards; }
+  @keyframes gconf { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
   .goal.done .head span:last-child::after { content: "  🎉"; }
 
   /* ---------- top donadores ---------- */
@@ -811,13 +827,25 @@
   // 5.4.1: fondo de los cuadros (metas, top donadores, top likes): de transparente a oscuro sólido, lo elige el usuario
   const boxBg = (pct = 72) => { const a = Math.max(0, Math.min(100, +pct)) / 100;
     return a ? `background:rgba(15,15,22,${a.toFixed(2)});border-color:rgba(255,255,255,${(0.12 * Math.min(1, a / .72)).toFixed(3)})` : 'background:transparent;border-color:transparent'; };
+  const goalTest = {};
+  function goalConfetti(id) {  // 🎉 confeti que sale de la barra que se acaba de llenar
+    const bar = document.querySelector(`.goal[data-id="${CSS.escape(id)}"]`); if (!bar) return;
+    const r = bar.getBoundingClientRect(), colors = ['#ff2d6f', '#ffd600', '#3ee6ff', '#8b5cff', '#4ade80', '#ffffff'];
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement('i'); c.className = 'gconf';
+      c.style.left = (r.left + Math.random() * r.width) + 'px'; c.style.top = (r.top + r.height / 2) + 'px'; c.style.background = colors[i % colors.length];
+      c.style.setProperty('--dx', (Math.random() * 260 - 130) + 'px'); c.style.setProperty('--dy', (Math.random() * 260 - 180) + 'px');
+      c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); c.style.setProperty('--d', (1.4 + Math.random() * 1.4) + 's');
+      document.body.appendChild(c); setTimeout(() => c.remove(), 3000);
+    }
+  }
   function drawGoals() {
     if (!which.includes('goal') || !stats) return;
     const only = params.get('goal');
     const goals = cfg.goals.filter(g => g.on && (!only || g.id === only));
     $('#goal').innerHTML = goals.map(g => {
-      const v = VALUE[g.kind](stats), pct = Math.min(100, v / g.target * 100);
-      return `<div class="goal ${v >= g.target ? 'done' : ''}" style="${boxBg(cfg.goals_bg ?? 72)}"><div class="head shadow"><span>${esc(g.title)}</span><span>${UNIT[g.kind]} ${v.toLocaleString(LOC)} / ${g.target.toLocaleString(LOC)}</span></div><div class="bar"><div class="fill" style="width:${pct}%"></div></div></div>`;
+      const test = (goalTest[g.id] || 0) > Date.now(), v = test ? Math.max(VALUE[g.kind](stats), g.target) : VALUE[g.kind](stats), pct = Math.min(100, v / g.target * 100);
+      return `<div class="goal ${v >= g.target ? 'done' : ''}" data-id="${esc(g.id)}" style="${boxBg(cfg.goals_bg ?? 72)}"><div class="head shadow"><span>${esc(g.title)}</span><span>${UNIT[g.kind]} ${v.toLocaleString(LOC)} / ${g.target.toLocaleString(LOC)}</span></div><div class="bar"><div class="fill" style="width:${pct}%"></div></div></div>`;
     }).join('');
   }
 
@@ -1537,6 +1565,11 @@
     if (ev.type === 'anim') { if (which.includes('anim')) playAnim(ev); return; }
     if (ev.type === 'brb') { showBrb(ev.brb); return; }
     if (ev.type === 'soon') { showSoon(ev.soon); return; }
+    if (ev.type === 'goal_test') {  // ▶ prueba: la barra se ve llena y festejando 8 s, sin tocar los números
+      if (!which.includes('goal')) return;
+      goalTest[ev.id] = Date.now() + 8000; drawGoals(); setTimeout(() => goalConfetti(ev.id), 150); setTimeout(drawGoals, 8100); return;
+    }
+    if (ev.type === 'goal_reached') { if (which.includes('goal')) setTimeout(() => goalConfetti(ev.id), 150); return; }
     if (ev.type === 'soon_guest') { soonArrive(ev.guest); return; }
     if (ev.type === 'soon_viewers') { soonViewers(ev.count); return; }
     if (ev.type === 'dance') { setDance(ev.dance); return; }

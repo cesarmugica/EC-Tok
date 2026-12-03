@@ -1,5 +1,12 @@
 # Cambios de EC-Tok
 
+## 5.5.0
+- 🎉 **Festejo al cumplir una meta** (como la meta de likes): cuando la barra se llena,
+  - la barra **brilla tipo neón**, con una luz LED de colores que va y viene por la orilla y un destello que recorre la barra (se queda así mientras esté cumplida),
+  - sale **confeti** de la barra,
+  - y en la fuente 🎬 Animaciones sale una **animación**: por defecto **FX Fireworks** (si aún no descargas el banco, los fuegos de fábrica); en cada meta puedes elegir otra o quitarla («🎆 Al llegar»).
+- Botón **▶** en cada meta para probar el festejo sin tocar los números. Si subes la meta o empiezas de cero, se puede volver a festejar.
+
 ## 5.4.1
 - 🎚 **Fondo ajustable** en 🏆 Top donadores, ❤️ Top likes y las barras de 🎯 Metas (como la meta de likes): de **transparente** a oscuro sólido (0 a 100 %). Por defecto se quedan como siempre (72 %). Sin fondo, el texto conserva su sombra para que se lea.
 

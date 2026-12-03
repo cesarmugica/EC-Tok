@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "5.4.1"
+APP_VERSION = "5.5.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -136,7 +136,8 @@ DEFAULT_CONFIG: dict = {
             "rate": 1.0, "volume": 1.0, "pitch": 1.0, "max_chars": 120, "skip_links": True, "prefix": "",
             "comment_text": "{user} dice: {text}", "gift_text": "{user} envió {count} {gift}. ¡Gracias!",
             "follow_text": "Gracias por seguirme, {user}", "share_text": "Gracias por compartir, {user}"},
-    "goals": [{"id": "likes", "on": True, "kind": "likes", "target": 10000, "title": "Meta de likes"}],
+    # 5.5.0: al llenarse, la barra brilla tipo neón, sale confeti y (si anim) una animación (vacío = FX Fireworks)
+    "goals": [{"id": "likes", "on": True, "kind": "likes", "target": 10000, "title": "Meta de likes", "anim": True, "anim_file": ""}],
     "goals_bg": 72,  # 5.4.1: fondo de las barras de metas (0 = transparente … 100 = oscuro sólido)
     "top": {"count": 5, "title": "Top donadores", "bg": 72},  # bg: fondo del cuadro, 0 = transparente … 100 = oscuro sólido (5.4.1)
     "likers": {"count": 5, "title": "Top likes", "bg": 72},
@@ -633,7 +634,8 @@ def clean_config(data: dict) -> dict:
             if isinstance(goal, dict) and goal.get("kind") in ("likes", "diamonds", "follows", "shares", "gifts"):
                 goals.append({"id": _text(goal.get("id"), uuid.uuid4().hex[:8], 20), "on": goal.get("on") is not False,
                               "kind": goal["kind"], "target": int(_num(goal.get("target"), 100, 1, 1_000_000_000)),
-                              "title": _text(goal.get("title"), "Meta", 60)})
+                              "title": _text(goal.get("title"), "Meta", 60),
+                              "anim": goal.get("anim") is not False, "anim_file": Path(str(goal.get("anim_file") or "")).name})
         cfg["goals"] = goals
     anims = data.get("anims")
     if isinstance(anims, dict):
@@ -1500,6 +1502,38 @@ def live_emit(event: dict) -> None:
             if event.get("sim"):
                 anim["sim"] = True  # de la simulación: al detenerla se quitan las que estén esperando turno
             BUS.emit(anim)
+        with contextlib.suppress(Exception):
+            goals_check(bool(event.get("sim")))
+
+
+GOAL_FX = "FX-Fireworks.webm"           # 🎆 la animación de fábrica al llenar una meta (del banco)
+GOAL_FX_FALLBACK = "fuegos-artificiales.webp"  # si todavía no se descarga el banco
+GOAL_DONE: set = set()
+
+
+def goals_check(sim: bool = False) -> None:
+    """5.5.0: cuando una meta se llena (la primera vez), festejo: confeti en la barra y su animación. Si luego la
+    subes o empiezas de cero, puede volver a festejarse."""
+    for g in CONFIG["goals"]:
+        if not g.get("on"):
+            continue
+        value = getattr(LIVE.stats, g["kind"], 0) or 0
+        if value < g["target"]:
+            GOAL_DONE.discard(g["id"])
+            continue
+        if g["id"] in GOAL_DONE:
+            continue
+        GOAL_DONE.add(g["id"])
+        BUS.emit(new_event("goal_reached", id=g["id"], title=g["title"]))
+        if g.get("anim", True):
+            file = g.get("anim_file") or GOAL_FX
+            if not anim_path(file):
+                file = GOAL_FX if anim_path(GOAL_FX) else GOAL_FX_FALLBACK
+            if anim_path(file):
+                ev = anim_event(file, 7, 90, caption="")
+                if sim:
+                    ev["sim"] = True
+                BUS.emit(ev)
 
 
 LIVE = Live(emit=live_emit, log=log)
@@ -3326,6 +3360,17 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/brb":
             set_brb(bool(data.get("on")))
             self.send_json({"ok": True, "brb": BRB})
+        elif path == "/api/goal/test":  # ▶ probar el festejo de una meta (sin cambiar los números del live)
+            g = next((x for x in CONFIG["goals"] if x["id"] == data.get("id")), None)
+            if g:
+                BUS.emit(new_event("goal_test", id=g["id"]))
+                if g.get("anim", True):
+                    file = g.get("anim_file") or GOAL_FX
+                    if not anim_path(file):
+                        file = GOAL_FX if anim_path(GOAL_FX) else GOAL_FX_FALLBACK
+                    if anim_path(file):
+                        BUS.emit(anim_event(file, 7, 90))
+            self.send_json({"ok": bool(g)})
         elif path == "/api/soon":
             set_soon(bool(data.get("on")))
             self.send_json({"ok": True, "soon": soon_payload()})

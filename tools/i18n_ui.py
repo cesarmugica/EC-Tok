@@ -839,4 +839,8 @@ T = {
 'Se ven': ('Visible', 'Visíveis'),
 '{0} s por meta': ('{0} s per goal', '{0} s por meta'),
 '🎠 Las metas pasan solas y sin brincos: la que va saliendo se desvanece en la orilla y la que va entrando aparece poco a poco. Cuando terminan, vuelven a empezar sin que se note.': ('🎠 The goals glide by on their own, without jumps: the one leaving fades out at the edge and the one coming in fades in. When they finish, they start over seamlessly.', '🎠 As metas passam sozinhas e sem pulos: a que está saindo some na borda e a que está entrando aparece aos poucos. Quando terminam, recomeçam sem que se perceba.'),
+'Al llenarse la barra: brilla tipo neón, sale confeti y esta animación (en la fuente 🎬 Animaciones)': ('When the bar fills up: it glows like neon, confetti bursts out and this animation plays (in the 🎬 Animations source)', 'Ao encher a barra: brilha tipo neon, sai confete e esta animação (na fonte 🎬 Animações)'),
+'🎆 Al llegar': ('🎆 When reached', '🎆 Ao chegar'),
+'🎆 FX Fireworks (de fábrica)': ('🎆 FX Fireworks (built-in)', '🎆 FX Fireworks (de fábrica)'),
+'Probar el festejo de esta meta': ("Test this goal's celebration", 'Testar a comemoração desta meta'),
 }
