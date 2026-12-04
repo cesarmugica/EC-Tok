@@ -1,5 +1,8 @@
 # Cambios de EC-Tok
 
+## 5.9.6
+- 🌐 El ▶ de las canciones pedidas (en la ventana y en la flotante) y los enlaces de TikTok (Staff, pie de página) ahora se abren en **tu navegador predeterminado** (Brave, Chrome, Firefox…). Antes se abrían en Edge, porque la ventana de EC-Tok usa Edge por dentro.
+
 ## 5.9.5
 - 🎵 Canciones pedidas: arreglado «👁 Ver con canciones de ejemplo». Al cambiar de pestaña, la vista previa regresaba a la lista real (vacía) mientras el botón seguía diciendo «Ver mi lista real»; ahora el botón y la vista previa siempre coinciden.
 

@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "5.9.5"
+APP_VERSION = "5.9.6"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -3604,6 +3604,16 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/bank/remove":
             bank_remove()
             self.send_json({"ok": True, "bank": bank_status(), "animations": list_animations()})
+        elif path == "/api/open":  # 5.9.6: abrir un enlace en el navegador PREDETERMINADO de la persona (Brave, Chrome, Firefox…)
+            url = str(data.get("url") or "")
+            ok = bool(re.match(r"^https?://[\w.-]+(:\d+)?(/[^\s]*)?$", url)) and len(url) < 2000
+            if ok:
+                with contextlib.suppress(Exception):
+                    if IS_WINDOWS:
+                        os.startfile(url)  # type: ignore[attr-defined]  # Windows lo abre con el navegador que la persona eligió
+                    else:
+                        webbrowser.open(url)
+            self.send_json({"ok": ok})
         elif path == "/api/songs/window":  # 🎵 abrir la lista de canciones como ventanita flotante
             open_app_window(f"http://127.0.0.1:{self.port}/canciones", "380,470")  # compacta: que no tape YouTube
             self.send_json({"ok": True})

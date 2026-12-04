@@ -83,7 +83,8 @@
   $('#list').addEventListener('click', async e => {
     const b = e.target.closest('[data-a]'), li = e.target.closest('li[data-id]'); if (!b || !li) return;
     const x = songs.find(z => z.id === li.dataset.id); if (!x) return;
-    if (b.dataset.a === 'yt') { window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(`${x.song} ${x.artist || ''}`.trim()), '_blank'); return; }
+    if (b.dataset.a === 'yt') { const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${x.song} ${x.artist || ''}`.trim());
+      post('/api/open', {url}).then(d => { if (!d.ok) window.open(url, '_blank'); }).catch(() => window.open(url, '_blank')); return; }  // en el navegador predeterminado
     try { const d = await post(b.dataset.a === 'up' ? '/api/songs/move' : '/api/songs/done', {id: x.id}); songs = d.songs; render(); } catch (_) {}
   });
   async function addNow() {

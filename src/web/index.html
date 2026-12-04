@@ -1866,6 +1866,16 @@
     q('outline').addEventListener('input', () => { q('on').checked = true; out(); });
     q('on').addEventListener('change', out);
   }
+
+  // 5.9.6: los enlaces (YouTube, TikTok…) se abren en el navegador predeterminado de la persona, no en el de esta ventana
+  function openExternal(url) {
+    fetch('/api/open', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url})})
+      .then(r => r.json()).then(d => { if (!d.ok) window.open(url, '_blank'); }).catch(() => window.open(url, '_blank'));
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="http"]'); if (!a || a.origin === location.origin) return;
+    e.preventDefault(); openExternal(a.href);
+  });
   $('#songFloat').addEventListener('click', () => api('/api/songs/window', {}).catch(err => notify(t(err.message))));
   $('#songDemo').addEventListener('click', () => {  // vista previa con canciones de ejemplo (no toca tu lista real)
     // la vista previa se recarga al cambiar de pestaña: lo que manda es data-src (así el botón y la vista previa nunca se contradicen)
@@ -1877,7 +1887,7 @@
   $('#songList').addEventListener('click', async e => {
     const b = e.target.closest('[data-song]'), li = e.target.closest('li[data-id]'); if (!b || !li) return;
     const x = songs.find(z => z.id === li.dataset.id); if (!x) return;
-    if (b.dataset.song === 'yt') { window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(`${x.song} ${x.artist || ''}`.trim()), '_blank'); return; }
+    if (b.dataset.song === 'yt') { openExternal('https://www.youtube.com/results?search_query=' + encodeURIComponent(`${x.song} ${x.artist || ''}`.trim())); return; }
     try { const d = await api(b.dataset.song === 'up' ? '/api/songs/move' : '/api/songs/done', {id: x.id}); songs = d.songs; drawSongList(); } catch (_) {}
   });
   const songAddNow = async () => {
