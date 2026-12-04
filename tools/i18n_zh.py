@@ -966,4 +966,8 @@ ZH = {
 'Vacío = el automático.': '留空 = 自动。',
 '¿Quién da más taps?': '谁点赞最多？',
 '¿Quién da más monedas?': '谁送的金币最多？',
+'Quitar la barra sola después de': '自动移除进度条：',
+'Nunca': '从不',
+'o sola después de': '或自动于',
+'Al terminar el juego, la barra se queda con el ganador hasta que la quitas, o se quita sola después de estos segundos': '游戏结束后，进度条会显示获胜者，直到你移除，或在这些秒数后自动移除',
 }

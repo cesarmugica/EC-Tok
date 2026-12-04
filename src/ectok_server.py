@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "6.2.3"
+APP_VERSION = "6.2.4"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -214,7 +214,8 @@ DEFAULT_CONFIG: dict = {
     # 6.2.0 🎮 Juego 1 vs 1 «¿Quién gana?»: dos @ compiten por taps o monedas (todo propio, aparte del live de baile)
     "game": {"on": False, "a": "", "b": "", "a_color": "#FF3B8D", "b_color": "#2FA8FF", "metric": "likes", "gift": "",
              "mode": "time", "secs": 180, "goal": 1000, "effect": "thunder", "bar_style": "classic",
-             "show_title": True, "title": "",  # título opcional: vacío = el automático («¿Quién da más taps/monedas?»)
+             "show_title": True, "title": "",
+             "auto_hide": 0,  # quitar la barra sola N segundos después de que alguien gana (0 = nunca)  # título opcional: vacío = el automático («¿Quién da más taps/monedas?»)
              "style": {"bg": 72, "size": 100, "font": "", "color": "", "outline": ""}, "ontop": True},
     "language": "es",  # idioma de tu live: lo que ve tu público (alertas, letreros, voz, fuentes)
     "ui_language": "",  # 5.1.0: idioma de la ventana de EC-Tok ("" = el mismo que el del live)
@@ -799,6 +800,10 @@ def clean_config(data: dict) -> dict:
             o["show_title"] = gm["show_title"]
         if "title" in gm:
             o["title"] = _text(gm.get("title"), "", 60).strip()
+        if "auto_hide" in gm:
+            with contextlib.suppress(TypeError, ValueError):
+                if int(gm["auto_hide"]) in GAME_AUTO_HIDE:
+                    o["auto_hide"] = int(gm["auto_hide"])
         st = gm.get("style")
         if isinstance(st, dict):
             so = o["style"]
@@ -1637,6 +1642,7 @@ def live_emit(event: dict) -> None:
 GAME_METRICS = ("likes", "coins")
 GAME_EFFECTS = ("thunder", "fire", "energy", "shake", "flash", "none")
 GAME_COUNTDOWN = 10  # 10, 9… 1, ¡YA!
+GAME_AUTO_HIDE = (0, 10, 20, 30, 60)
 GAME_DIR = HOME / "juego"
 GAME_LOCK = threading.RLock()
 GAME = {"phase": "idle", "a": 0, "b": 0, "go": 0.0, "end": 0.0, "left": 0.0, "winner": "", "at": 0.0,
@@ -1687,6 +1693,8 @@ def gm_count(event: dict) -> None:
 
 
 def gm_finish_locked() -> None:
+    if GAME["phase"] == "run":  # el reloj se queda congelado en lo que faltaba (por meta o «terminar ya»; por tiempo queda en 0:00)
+        GAME["left"] = max(0.0, GAME["end"] - max(time.time(), GAME["go"])) if time.time() >= GAME["go"] else float(CONFIG["game"]["secs"])
     a, b = GAME["a"], GAME["b"]
     GAME["winner"] = "a" if a > b else "b" if b > a else "tie"
     GAME["phase"], GAME["at"] = "done", time.time()
@@ -1768,7 +1776,7 @@ def game_payload() -> dict:
                       "photo": gm_photo_url(user) or av.get(k, ""), "points": st[k]}
     return {"on": bool(g["on"]), "phase": st["phase"], "winner": st["winner"], "players": players, "metric": g["metric"], "gift": g["gift"],
             "gift_url": _gift_url(g["gift"]) if g["metric"] == "coins" and g["gift"] else "", "mode": g["mode"], "secs": g["secs"],
-            "goal": g["goal"], "effect": g["effect"], "show_title": g.get("show_title", True), "title": g.get("title", ""), "bar_style": g["bar_style"], "style": g["style"], "countdown": GAME_COUNTDOWN,
+            "goal": g["goal"], "effect": g["effect"], "show_title": g.get("show_title", True), "title": g.get("title", ""), "auto_hide": g.get("auto_hide", 0), "bar_style": g["bar_style"], "style": g["style"], "countdown": GAME_COUNTDOWN,
             "go_ms": int(go * 1000), "end_ms": int(end * 1000), "left": left, "at_ms": int(at * 1000), "now_ms": int(time.time() * 1000)}
 
 
@@ -1822,6 +1830,13 @@ def _gm_clock() -> None:
                 with GAME_LOCK:
                     if GAME["phase"] == "run" and time.time() >= GAME["end"]:
                         gm_finish_locked()
+                        GAME["left"] = 0.0
+                gm_emit()
+            hide = CONFIG["game"].get("auto_hide") or 0
+            if GAME["phase"] == "done" and hide and time.time() >= GAME["at"] + hide:  # ya se vio quién ganó: quitar la barra
+                with GAME_LOCK:
+                    if GAME["phase"] == "done" and time.time() >= GAME["at"] + hide:
+                        GAME.update(phase="idle", a=0, b=0, winner="", at=0.0, left=0.0)
                 gm_emit()
 
 

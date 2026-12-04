@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.2.4
+
+- 🎮 Juego 1 vs 1: si alguien llega a la meta (o le das ⏹ Terminar ya) antes de tiempo, el reloj se queda congelado en lo que faltaba. Nueva opción junto a ↺ Quitar la barra: «o sola después de» Nunca / 10 / 20 / 30 / 60 s.
+
 ## 6.2.3
 
 - 🎮 Juego 1 vs 1: la vista previa es más alta y la barra se acomoda sola para verse completa con cualquier estilo (tarjetas en columna, burbujas, podio…). La fuente de LIVE Studio no cambia.

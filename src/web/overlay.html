@@ -1811,7 +1811,7 @@
     big.hidden = !cdTxt;
     if (cdTxt && cdTxt !== gmLastCd) { big.textContent = cdTxt; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); }
     gmLastCd = cdTxt;
-    const left = g.phase === 'paused' ? g.left : g.phase === 'done' ? 0 : now < g.go_ms ? g.secs : Math.max(0, (g.end_ms - now) / 1000);
+    const left = g.phase === 'paused' || g.phase === 'done' ? g.left : now < g.go_ms ? g.secs : Math.max(0, (g.end_ms - now) / 1000);
     const sec = Math.ceil(left - 0.001), txt = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
     if (el.textContent !== txt) el.textContent = txt;
     el.classList.toggle('low', g.phase === 'run' && now >= g.go_ms && sec <= 10); el.classList.toggle('zero', sec <= 0); el.classList.toggle('paused', g.phase === 'paused');

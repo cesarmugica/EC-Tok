@@ -966,4 +966,8 @@ T = {
 'Vacío = el automático.': ('Empty = automatic.', 'Vazio = o automático.'),
 '¿Quién da más taps?': ('Who taps the most?', 'Quem dá mais toques?'),
 '¿Quién da más monedas?': ('Who gives the most coins?', 'Quem dá mais moedas?'),
+'Quitar la barra sola después de': ('Remove the bar by itself after', 'Tirar a barra sozinha depois de'),
+'Nunca': ('Never', 'Nunca'),
+'o sola después de': ('or by itself after', 'ou sozinha depois de'),
+'Al terminar el juego, la barra se queda con el ganador hasta que la quitas, o se quita sola después de estos segundos': ('When the game ends, the bar stays with the winner until you remove it, or it goes away by itself after these seconds', 'Quando o jogo termina, a barra fica com o vencedor até você tirar, ou sai sozinha depois destes segundos'),
 }

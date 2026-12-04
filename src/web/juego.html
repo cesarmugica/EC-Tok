@@ -110,7 +110,7 @@
     $('#pa').style.color = A.color; $('#pb').style.color = B.color;
     const sum = A.points + B.points, pa = sum ? A.points / sum : 0.5;
     $('#ba').style.cssText = `flex-grow:${Math.max(pa, 0.001)};background:${A.color}`; $('#bb').style.cssText = `flex-grow:${Math.max(1 - pa, 0.001)};background:${B.color}`;
-    const left = ph === 'paused' ? st.left : ph === 'done' ? 0 : ph === 'idle' || cd ? st.secs : Math.max(0, (st.end_ms - now) / 1000), sec = Math.ceil(left - 0.001);
+    const left = ph === 'paused' || ph === 'done' ? st.left : ph === 'idle' || cd ? st.secs : Math.max(0, (st.end_ms - now) / 1000), sec = Math.ceil(left - 0.001);
     const c = $('#clk'); c.textContent = cd ? String(Math.ceil((st.go_ms - now) / 1000)) : clk(sec);
     c.classList.toggle('cd', cd); c.classList.toggle('low', ph === 'run' && !cd && sec <= 10);
     $('#res').textContent = ph === 'done' ? (st.winner === 'tie' ? t('🤝 ¡Empate!') : tf('🏆 ¡Ganó {0}!', st.players[st.winner].name)) : ph === 'paused' ? t('⏸ En pausa') : '';
