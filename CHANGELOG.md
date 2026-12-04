@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.1.2
+
+- 👑 Donadores y MVPs: el @ va antes de la casilla del usuario, como en las bailarinas (solo escribes el usuario; si pegas uno con @, se lo quita solo).
+
 ## 6.1.1
 
 - 👑 Donadores y MVPs: el «Regalo específico» se ve igual que el regalo de activación de las bailarinas (imagen, nombre y «Elegir…» con el selector visual de regalos).

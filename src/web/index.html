@@ -236,7 +236,7 @@
     .quickbar kbd { margin-left: auto; color: var(--muted); font-size: .75rem; white-space: nowrap; }
     .qhead { margin: 16px 0 2px; font-size: .95rem; }
     /* 👑 Donadores y MVPs: el hueco del detalle mide lo mismo con 💎 o con regalo (el renglón no se mueve) */
-    .mvprow .mvpuser { width: 125px; } .mvprow .mvptrig { width: 240px; }
+    .mvprow .at { display: flex; align-items: center; gap: 4px; color: var(--muted); } .mvprow .mvpuser { width: 110px; } .mvprow .mvptrig { width: 240px; }
     .mvprow .mvpdet { width: 210px; display: inline-flex; align-items: center; gap: 6px; }
     .mvprow .mvpdet input { width: 120px; }
     .mvprow .mvpg img { width: 30px; height: 30px; object-fit: contain; flex: none; }  /* como el regalo de activación de las bailarinas */
@@ -2552,7 +2552,7 @@
   function drawMvp() {
     const list = cfg.anims.mvp || (cfg.anims.mvp = []);
     $('#mvpRows').innerHTML = list.map((m, i) => `<div class="row mvprow" data-i="${i}" style="margin-top:8px;gap:10px">
-      <input type="text" class="mvpuser" data-f="user" value="${esc(m.user)}" maxlength="40" placeholder="@usuario" spellcheck="false">
+      <label class="at">@<input type="text" class="mvpuser" data-f="user" value="${esc(m.user)}" maxlength="40" placeholder="${t('usuario')}" autocomplete="off" spellcheck="false"></label>
       <select class="mvptrig" data-f="trigger"><option value="min_diamonds" ${m.trigger === 'min_diamonds' ? 'selected' : ''}>${t('💎 Regalo de N 💎 o más')}</option><option value="gift" ${m.trigger === 'gift' ? 'selected' : ''}>${t('🎁 Regalo específico')}</option></select>
       ${m.trigger === 'gift'
         ? `<span class="mvpdet mvpg">${m.gift ? `${dnGiftUrl(m.gift) ? `<img src="${esc(dnGiftUrl(m.gift))}" alt="" referrerpolicy="no-referrer">` : '🎁'}<b title="${esc(m.gift)}">${esc(m.gift)}</b>` : `<span class="help" style="margin:0">${t('(sin regalo)')}</span>`}<button type="button" class="secondary small" data-act="gift">${t('Elegir…')}</button></span>`
@@ -2564,6 +2564,7 @@
   $('#mvpRows').addEventListener('input', e => {
     const row = e.target.closest('[data-i]'), f = e.target.dataset.f; if (!row || !f) return;
     const m = cfg.anims.mvp[+row.dataset.i];
+    if (f === 'user' && e.target.value.includes('@')) e.target.value = e.target.value.replace(/@/g, '');  // como en las bailarinas: solo el usuario, el @ ya está
     m[f] = f === 'min_diamonds' ? Math.max(1, +e.target.value || 1) : e.target.value;
     if (f === 'trigger' || f === 'file') drawMvp();
     save();

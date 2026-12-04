@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "6.1.1"
+APP_VERSION = "6.1.2"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -690,7 +690,7 @@ def clean_config(data: dict) -> dict:
                              "_auto": "key" not in q}  # las de antes (sin tecla) toman la siguiente libre
                             for q in anims["special"][:SPECIAL_MAX] if isinstance(q, dict)]
         if isinstance(anims.get("mvp"), list):
-            a["mvp"] = [{"id": _text(q.get("id"), uuid.uuid4().hex[:8], 20), "user": _text(q.get("user"), "", 40).strip(),
+            a["mvp"] = [{"id": _text(q.get("id"), uuid.uuid4().hex[:8], 20), "user": _text(q.get("user"), "", 40).strip().lstrip("@").strip(),
                          "trigger": q.get("trigger") if q.get("trigger") in ("min_diamonds", "gift") else "min_diamonds",
                          "min_diamonds": int(_num(q.get("min_diamonds"), 1000, 1, 10_000_000)),
                          "gift": _text(q.get("gift"), "", 60).strip(), "file": Path(str(q.get("file") or "")).name}
