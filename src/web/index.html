@@ -236,12 +236,12 @@
     .quickbar kbd { margin-left: auto; color: var(--muted); font-size: .75rem; white-space: nowrap; }
     .qhead { margin: 16px 0 2px; font-size: .95rem; }
     /* 👑 Donadores y MVPs: el hueco del detalle mide lo mismo con 💎 o con regalo (el renglón no se mueve) */
-    .mvprow .mvpuser { width: 135px; } .mvprow .mvptrig { width: 245px; }
-    .mvprow .mvpdet { width: 190px; display: inline-flex; align-items: center; gap: 6px; }
+    .mvprow .mvpuser { width: 125px; } .mvprow .mvptrig { width: 240px; }
+    .mvprow .mvpdet { width: 210px; display: inline-flex; align-items: center; gap: 6px; }
     .mvprow .mvpdet input { width: 120px; }
-    .mvprow .mvpgift { width: 190px; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
-    .mvprow .mvpgift img { width: 22px; height: 22px; object-fit: contain; flex: none; }
-    .mvprow .mvpgift span { overflow: hidden; text-overflow: ellipsis; }
+    .mvprow .mvpg img { width: 30px; height: 30px; object-fit: contain; flex: none; }  /* como el regalo de activación de las bailarinas */
+    .mvprow .mvpg b { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .mvprow .mvpg button { flex: none; margin-left: auto; }
     .mvprow .mvpfile { width: 190px; }
     .quickbar .ql { display: flex; flex-direction: column; min-width: 0; }
     .quickbar .ql small { color: var(--muted); font-size: .72rem; font-weight: 500; }
@@ -2549,14 +2549,13 @@
     fillAnims(); save();
   });
   // ---------- 👑 Donadores y MVPs ----------
-  const giftImg = name => { const g = dnGiftList.find(x => x.name === name) || dnGiftList.find(x => norm(x.name) === norm(name)); return g ? g.url : ''; };
   function drawMvp() {
     const list = cfg.anims.mvp || (cfg.anims.mvp = []);
     $('#mvpRows').innerHTML = list.map((m, i) => `<div class="row mvprow" data-i="${i}" style="margin-top:8px;gap:10px">
       <input type="text" class="mvpuser" data-f="user" value="${esc(m.user)}" maxlength="40" placeholder="@usuario" spellcheck="false">
       <select class="mvptrig" data-f="trigger"><option value="min_diamonds" ${m.trigger === 'min_diamonds' ? 'selected' : ''}>${t('💎 Regalo de N 💎 o más')}</option><option value="gift" ${m.trigger === 'gift' ? 'selected' : ''}>${t('🎁 Regalo específico')}</option></select>
       ${m.trigger === 'gift'
-        ? `<button type="button" class="secondary mvpgift" data-act="gift" title="${t('Elegir el regalo')}">${m.gift && giftImg(m.gift) ? `<img src="${esc(giftImg(m.gift))}" alt="" referrerpolicy="no-referrer">` : '🎁'}<span>${esc(m.gift || t('Elegir regalo…'))}</span></button>`
+        ? `<span class="mvpdet mvpg">${m.gift ? `${dnGiftUrl(m.gift) ? `<img src="${esc(dnGiftUrl(m.gift))}" alt="" referrerpolicy="no-referrer">` : '🎁'}<b title="${esc(m.gift)}">${esc(m.gift)}</b>` : `<span class="help" style="margin:0">${t('(sin regalo)')}</span>`}<button type="button" class="secondary small" data-act="gift">${t('Elegir…')}</button></span>`
         : `<span class="mvpdet"><input type="number" data-f="min_diamonds" min="1" value="${m.min_diamonds}"> 💎</span>`}
       ${thumb(m.file, 'thumb')}<select class="mvpfile" data-f="file">${animOptions(m.file, true)}</select>
       <button type="button" class="secondary small" data-act="play" title="${t('Ver en el overlay')}">▶</button><button type="button" class="secondary small" data-act="del">🗑</button></div>`).join('')

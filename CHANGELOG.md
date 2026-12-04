@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.1.1
+
+- 👑 Donadores y MVPs: el «Regalo específico» se ve igual que el regalo de activación de las bailarinas (imagen, nombre y «Elegir…» con el selector visual de regalos).
+
 ## 6.1.0
 
 - 👑 **Donadores y MVPs** (🎬 Animaciones › Animaciones automáticas): la animación propia de cada donador. Pones su @usuario, «Regalo de N 💎 o más» o «Regalo específico» (del catálogo de regalos de TikTok) y la animación; cuando ese usuario manda ese regalo, sale su animación en lugar de la automática. Con ▶ para probar y ➕ Agregar donador.
