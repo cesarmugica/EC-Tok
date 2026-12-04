@@ -1,5 +1,11 @@
 # Cambios de EC-Tok
 
+## 6.4.0
+
+- ⚔️ **Guerrero Campeón**: nueva animación de película a pantalla completa (con su fondo y su sonido). Arranca en guardia, levanta la espada y cae el título en letras doradas talladas (Cinzel) con un destello. Es la animación de fábrica del 🏆 ganador del juego («¡CAMPEÓN!» y el @), y también sirve en cualquier otra animación con su propio texto («¡Gracias por tu León, @…!»).
+- Las escenas «de película» entran y salen desvaneciéndose y se ven completas una vez.
+- Arreglado: si un personaje en video tardaba en cargar, daba un error en lugar de saltarse.
+
 ## 6.3.1
 
 - 🏆 Animación del ganador: si eliges un personaje con letrero, «¡CAMPEÓN!» y el @ se escriben en su letrero y lo siguen cuando se mueve (igual que en 🎬 Animaciones). Las animaciones sin letrero siguen con el texto grande a media pantalla.

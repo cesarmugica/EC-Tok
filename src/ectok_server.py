@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "6.3.1"
+APP_VERSION = "6.4.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -47,7 +47,7 @@ LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]", "::1"}
 # «localhost» ni «127.0.0.1» (TikTok LIVE Studio). Solo sirven los overlays.
 OVERLAY_HOSTS = {"ectok.localhost", "localtest.me", "ectok.localtest.me", "127.0.0.1.nip.io"}
 OVERLAY_PATHS = ("/overlay", "/overlay.html", "/overlay-worker.js", "/api/overlay", "/api/stream")
-OVERLAY_PREFIXES = ("/img/", "/anim/", "/sound/", "/metas/", "/mis-metas/", "/baile/")
+OVERLAY_PREFIXES = ("/img/", "/anim/", "/sound/", "/metas/", "/mis-metas/", "/baile/", "/fonts/")
 IS_WINDOWS = os.name == "nt"
 
 
@@ -3518,6 +3518,12 @@ class Handler(BaseHTTPRequestHandler):
         elif path in ("/consola", "/consola.html"):
             html = (WEB_ROOT / "consola.html").read_text(encoding="utf-8").replace('<html lang="es">', f'<html lang="{ui_lang()}">', 1)
             self.send_file(WEB_ROOT / "consola.html", html.encode("utf-8"))
+        elif path.startswith("/fonts/") and re.fullmatch(r"/fonts/[\w.-]+\.ttf", path):  # Cinzel (OFL): los títulos épicos
+            target = WEB_ROOT / "fonts" / path.rsplit("/", 1)[-1]
+            if target.is_file():
+                self._send_bytes(target, "font/ttf")
+            else:
+                self.send_error(404)
         elif path.startswith("/img/") and re.fullmatch(r"/img/[\w.-]+", path):
             target = WEB_ROOT / "img" / path.rsplit("/", 1)[-1]
             if target.is_file():
