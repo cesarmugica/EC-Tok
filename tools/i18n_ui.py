@@ -913,4 +913,6 @@ T = {
 'Abrir enlaces en': ('Open links in', 'Abrir links em'),
 '💻 Navegador predeterminado de Windows': ('💻 Windows default browser', '💻 Navegador padrão do Windows'),
 'no encontrado': ('not found', 'não encontrado'),
+'No la voy a poner: quitarla de la lista': ("I won't play it: remove it from the list", 'Não vou tocar: tirar da lista'),
+'Tus espectadores piden escribiendo en el chat <b class="songhow"></b>. <b>▶</b> la busca en YouTube; <b>✅</b> cuando ya la tocaste (o la estás tocando) y sale de la lista; <b>❌</b> si no la vas a poner. La configuras en 🎯 Metas y top.': ('Your viewers request by typing in the chat <b class="songhow"></b>. <b>▶</b> searches it on YouTube; <b>✅</b> when you already played it (or are playing it) and it leaves the list; <b>❌</b> if you won\'t play it. Set it up in 🎯 Goals & top.', 'Seus espectadores pedem escrevendo no chat <b class="songhow"></b>. <b>▶</b> procura no YouTube; <b>✅</b> quando você já tocou (ou está tocando) e ela sai da lista; <b>❌</b> se você não vai tocar. Configure em 🎯 Metas e top.'),
 }

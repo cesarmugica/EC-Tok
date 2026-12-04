@@ -913,4 +913,6 @@ ZH = {
 'Abrir enlaces en': '链接打开方式',
 '💻 Navegador predeterminado de Windows': '💻 Windows 默认浏览器',
 'no encontrado': '未找到',
+'No la voy a poner: quitarla de la lista': '不播放：从列表中移除',
+'Tus espectadores piden escribiendo en el chat <b class="songhow"></b>. <b>▶</b> la busca en YouTube; <b>✅</b> cuando ya la tocaste (o la estás tocando) y sale de la lista; <b>❌</b> si no la vas a poner. La configuras en 🎯 Metas y top.': '观众在聊天中输入 <b class="songhow"></b> 来点歌。<b>▶</b> 在 YouTube 上搜索；<b>✅</b> 表示已经播放（或正在播放），歌曲会从列表中移除；<b>❌</b> 表示不播放。在 🎯 目标和排行 中设置。',
 }

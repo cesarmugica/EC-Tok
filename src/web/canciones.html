@@ -48,15 +48,15 @@
 (() => {
   // 5.7.2: la misma lista de 🔴 En vivo, en una ventanita que se queda encima de LIVE Studio (como la consola de sonidos)
   const I18N = {
-    en: {'Encima': 'On top', 'Canciones pedidas': 'Song requests', 'Piden en el chat:': 'They request in the chat:', 'Mantener encima de otras ventanas': 'Keep on top of other windows',
+    en: {'No la voy a poner: quitarla de la lista': 'I won\'t play it: remove it from the list', 'Encima': 'On top', 'Canciones pedidas': 'Song requests', 'Piden en el chat:': 'They request in the chat:', 'Mantener encima de otras ventanas': 'Keep on top of other windows',
          'Canción': 'Song', 'Cantante': 'Artist', 'pedida por {0}': 'requested by {0}', 'agregada por ti': 'added by you', 'Todavía no hay canciones pedidas.': 'No song requests yet.',
          'Buscarla en YouTube': 'Search it on YouTube', 'Subirla en la fila': 'Move it up in the queue', 'Ya la toqué (o la estoy tocando): quitarla de la lista': 'Already played (or playing): remove it from the list',
          'Canción - Cantante': 'Song - Artist', 'EC-Tok está cerrado. Ábrelo para usar esta lista.': 'EC-Tok is closed. Open it to use this list.', 'La lista está llena ({0}).': 'The list is full ({0}).', '«{0}» ya está en la lista.': '“{0}” is already on the list.'},
-    pt: {'Encima': 'Acima', 'Canciones pedidas': 'Músicas pedidas', 'Piden en el chat:': 'Pedem no chat:', 'Mantener encima de otras ventanas': 'Manter acima das outras janelas',
+    pt: {'No la voy a poner: quitarla de la lista': 'Não vou tocar: tirar da lista', 'Encima': 'Acima', 'Canciones pedidas': 'Músicas pedidas', 'Piden en el chat:': 'Pedem no chat:', 'Mantener encima de otras ventanas': 'Manter acima das outras janelas',
          'Canción': 'Música', 'Cantante': 'Cantor', 'pedida por {0}': 'pedida por {0}', 'agregada por ti': 'adicionada por você', 'Todavía no hay canciones pedidas.': 'Ainda não há músicas pedidas.',
          'Buscarla en YouTube': 'Procurar no YouTube', 'Subirla en la fila': 'Subir na fila', 'Ya la toqué (o la estoy tocando): quitarla de la lista': 'Já toquei (ou estou tocando): tirar da lista',
          'Canción - Cantante': 'Música - Cantor', 'EC-Tok está cerrado. Ábrelo para usar esta lista.': 'O EC-Tok está fechado. Abra-o para usar esta lista.', 'La lista está llena ({0}).': 'A lista está cheia ({0}).', '«{0}» ya está en la lista.': '«{0}» já está na lista.'},
-    zh: {'Encima': '置顶', 'Canciones pedidas': '点歌列表', 'Piden en el chat:': '在聊天中点歌：', 'Mantener encima de otras ventanas': '保持在其他窗口之上',
+    zh: {'No la voy a poner: quitarla de la lista': '不播放：从列表中移除', 'Encima': '置顶', 'Canciones pedidas': '点歌列表', 'Piden en el chat:': '在聊天中点歌：', 'Mantener encima de otras ventanas': '保持在其他窗口之上',
          'Canción': '歌名', 'Cantante': '歌手', 'pedida por {0}': '{0} 点的歌', 'agregada por ti': '你添加的', 'Todavía no hay canciones pedidas.': '还没有人点歌。',
          'Buscarla en YouTube': '在 YouTube 上搜索', 'Subirla en la fila': '在队列中上移', 'Ya la toqué (o la estoy tocando): quitarla de la lista': '已经播放（或正在播放）：从列表中移除',
          'Canción - Cantante': '歌名 - 歌手', 'EC-Tok está cerrado. Ábrelo para usar esta lista.': 'EC-Tok 已关闭。请打开它来使用这个列表。', 'La lista está llena ({0}).': '列表已满（{0}）。', '«{0}» ya está en la lista.': '“{0}”已经在列表中。'},
@@ -77,7 +77,8 @@
     $('#list').innerHTML = songs.length ? songs.map((x, i) => `<li data-id="${esc(x.id)}" class="${i === 0 ? 'first' : ''}"><span class="n">${i + 1}</span>
       <span class="t"><b>${esc(x.song)}${x.artist ? ` — ${esc(x.artist)}` : ''}</b><small>${x.user ? esc(tf('pedida por {0}', x.user)) : esc(t('agregada por ti'))}</small></span>
       <span class="b"><button type="button" data-a="yt" title="${esc(t('Buscarla en YouTube'))}">▶</button>${i ? `<button type="button" data-a="up" title="${esc(t('Subirla en la fila'))}">⬆</button>` : ''}
-      <button type="button" class="ok" data-a="done" title="${esc(t('Ya la toqué (o la estoy tocando): quitarla de la lista'))}">✅</button></span></li>`).join('')
+      <button type="button" class="ok" data-a="done" title="${esc(t('Ya la toqué (o la estoy tocando): quitarla de la lista'))}">✅</button>
+      <button type="button" data-a="no" title="${esc(t('No la voy a poner: quitarla de la lista'))}">❌</button></span></li>`).join('')
       : `<li class="empty">${esc(t('Todavía no hay canciones pedidas.'))}</li>`;
   }
   $('#list').addEventListener('click', async e => {

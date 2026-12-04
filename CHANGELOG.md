@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.0.1
+
+- ❌ Canciones pedidas: botón para rechazar un pedido (no la vas a poner), separado de ✅ (ya la tocaste). En la ventana y en la flotante.
+
 ## 6.0.0
 - 🔗 **Elegir en qué navegador se abren los enlaces** (⚙ Ajustes › 🔗 Abrir enlaces): el navegador predeterminado de Windows (como hasta ahora) o cualquiera de los que EC-Tok encuentra instalados (Brave, Chrome, Edge, Firefox, Opera, Opera GX, Vivaldi). Sirve, por ejemplo, para usar Chrome de diario y Brave para el YouTube del live. Con botón ▶ Probar.
 
