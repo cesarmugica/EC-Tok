@@ -970,4 +970,10 @@ T = {
 'Nunca': ('Never', 'Nunca'),
 'o sola después de': ('or by itself after', 'ou sozinha depois de'),
 'Al terminar el juego, la barra se queda con el ganador hasta que la quitas, o se quita sola después de estos segundos': ('When the game ends, the bar stays with the winner until you remove it, or it goes away by itself after these seconds', 'Quando o jogo termina, a barra fica com o vencedor até você tirar, ou sai sozinha depois destes segundos'),
+'🏆 Animación del ganador': ('🏆 Winner animation', '🏆 Animação do vencedor'),
+'Mostrarla cuando alguien gana': ('Show it when someone wins', 'Mostrar quando alguém ganhar'),
+'Llena la pantalla unos segundos con el nombre del ganador (si es empate, no sale). Va en <b>su propia fuente</b> (🏆 Ganador del juego, abajo): agrégala a pantalla completa, encima de las demás y con «Activar sonido» prendido. Si no la quieres, quita la casilla o no agregues la fuente.': ("It fills the screen for a few seconds with the winner's name (not shown on a tie). It goes in <b>its own source</b> (🏆 Game winner, below): add it full screen, above the others and with “Enable sound” on. If you don't want it, uncheck the box or don't add the source.", 'Enche a tela por alguns segundos com o nome do vencedor (se empatar, não aparece). Fica na <b>sua própria fonte</b> (🏆 Vencedor do jogo, abaixo): adicione em tela cheia, acima das outras e com «Ativar som» ligado. Se não quiser, desmarque a caixa ou não adicione a fonte.'),
+'Agrégalas como fuente «Enlace»: la barra a lo ancho de la pantalla y la del ganador a pantalla completa. Son aparte del Live de Baile: puedes usar los dos en el mismo live.': ('Add them as a “Link” source: the bar across the width of the screen and the winner one full screen. They are separate from the Dance LIVE: you can use both in the same LIVE.', 'Adicione como fonte «Link»: a barra na largura da tela e a do vencedor em tela cheia. São separadas do Live de Dança: você pode usar os dois na mesma live.'),
+'Ganador del juego': ('Game winner', 'Vencedor do jogo'),
+'🏆 La de EC-Tok': ("🏆 EC-Tok's", '🏆 A do EC-Tok'),
 }

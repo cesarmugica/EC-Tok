@@ -970,4 +970,10 @@ ZH = {
 'Nunca': '从不',
 'o sola después de': '或自动于',
 'Al terminar el juego, la barra se queda con el ganador hasta que la quitas, o se quita sola después de estos segundos': '游戏结束后，进度条会显示获胜者，直到你移除，或在这些秒数后自动移除',
+'🏆 Animación del ganador': '🏆 获胜者动画',
+'Mostrarla cuando alguien gana': '有人获胜时显示',
+'Llena la pantalla unos segundos con el nombre del ganador (si es empate, no sale). Va en <b>su propia fuente</b> (🏆 Ganador del juego, abajo): agrégala a pantalla completa, encima de las demás y con «Activar sonido» prendido. Si no la quieres, quita la casilla o no agregues la fuente.': '获胜者的名字会全屏显示几秒钟（平局时不显示）。它在<b>自己的来源</b>中（下方的 🏆 游戏获胜者）：请全屏添加，放在其他来源之上，并打开“启用声音”。如果不需要，取消勾选或不添加这个来源。',
+'Agrégalas como fuente «Enlace»: la barra a lo ancho de la pantalla y la del ganador a pantalla completa. Son aparte del Live de Baile: puedes usar los dos en el mismo live.': '将它们作为“链接”来源添加：进度条横跨屏幕宽度，获胜者动画全屏。它们与舞蹈直播分开：可以在同一场直播中同时使用。',
+'Ganador del juego': '游戏获胜者',
+'🏆 La de EC-Tok': '🏆 EC-Tok 自带',
 }

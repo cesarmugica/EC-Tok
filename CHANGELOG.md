@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.3.0
+
+- 🏆 Juego 1 vs 1: **animación del ganador** a pantalla completa, en **su propia fuente** (🏆 Ganador del juego), aparte de la barra; tú decides en LIVE Studio cuál va encima. Sale con «¡CAMPEÓN!» (o tu texto), la foto y el @ del ganador; en empate no sale. Casilla para prenderla o apagarla, la de EC-Tok o cualquier animación del banco, y ▶ Probar. Los videos salen con su sonido.
+
 ## 6.2.4
 
 - 🎮 Juego 1 vs 1: si alguien llega a la meta (o le das ⏹ Terminar ya) antes de tiempo, el reloj se queda congelado en lo que faltaba. Nueva opción junto a ↺ Quitar la barra: «o sola después de» Nunca / 10 / 20 / 30 / 60 s.

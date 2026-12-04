@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "6.2.4"
+APP_VERSION = "6.3.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -215,7 +215,9 @@ DEFAULT_CONFIG: dict = {
     "game": {"on": False, "a": "", "b": "", "a_color": "#FF3B8D", "b_color": "#2FA8FF", "metric": "likes", "gift": "",
              "mode": "time", "secs": 180, "goal": 1000, "effect": "thunder", "bar_style": "classic",
              "show_title": True, "title": "",
-             "auto_hide": 0,  # quitar la barra sola N segundos después de que alguien gana (0 = nunca)  # título opcional: vacío = el automático («¿Quién da más taps/monedas?»)
+             "auto_hide": 0,
+             # 🏆 animación del ganador: a pantalla completa en su propia fuente (w=gamewin); "" = la de fábrica
+             "win_on": True, "win_file": "", "win_text": "",  # quitar la barra sola N segundos después de que alguien gana (0 = nunca)  # título opcional: vacío = el automático («¿Quién da más taps/monedas?»)
              "style": {"bg": 72, "size": 100, "font": "", "color": "", "outline": ""}, "ontop": True},
     "language": "es",  # idioma de tu live: lo que ve tu público (alertas, letreros, voz, fuentes)
     "ui_language": "",  # 5.1.0: idioma de la ventana de EC-Tok ("" = el mismo que el del live)
@@ -800,6 +802,12 @@ def clean_config(data: dict) -> dict:
             o["show_title"] = gm["show_title"]
         if "title" in gm:
             o["title"] = _text(gm.get("title"), "", 60).strip()
+        if isinstance(gm.get("win_on"), bool):
+            o["win_on"] = gm["win_on"]
+        if "win_file" in gm:
+            o["win_file"] = Path(str(gm.get("win_file") or "")).name
+        if "win_text" in gm:
+            o["win_text"] = _text(gm.get("win_text"), "", 40).strip()
         if "auto_hide" in gm:
             with contextlib.suppress(TypeError, ValueError):
                 if int(gm["auto_hide"]) in GAME_AUTO_HIDE:
@@ -1692,12 +1700,30 @@ def gm_count(event: dict) -> None:
     gm_emit()
 
 
+GAME_WIN_FX = ("Guerrero-Campeon.webm", "FX-Fireworks.webm", "fuegos-artificiales.webp")  # la de fábrica: la primera que exista
+GAME_WIN_TEXT = {"es": "¡CAMPEÓN!", "en": "CHAMPION!", "pt": "CAMPEÃO!", "zh": "冠军！"}
+
+
+def gm_win_event(winner: dict, test: bool = False) -> dict | None:
+    """🏆 la animación del ganador (su propia fuente, a pantalla completa, con su sonido)."""
+    g = CONFIG["game"]
+    file = g.get("win_file") or ""
+    if not file or not anim_path(file):
+        file = next((f for f in GAME_WIN_FX if anim_path(f)), "")
+    if not file:
+        return None
+    return new_event("game_win", file=file, video=file.lower().endswith(VIDEO_EXTS), scene=SCENES.get(file),
+                     text=g.get("win_text") or GAME_WIN_TEXT.get(CONFIG["language"], GAME_WIN_TEXT["es"]),
+                     name=winner.get("name", ""), photo=winner.get("photo", ""), color=winner.get("color", ""), test=test)
+
+
 def gm_finish_locked() -> None:
     if GAME["phase"] == "run":  # el reloj se queda congelado en lo que faltaba (por meta o «terminar ya»; por tiempo queda en 0:00)
         GAME["left"] = max(0.0, GAME["end"] - max(time.time(), GAME["go"])) if time.time() >= GAME["go"] else float(CONFIG["game"]["secs"])
     a, b = GAME["a"], GAME["b"]
     GAME["winner"] = "a" if a > b else "b" if b > a else "tie"
     GAME["phase"], GAME["at"] = "done", time.time()
+    GAME["win_pending"] = GAME["winner"] != "tie" and bool(CONFIG["game"].get("win_on", True))  # 🏆 (se avisa al emitir)
 
 
 def gm_photo_url(user: str) -> str:
@@ -1787,7 +1813,12 @@ def gm_emit() -> None:
 
     def go() -> None:
         GAME_EMIT["timer"] = None
-        BUS.emit(new_event("game", game=game_payload()))
+        pay = game_payload()
+        BUS.emit(new_event("game", game=pay))
+        if GAME.pop("win_pending", False) and pay["phase"] == "done" and pay["winner"] in ("a", "b"):
+            ev = gm_win_event(pay["players"][pay["winner"]])
+            if ev:
+                BUS.emit(ev)
     GAME_EMIT["timer"] = threading.Timer(0.15, go)
     GAME_EMIT["timer"].daemon = True
     GAME_EMIT["timer"].start()
@@ -4008,6 +4039,13 @@ class Handler(BaseHTTPRequestHandler):
                 ev = {"type": "like", "count": add} if g["metric"] == "likes" else {"type": "gift", "gift": {"name": g["gift"] or "Rose", "total": add}}
                 gm_count({**ev, "user": {"id": g[side], "name": "@" + g[side], "avatar": ""}})
             self.send_json({"ok": True, "game": game_payload()})
+        elif path == "/api/game/wintest":  # 🏆 ▶ probar la animación del ganador
+            g = CONFIG["game"]
+            name = ("@" + g["a"]) if g["a"] else "@" + {"en": "username", "pt": "usuario", "zh": "用户名"}.get(ui_lang(), "usuario")
+            ev = gm_win_event({"name": name, "photo": gm_photo_url(g["a"]) if g["a"] else "", "color": g["a_color"]}, test=True)
+            if ev:
+                BUS.emit(ev)
+            self.send_json({"ok": bool(ev), "error": "" if ev else "No encontré esa animación."}, 200 if ev else 404)
         elif path == "/api/game/window":
             open_app_window(f"http://127.0.0.1:{self.port}/juego", "420,520")
             self.send_json({"ok": True})
