@@ -745,6 +745,100 @@
   #dsolo .rg .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   #dsolo .rg .pc { font-weight: 900; font-style: italic; font-size: calc(5vw * var(--dz)); color: var(--dcol, #fff); text-shadow: var(--dring); line-height: 1; }
   #dsolo .rg .tbox { align-self: flex-start; border-radius: 999px; }
+  /* ===== 🎮 Juego 1 vs 1 «¿Quién gana?»: su propia barra (#gbar), copia del look de la 1vs1 del baile pero sin compartir nada ===== */
+#gbar { box-sizing: border-box; }
+#gbar .tdn { margin: 0 calc(.4vw * var(--dz)); }
+#gbar { position: fixed; left: 0; right: 0; top: 0; padding: calc(1.2vw * var(--dz)) 3vw; }
+#gbar .wrap { border-radius: calc(2vw * var(--dz)); padding: calc(1vw * var(--dz)) calc(1.4vw * var(--dz)); }
+#gbar .tops { display: flex; justify-content: space-between; align-items: center; }
+#gbar .who { display: flex; align-items: center; gap: 1vw; min-width: 0; }
+#gbar .who.r { flex-direction: row-reverse; }
+#gbar .av { width: calc(6vw * var(--dz)); height: calc(6vw * var(--dz)); border: calc(.4vw * var(--dz)) solid var(--avb, var(--c)); box-shadow: var(--avg, none); }
+#gbar .nm { font-weight: 900; font-style: italic; text-transform: uppercase; font-size: calc(2.8vw * var(--dz)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30vw; }
+#gbar .gi { width: calc(4.6vw * var(--dz)); height: calc(4.6vw * var(--dz)); }
+#gbar .mid { display: flex; flex-direction: column; align-items: center; }
+#gbar .bclk { margin-top: calc(.3vw * var(--dz)); font-weight: 900; font-style: italic; font-variant-numeric: tabular-nums; font-size: calc(3vw * var(--dz)); color: #111 !important; text-shadow: none !important;
+    background: var(--cbg, linear-gradient(180deg, #ffe45c, #f5b900)); padding: 0 calc(1.2vw * var(--dz)); border-radius: var(--crad, calc(.5vw * var(--dz))); transform: skewX(var(--csk, -10deg));
+    box-shadow: var(--cbd, 0 .3vw .8vw rgba(0,0,0,.4)); color: var(--cfc, #111) !important; text-shadow: var(--cts, none) !important; font-family: var(--dfont, var(--cfont, var(--tfont, inherit))); }
+#gbar .bclk.zero { animation: dblink .7s steps(2, start) infinite; }
+#gbar .bclk.low { background: linear-gradient(180deg, #ff6b78, #e0283a); color: #fff !important; }
+#gbar .wrap { position: relative; }
+#gbar .stamp { position: absolute; left: 50%; top: 60%; transform: translate(-50%, -50%) rotate(-5deg); font-weight: 900; font-style: italic; font-size: calc(6.5vw * var(--dz)); white-space: nowrap;
+    color: #ffd54a; -webkit-text-stroke: calc(.4vw * var(--dz)) #111; paint-order: stroke fill; text-shadow: calc(.5vw * var(--dz)) calc(.5vw * var(--dz)) 0 #111; animation: dstamp .5s cubic-bezier(.2,1.6,.4,1) both; }
+#gbar .vs { font-weight: 900; font-style: italic; font-size: calc(4vw * var(--dz)); color: var(--vsc, #ffd54a); text-shadow: var(--vsh, 0 0 1.2vw rgba(255,170,0,.9), 0 .3vw .6vw #000); }
+#gbar .bar { position: relative; display: flex; height: calc(4.8vw * var(--dz)); margin-top: calc(.8vw * var(--dz)); border-radius: var(--rad, 999px); overflow: hidden;
+    box-shadow: var(--frame, 0 0 0 calc(.35vw * var(--dz)) rgba(255,255,255,.85), 0 .6vw 1.6vw rgba(0,0,0,.45)); }
+#gbar .bar > div { display: flex; align-items: center; transition: flex-grow .6s ease; min-width: 8%; padding: 0 2vw; box-sizing: border-box;
+    background: var(--fill, linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 75%, #000))); }
+#gbar .bar > div + div { border-left: calc(.3vw * var(--dz)) solid var(--sep, transparent); }
+#gbar .bar > div.r { justify-content: flex-end; }
+#gbar .bar .pt { font-weight: 900; font-style: italic; font-size: calc(3vw * var(--dz)); }
+#gbar .bolt { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: calc(5vw * var(--dz)); filter: drop-shadow(0 0 .8vw #ffcc00); transition: left .6s ease; }
+#gbar .bar.thin { height: calc(1.6vw * var(--dz)); margin-top: calc(.8vw * var(--dz)); }
+#gbar .bpls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: calc(1.6vw * var(--dz)); padding: calc(1vw * var(--dz)) calc(1.4vw * var(--dz)) 0; }
+#gbar .bpl { position: relative; transform: skewX(-12deg); border-radius: calc(.8vw * var(--dz)); border: calc(.35vw * var(--dz)) solid rgba(255,255,255,.95); box-shadow: 0 .6vw 1.4vw rgba(0,0,0,.45);
+    background: repeating-linear-gradient(-45deg, rgba(255,255,255,.14) 0 .5vw, transparent .5vw 1.3vw), linear-gradient(180deg, color-mix(in srgb, var(--c) 75%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000)); }
+#gbar .bpl > .in { transform: skewX(12deg); display: flex; align-items: center; gap: calc(.8vw * var(--dz)); padding: calc(.6vw * var(--dz)) calc(1.2vw * var(--dz)); }
+#gbar .bpl.r > .in { flex-direction: row-reverse; text-align: right; }
+#gbar .bpl .tx { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1; }
+#gbar .bpl .pt { font-weight: 900; font-style: italic; font-size: calc(3vw * var(--dz)); }
+#gbar .bpl .tdn { align-self: flex-start; }
+#gbar .bpl.r .tdn { align-self: flex-end; }
+#gbar .bcds { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: calc(1.4vw * var(--dz)); }
+#gbar .bcds.col { grid-template-columns: 1fr; justify-items: stretch; }
+#gbar .bcds.col .mid { justify-self: center; flex-direction: row; gap: calc(1vw * var(--dz)); }
+#gbar .bcd { position: relative; overflow: hidden; display: flex; align-items: center; gap: calc(1vw * var(--dz)); padding: calc(.8vw * var(--dz)) calc(1.2vw * var(--dz)); border-radius: var(--crd, calc(1.6vw * var(--dz)));
+    background: var(--card, linear-gradient(90deg, color-mix(in srgb, var(--c) 85%, transparent), color-mix(in srgb, var(--c) 30%, transparent))); box-shadow: var(--cardb, 0 0 0 calc(.25vw * var(--dz)) rgba(255,255,255,.75)); }
+#gbar .bcds.row .bcd:last-child { flex-direction: row-reverse; text-align: right; }
+#gbar .bcd .tx { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.05; position: relative; z-index: 1; }
+#gbar .bcd .tx .tdn { align-self: flex-start; }
+#gbar .bcds.row .bcd:last-child .tx .tdn { align-self: flex-end; }
+#gbar .bcd .pt { font-weight: 900; font-style: italic; font-size: calc(3.2vw * var(--dz)); }
+#gbar .bcd .av, #gbar .bcd .gi { position: relative; z-index: 1; }
+#gbar .bcd .fl { position: absolute; left: 0; bottom: 0; height: calc(.8vw * var(--dz)); background: #fff; opacity: .85; transition: width .6s ease; }
+#gbar .bcds.row .fl { display: none; }
+#gbar .bbbs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: calc(1vw * var(--dz)); }
+#gbar .bbb { display: flex; flex-direction: column; align-items: center; position: relative; }
+#gbar .bbb .rg { display: grid; place-items: center; width: calc(14vw * var(--dz)); height: calc(14vw * var(--dz)); border-radius: 50%;
+    background: conic-gradient(var(--c) calc(var(--p) * 1%), rgba(255,255,255,.25) 0); box-shadow: 0 0 calc(1.4vw * var(--dz)) color-mix(in srgb, var(--c) 60%, transparent); transition: background .6s; }
+#gbar .bbb .rg .av { width: 84%; height: 84%; border: calc(.4vw * var(--dz)) solid #fff; }
+#gbar .bbb > .gi { position: absolute; top: calc(10vw * var(--dz)); right: 18%; }
+#gbar .bbb .nm { margin-top: calc(.4vw * var(--dz)); font-size: calc(2.3vw * var(--dz)); }
+#gbar .bbb .pt { padding: 0 calc(1.2vw * var(--dz)); border-radius: 999px; font-weight: 900; font-style: italic; font-size: calc(2.6vw * var(--dz));
+    background: var(--fill, linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 75%, #000))); box-shadow: var(--frame, 0 0 0 calc(.22vw * var(--dz)) #fff); }
+#gbar .bbb .tdn { margin-top: calc(.3vw * var(--dz)); }
+#gbar .bpod { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: calc(1.4vw * var(--dz)); padding: 0 calc(4vw * var(--dz)); }
+#gbar .bpod > .mid { align-self: start; }
+#gbar .bpc { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+#gbar .bpc .pt { font-weight: 900; font-style: italic; font-size: calc(3vw * var(--dz)); }
+#gbar .bpc > .gi { margin: calc(.3vw * var(--dz)) 0; }
+#gbar .bpc .col { width: 100%; min-height: calc(3vw * var(--dz)); transition: height .6s ease; border-radius: var(--rad, calc(1vw * var(--dz))) var(--rad, calc(1vw * var(--dz))) 0 0;
+    background: var(--fill, linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 50%, color-mix(in srgb, var(--c) 70%, #000))); box-shadow: var(--frame, 0 0 0 calc(.3vw * var(--dz)) rgba(255,255,255,.85)); }
+#gbar .bpc .base { display: flex; flex-direction: column; align-items: center; margin-top: calc(-3.4vw * var(--dz)); position: relative; z-index: 1; }
+#gbar .bpc .av { width: calc(7vw * var(--dz)); height: calc(7vw * var(--dz)); }
+#gbar .bar { --tc: #5b3a63; text-shadow: none !important; }
+#gbar .bar { animation: dfire 1.6s ease-in-out infinite; }
+#gbar .fgt { display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: center; gap: calc(.8vw * var(--dz)); }
+#gbar .fgt .av { width: calc(7vw * var(--dz)); height: calc(7vw * var(--dz)); }
+#gbar .fgt .side { display: flex; flex-direction: column; gap: calc(.3vw * var(--dz)); min-width: 0; }
+#gbar .fgt .side.r { align-items: flex-end; }
+#gbar .fgt .hp { width: 100%; height: calc(3.6vw * var(--dz)); background: rgba(0,0,0,.55); transform: skewX(-20deg); box-shadow: var(--frame, 0 0 0 calc(.3vw * var(--dz)) #fff); display: flex; overflow: hidden; border-radius: 0; }
+#gbar .fgt .side.l .hp { justify-content: flex-end; }
+#gbar .fgt .hp > i { display: block; height: 100%; transition: width .6s ease; background: var(--fill, linear-gradient(180deg, color-mix(in srgb, var(--c) 60%, #fff), var(--c) 50%, color-mix(in srgb, var(--c) 70%, #000))); }
+#gbar .fgt .side .row { display: flex; align-items: center; gap: calc(.6vw * var(--dz)); min-width: 0; }
+#gbar .fgt .side.r .row { flex-direction: row-reverse; }
+#gbar .fgt .nm { max-width: 26vw; font-size: calc(2.4vw * var(--dz)); }
+#gbar .fgt .pt { font-weight: 900; font-style: italic; font-size: calc(2.6vw * var(--dz)); }
+#gbar .fgt .mid .vs { font-size: calc(5vw * var(--dz)); }
+  #gbar .gtl { text-align: center; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; font-size: calc(2.1vw * var(--dz)); margin-bottom: calc(.5vw * var(--dz));
+    color: var(--dcol, var(--tc, #fff)); text-shadow: var(--tsh, var(--dring, 0 .1em .3em rgba(0,0,0,.7))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gbar .gtl .gl { opacity: .85; }
+  #gbar .gcd { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-weight: 900; font-style: italic; font-size: calc(14vw * var(--dz)); line-height: 1; pointer-events: none;
+    color: var(--cfc, #ffe45c); text-shadow: 0 0 .15em var(--vsc, #ffb300), 0 .06em .12em #000, 0 0 .4em rgba(0,0,0,.5); z-index: 3; }
+  #gbar .gcd.pop { animation: gcdpop .9s cubic-bezier(.2, 1.6, .4, 1) both; }
+  @keyframes gcdpop { 0% { scale: 2.6; opacity: 0; } 35% { scale: 1.1; opacity: 1; } 100% { scale: 1; opacity: .95; } }
+  #gbar .bclk.paused { animation: dblink 1.2s steps(2, start) infinite; }
+  #gfx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; }
 </style>
 </head>
 <body>
@@ -758,6 +852,8 @@
 <div id="top" hidden></div>
 <div id="likers" hidden></div>
 <div id="actions" hidden></div>
+<div id="gbar" class="dz" hidden></div>
+<canvas id="gfx" hidden></canvas>
 <div id="dvs" hidden></div>
 <div id="dlogo" class="dz" hidden></div>
 <div id="dgrid" class="dz" hidden></div>
@@ -1614,6 +1710,196 @@
   }
   function setDance(d) { if (!d) return; DN = d; if (d.now_ms) dnSkew = d.now_ms - Date.now(); drawDance(); }
 
+  // ---------- 🎮 Juego 1 vs 1 «¿Quién gana?» (6.2.0): todo propio (#gbar, #gfx, GM, gm…), aparte del live de baile ----------
+  let GM = null, gmSkew = 0, gmTick = 0, gmDemoT = 0, gmDemo = null, gmLastCd = '';
+  const gmOn = which.includes('game'), gmIsDemo = gmOn && params.has('demo');
+  const gmNow = () => Date.now() + gmSkew;
+  const gmFmt = n => (+n || 0).toLocaleString(LOC);
+  const gmL = () => (cfg && cfg.lang) || 'es';
+  const GM_TX = {
+    likes: {es: '¿Quién da más taps?', en: 'Who taps the most?', pt: 'Quem dá mais toques?', zh: '谁点赞最多？'},
+    coins: {es: '¿Quién da más monedas?', en: 'Who gives the most coins?', pt: 'Quem dá mais moedas?', zh: '谁送的金币最多？'},
+    goal: {es: 'Meta', en: 'Goal', pt: 'Meta', zh: '目标'}, go: {es: '¡YA!', en: 'GO!', pt: 'JÁ!', zh: '开始！'},
+    tie: {es: '¡EMPATE!', en: 'TIE!', pt: 'EMPATE!', zh: '平局！'},
+  };
+  const gmT = k => GM_TX[k][gmL()] || GM_TX[k].es;
+  const gmWin = n => ({en: `${n} WINS!`, pt: `${n} GANHOU!`, zh: `${n} 赢了！`})[gmL()] || `¡GANÓ ${n}!`;
+  const gmAv = p => p.photo ? `<img class="av" src="${esc(p.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;av&quot; style=&quot;font-size:2.6vw&quot;>🎮</span>'">` : `<span class="av" style="font-size:2.6vw">🎮</span>`;
+  const gmGift = () => GM.gift_url ? `<img class="gi" src="${esc(GM.gift_url)}" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : '';
+  function gmStyle(box) {  // 🎨 tamaño, fondo, letra, color y orilla (los mismos controles que el baile, con sus propios valores)
+    const st = GM.style || {}, r = box.style;
+    r.setProperty('--dz', (st.size || 100) / 100);
+    if (st.font) r.setProperty('--dfont', `"${st.font}", "Segoe UI", sans-serif`); else r.removeProperty('--dfont');
+    if (st.color) r.setProperty('--dcol', st.color); else r.removeProperty('--dcol');
+    const ring = c => { const o = []; for (let g = 0; g < 360; g += 30) o.push(`${(Math.cos(g * Math.PI / 180) * 0.07).toFixed(3)}em ${(Math.sin(g * Math.PI / 180) * 0.07).toFixed(3)}em 0 ${c}`); return o.join(',') + ',0 .1em .3em rgba(0,0,0,.6)'; };
+    if (st.outline) r.setProperty('--dring', ring(st.outline)); else r.removeProperty('--dring');
+    box.classList.add('ring');
+    const bg = Math.max(0, Math.min(100, st.bg || 0)) / 100, wrap = box.querySelector('.wrap');
+    if (wrap) wrap.style.background = bg ? `rgba(10,10,20,${bg})` : '';
+    const TH = ['neon', 'glass', 'gold', 'sport', 'minimal', 'comic', 'retro', 'pastel', 'fire'];
+    box.classList.remove(...TH.map(x => 'th-' + x)); if (TH.includes(GM.bar_style)) box.classList.add('th-' + GM.bar_style);
+  }
+  function setGame(g) {
+    if (!g || !gmOn) return;
+    if (g.now_ms) gmSkew = g.now_ms - Date.now();
+    GM = gmIsDemo ? gmDemoOf(g) : g;
+    drawGame();
+  }
+  // 👁 vista previa en la ventana de EC-Tok: un juego de mentiritas que se mueve solo, con tus estilos y tu efecto
+  function gmDemoOf(g) {
+    if (!gmDemo) { gmDemo = {a: 0, b: 0, t0: Date.now()}; clearInterval(gmDemoT); gmDemoT = setInterval(() => { if (!GM) return; const k = (Date.now() / 6000 | 0) % 2 ? 'b' : 'a'; gmDemo[k] += 20 + Math.random() * 60 | 0; gmDemo[k === 'a' ? 'b' : 'a'] += Math.random() * 25 | 0; GM = gmDemoOf(gmDemo.g); drawGame(); }, 700); }
+    gmDemo.g = g;
+    const pl = (k, n) => ({...g.players[k], name: g.players[k].name || n, user: g.players[k].user || n, points: gmDemo[k]});
+    const now = gmNow();
+    return {...g, on: true, phase: 'run', winner: '', players: {a: pl('a', '@jugador_1'), b: pl('b', '@jugador_2')}, go_ms: gmDemo.t0 + gmSkew - 4000, end_ms: now + 125000};
+  }
+  function drawGame() {
+    const box = $('#gbar');
+    const g = GM, vis = !!(g && g.on && g.phase !== 'idle' && g.players.a.user && g.players.b.user);
+    box.hidden = !vis; $('#gfx').hidden = !vis || !g.effect || g.effect === 'none';
+    clearInterval(gmTick);
+    if (!vis) { box.innerHTML = ''; gmFxStop(); return; }
+    const a = {...g.players.a, bpoints: g.players.a.points}, b = {...g.players.b, bpoints: g.players.b.points};
+    const sum = a.bpoints + b.bpoints, pa = sum ? a.bpoints / sum : 0.5, done = g.phase === 'done';
+    const stamp = done ? `<div class="stamp">${g.winner === 'tie' ? gmT('tie') : esc(gmWin(g.players[g.winner].name))}</div>` : '';
+    const mid = `<span class="mid"><span class="vs">VS</span><span class="bclk">0:00</span></span>`;
+    const goalTx = g.mode === 'goal' ? `🎯 ${esc(gmT('goal'))}: ${gmFmt(g.goal)}` : '';  // la meta siempre se ve (aunque no haya título)
+    const title = g.show_title !== false ? `<div class="gtl">${g.title ? esc(g.title) : `${g.metric === 'likes' ? '❤️' : '🪙'} ${esc(gmT(g.metric))}`}${goalTx ? ` <span class="gl">· ${goalTx}</span>` : ''}</div>`
+      : goalTx ? `<div class="gtl"><span class="gl">${goalTx}</span></div>` : '';
+    const cd = '<div class="gcd" hidden></div>', gf = gmGift, bs = g.bar_style || 'classic';
+    const share = `<div class="bar thin"><div style="--c:${a.color};flex-grow:${Math.max(pa, 0.001)}"></div><div class="r" style="--c:${b.color};flex-grow:${Math.max(1 - pa, 0.001)}"></div></div>`;
+    let inner;
+    if (bs === 'fighter') {
+      const side = (d, p, cls) => `<div class="side ${cls}" style="--c:${d.color}"><div class="row"><span class="nm">${esc(d.name)}</span>${gf()}<span class="pt">${gmFmt(d.bpoints)}</span></div><div class="hp"><i style="width:${Math.max(3, p * 100)}%"></i></div></div>`;
+      inner = `<div class="fgt"><span style="--c:${a.color}">${gmAv(a)}</span>${side(a, pa, 'l')}${mid}${side(b, 1 - pa, 'r')}<span style="--c:${b.color}">${gmAv(b)}</span></div>`;
+    } else if (bs === 'plates') {
+      const pl = (d, cls) => `<div class="bpl ${cls}" style="--c:${d.color}"><div class="in">${gmAv(d)}<span class="tx"><span class="nm">${esc(d.name)}</span><span class="pt">${gmFmt(d.bpoints)}</span></span>${gf()}</div></div>`;
+      inner = `<div class="bpls">${pl(a, 'l')}${mid}${pl(b, 'r')}</div>${share}`;
+    } else if (bs === 'row' || bs === 'col') {
+      const c2 = (d, p) => `<div class="bcd" style="--c:${d.color}">${gmAv(d)}<span class="tx"><span class="nm">${esc(d.name)}</span><span class="pt">${gmFmt(d.bpoints)}</span></span>${gf()}<i class="fl" style="width:${Math.round(p * 100)}%"></i></div>`;
+      inner = `<div class="bcds ${bs}">${c2(a, pa)}${mid}${c2(b, 1 - pa)}</div>${bs === 'row' ? share : ''}`;
+    } else if (bs === 'bubbles') {
+      const bb = (d, p) => `<div class="bbb" style="--c:${d.color};--p:${(p * 100).toFixed(1)}"><span class="rg">${gmAv(d)}</span>${gf()}<span class="nm">${esc(d.name)}</span><span class="pt">${gmFmt(d.bpoints)}</span></div>`;
+      inner = `<div class="bbbs">${bb(a, pa)}${mid}${bb(b, 1 - pa)}</div>`;
+    } else if (bs === 'podium') {
+      const cl = (d, p) => `<div class="bpc" style="--c:${d.color}"><span class="pt">${gmFmt(d.bpoints)}</span>${gf()}<div class="col" style="height:calc(${(3 + 13 * p).toFixed(2)}vw * var(--dz))"></div><div class="base">${gmAv(d)}<span class="nm">${esc(d.name)}</span></div></div>`;
+      inner = `<div class="bpod">${cl(a, pa)}${mid}${cl(b, 1 - pa)}</div>`;
+    } else {
+      inner = `<div class="tops"><div class="who" style="--c:${a.color}">${gmAv(a)}<span class="nm">${esc(a.name)}</span>${gf()}</div>${mid}
+        <div class="who r" style="--c:${b.color}">${gmAv(b)}<span class="nm">${esc(b.name)}</span>${gf()}</div></div>
+        <div class="bar"><div style="--c:${a.color};flex-grow:${Math.max(pa, 0.001)}"><span class="pt">${gmFmt(a.bpoints)}</span></div><div class="r" style="--c:${b.color};flex-grow:${Math.max(1 - pa, 0.001)}"><span class="pt">${gmFmt(b.bpoints)}</span></div>
+        <span class="bolt" style="left:${Math.min(92, Math.max(8, pa * 100))}%">⚡</span></div>`;
+    }
+    box.innerHTML = `<div class="wrap">${title}${inner}${cd}${stamp}</div>`;
+    gmStyle(box);
+    gmLastCd = '';
+    gmClock(); gmTick = setInterval(gmClock, 200);
+    gmFxStart();
+  }
+  function gmClock() {  // ⏱ 10, 9… 1, ¡YA! en grande y luego el reloj en reversa
+    const g = GM; if (!g) return;
+    const el = $('#gbar .bclk'), big = $('#gbar .gcd'); if (!el || !big) return;
+    const now = gmNow();
+    let cdTxt = '';
+    if (g.phase === 'run' && now < g.go_ms) cdTxt = String(Math.min(g.countdown || 10, Math.ceil((g.go_ms - now) / 1000)));
+    else if (g.phase === 'run' && now < g.go_ms + 900) cdTxt = gmT('go');
+    big.hidden = !cdTxt;
+    if (cdTxt && cdTxt !== gmLastCd) { big.textContent = cdTxt; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); }
+    gmLastCd = cdTxt;
+    const left = g.phase === 'paused' ? g.left : g.phase === 'done' ? 0 : now < g.go_ms ? g.secs : Math.max(0, (g.end_ms - now) / 1000);
+    const sec = Math.ceil(left - 0.001), txt = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    if (el.textContent !== txt) el.textContent = txt;
+    el.classList.toggle('low', g.phase === 'run' && now >= g.go_ms && sec <= 10); el.classList.toggle('zero', sec <= 0); el.classList.toggle('paused', g.phase === 'paused');
+  }
+  // ⚡ el efecto del que va ganando (rayos, fuego, energía, vibración o destello), en su mitad de la barra
+  let gmRaf = 0, gmParts = [], gmBolts = [], gmLastT = 0, gmFlash = 0;
+  function gmFxStop() { cancelAnimationFrame(gmRaf); gmRaf = 0; gmParts = []; gmBolts = []; const cv = $('#gfx'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
+  function gmFxStart() { if (!gmRaf) { gmLastT = performance.now(); gmRaf = requestAnimationFrame(gmFrame); } }
+  function gmLead() {
+    const g = GM; if (!g) return null;
+    if (g.phase === 'done') return g.winner === 'tie' ? null : {k: g.winner, power: 1};
+    const a = g.players.a.points, b = g.players.b.points; if (a === b) return null;
+    const pa = a / (a + b);
+    return {k: a > b ? 'a' : 'b', power: Math.min(1, 0.4 + Math.abs(pa - 0.5) * 1.6)};
+  }
+  const gmRgb = hex => { const n = parseInt((hex || '#ffffff').slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  function gmFrame(t) {
+    gmRaf = requestAnimationFrame(gmFrame);
+    const dt = Math.min(0.05, (t - gmLastT) / 1000); gmLastT = t;
+    const cv = $('#gfx'), box = $('#gbar'), wrap = box.querySelector('.wrap'), fx = GM && GM.effect;
+    if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; }
+    const g2 = cv.getContext('2d'); g2.clearRect(0, 0, cv.width, cv.height);
+    if (wrap) wrap.style.translate = '';
+    const lead = gmLead();
+    if (!wrap || box.hidden || !fx || fx === 'none' || !lead || (GM.phase === 'run' && gmNow() < GM.go_ms)) return;
+    const R = wrap.getBoundingClientRect(), half = R.width / 2, x0 = lead.k === 'a' ? R.left : R.left + half, u = R.height / 10, P = lead.power;
+    const top = Math.max(0, R.top - R.height * 0.35), bot = R.bottom + R.height * 0.08, rnd = (a, b) => a + Math.random() * (b - a);
+    const [cr, cg, cb] = gmRgb(GM.players[lead.k].color), col = a => `rgba(${cr},${cg},${cb},${a})`;
+    g2.save(); g2.globalCompositeOperation = 'lighter';
+    // un resplandor suave en su mitad, en todos los efectos
+    const outer = lead.k === 'a' ? x0 : x0 + half, glow = g2.createLinearGradient(outer, 0, lead.k === 'a' ? x0 + half : x0, 0);  // más fuerte en su orilla, nada en el centro
+    glow.addColorStop(0, col(0.2 * P + 0.06 * Math.sin(t / 220))); glow.addColorStop(1, col(0));
+    g2.beginPath(); if (g2.roundRect) g2.roundRect(x0, R.top, half, R.height, Math.min(R.height / 2, 2 * u)); else g2.rect(x0, R.top, half, R.height);
+    g2.fillStyle = glow; g2.fill();
+    if (fx === 'thunder') {
+      if (Math.random() < 0.05 * P + 0.015 && gmBolts.length < 3) {
+        const pts = [], sx = rnd(x0 + u, x0 + half - u), ex = rnd(x0 + u, x0 + half - u), ey = rnd(R.top + R.height * 0.3, R.bottom - u), n = 12;
+        for (let i = 0; i <= n; i++) pts.push([sx + (ex - sx) * i / n + (i && i < n ? rnd(-1.6, 1.6) * u : 0), top + (ey - top) * i / n]);
+        const br = []; const j = 3 + (Math.random() * 6 | 0), bx = pts[j][0], by = pts[j][1];
+        for (let i = 0; i <= 5; i++) br.push([bx + i * rnd(0.4, 1.1) * u * (Math.random() < .5 ? -1 : 1), by + i * u * 0.9]);
+        gmBolts.push({pts, br, life: 0.28}); gmFlash = 0.22 * P;
+      }
+      for (const bo of gmBolts) {
+        bo.life -= dt; const a = Math.max(0, bo.life / 0.28);
+        for (const [path, w] of [[bo.pts, 1], [bo.br, 0.55]]) {
+          g2.beginPath(); path.forEach(([x, y], i) => i ? g2.lineTo(x, y) : g2.moveTo(x, y));
+          g2.shadowColor = col(1); g2.shadowBlur = 3 * u; g2.strokeStyle = col(0.9 * a); g2.lineWidth = 0.9 * u * w; g2.stroke();
+          g2.shadowBlur = 0; g2.strokeStyle = `rgba(255,255,255,${a})`; g2.lineWidth = 0.32 * u * w; g2.stroke();
+        }
+      }
+      gmBolts = gmBolts.filter(b => b.life > 0);
+      if (gmFlash > 0) { g2.fillStyle = col(gmFlash); g2.beginPath(); if (g2.roundRect) g2.roundRect(x0, R.top, half, R.height, Math.min(R.height / 2, 2 * u)); else g2.rect(x0, R.top, half, R.height); g2.fill(); gmFlash -= dt * 1.4; }
+    } else if (fx === 'fire' || fx === 'energy') {
+      const n = (fx === 'fire' ? 7 : 2.5) * P;
+      for (let i = 0; i < n; i++) if (Math.random() < n / Math.ceil(n)) gmParts.push(fx === 'fire'
+        ? {x: rnd(x0 + u, x0 + half - u), y: rnd(R.bottom - R.height * 0.35, R.bottom - R.height * 0.2), vx: rnd(-0.5, 0.5) * u, vy: -rnd(5, 11) * u, r: rnd(0.75, 1.6) * u, life: rnd(0.4, 0.85), max: 0.85}
+        : {x: rnd(x0 + u, x0 + half - u), y: rnd(R.top + u, R.bottom - u), vx: rnd(-1, 1) * u, vy: -rnd(1.5, 4) * u, r: rnd(0.1, 0.25) * u, life: rnd(0.6, 1.2), max: 1.2, w: rnd(0, 6)});
+      for (const p of gmParts) {
+        p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; const k = Math.max(0, p.life / p.max);
+        if (fx === 'fire') {
+          const r = p.r * (0.4 + k), gr = g2.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+          gr.addColorStop(0, `rgba(255,${(200 * k + 40) | 0},${(60 * k) | 0},${0.75 * k})`); gr.addColorStop(1, 'rgba(255,40,0,0)');
+          g2.fillStyle = gr; g2.beginPath(); g2.arc(p.x, p.y, r, 0, 6.29); g2.fill();
+        } else {
+          p.x += Math.sin(t / 180 + p.w) * u * dt * 3;
+          g2.shadowColor = col(1); g2.shadowBlur = 1.5 * u; g2.fillStyle = `rgba(255,255,255,${0.9 * k})`; g2.beginPath(); g2.arc(p.x, p.y, p.r, 0, 6.29); g2.fill();
+          g2.fillStyle = col(0.45 * k); g2.beginPath(); g2.arc(p.x, p.y, p.r * 2, 0, 6.29); g2.fill(); g2.shadowBlur = 0;
+        }
+      }
+      if (fx === 'energy') {  // el borde de su mitad late como si tuviera corriente
+        g2.shadowColor = col(1); g2.shadowBlur = 2.5 * u; g2.strokeStyle = col(0.55 + 0.35 * Math.sin(t / 90)); g2.lineWidth = 0.35 * u;
+        g2.beginPath(); if (g2.roundRect) g2.roundRect(x0 + u * 0.3, R.top + u * 0.3, half - u * 0.6, R.height - u * 0.6, Math.min(R.height / 2, 1.8 * u)); else g2.rect(x0 + u * 0.3, R.top + u * 0.3, half - u * 0.6, R.height - u * 0.6); g2.stroke(); g2.shadowBlur = 0;
+      }
+      gmParts = gmParts.filter(p => p.life > 0).slice(-500);
+    } else if (fx === 'flash') {
+      if (Math.random() < 0.35 * P) gmParts.push({x: rnd(x0, x0 + half), y: rnd(top, bot), r: rnd(0.6, 1.6) * u, life: 0.6, max: 0.6});
+      for (const p of gmParts) {
+        p.life -= dt; const k = Math.max(0, p.life / p.max), s2 = p.r * Math.sin(k * Math.PI);
+        g2.fillStyle = `rgba(255,255,255,${k})`; g2.shadowColor = col(1); g2.shadowBlur = u;
+        g2.beginPath(); g2.moveTo(p.x, p.y - s2); g2.lineTo(p.x + s2 * 0.22, p.y - s2 * 0.22); g2.lineTo(p.x + s2, p.y); g2.lineTo(p.x + s2 * 0.22, p.y + s2 * 0.22);
+        g2.lineTo(p.x, p.y + s2); g2.lineTo(p.x - s2 * 0.22, p.y + s2 * 0.22); g2.lineTo(p.x - s2, p.y); g2.lineTo(p.x - s2 * 0.22, p.y - s2 * 0.22); g2.closePath(); g2.fill(); g2.shadowBlur = 0;
+      }
+      gmParts = gmParts.filter(p => p.life > 0);
+      const sw = ((t / 1600) % 1.4) - 0.2, sx = x0 + sw * half, band = g2.createLinearGradient(sx - u * 3, 0, sx + u * 3, 0);  // la luz que barre
+      band.addColorStop(0, 'rgba(255,255,255,0)'); band.addColorStop(0.5, `rgba(255,255,255,${0.35 * P})`); band.addColorStop(1, 'rgba(255,255,255,0)');
+      g2.fillStyle = band; g2.fillRect(Math.max(x0, sx - u * 3), R.top, Math.min(u * 6, x0 + half - Math.max(x0, sx - u * 3)), R.height);
+    } else if (fx === 'shake') {  // 📳 vibra la barra y su mitad late
+      const amp = 0.35 * u * P; wrap.style.translate = `${rnd(-amp, amp)}px ${rnd(-amp, amp)}px`;
+      g2.fillStyle = col(0.12 + 0.12 * Math.abs(Math.sin(t / 70))); g2.fillRect(x0, R.top, half, R.height);
+    }
+    g2.restore();
+  }
+
   const isPreview = params.has('preview');
   let runningVersion = '';
   function onEvent(ev) {
@@ -1641,8 +1927,9 @@
     if (ev.type === 'soon_guest') { soonArrive(ev.guest); return; }
     if (ev.type === 'soon_viewers') { soonViewers(ev.count); return; }
     if (ev.type === 'dance') { setDance(ev.dance); return; }
+    if (ev.type === 'game') { setGame(ev.game); return; }  // 🎮
     if (ev.stats) stats = ev.stats;
-    if (ev.type === 'config') { cfg = ev.overlay; stats = ev.overlay.stats; applyStyle(); drawActions(); showBrb(cfg.brb); showSoon(cfg.soon); songList = cfg.songs || songList; drawSongs(); setDance(cfg.dance); }
+    if (ev.type === 'config') { cfg = ev.overlay; stats = ev.overlay.stats; applyStyle(); drawActions(); showBrb(cfg.brb); showSoon(cfg.soon); songList = cfg.songs || songList; drawSongs(); setDance(cfg.dance); setGame(cfg.game); }
     if (ev.type === 'stats_reset') { load(); return; }
     if (which.includes('alerts')) {
       const conf = wantAlert(ev); if (conf) { queue.push({ev, conf}); next(); }
@@ -1661,7 +1948,7 @@
     showBrb(data.brb); showSoon(data.soon); songList = data.songs || []; drawSongs();
     $('#songs').hidden = !which.includes('songs'); $('#goal').hidden = !which.includes('goal'); $('#top').hidden = !which.includes('top'); $('#likers').hidden = !which.includes('likes'); $('#alerts').hidden = !which.includes('alerts');
     $('#actions').hidden = !which.includes('actions');
-    drawGoals(); drawTop(); drawActions(); setDance(data.dance);
+    drawGoals(); drawTop(); drawActions(); setDance(data.dance); setGame(data.game);
   }
   // UNA sola conexión de eventos para todas las fuentes de EC-Tok abiertas en el mismo programa (LIVE Studio/OBS),
   // con un «trabajador compartido» (overlay-worker.js). El navegador solo abre 6 conexiones a la vez con la misma

@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "6.1.3"
+APP_VERSION = "6.2.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -211,6 +211,11 @@ DEFAULT_CONFIG: dict = {
         # trigger: min_diamonds (regalo de N 💎 o más) | gift (un regalo en específico)
         "mvp": [],
     },
+    # 6.2.0 🎮 Juego 1 vs 1 «¿Quién gana?»: dos @ compiten por taps o monedas (todo propio, aparte del live de baile)
+    "game": {"on": False, "a": "", "b": "", "a_color": "#FF3B8D", "b_color": "#2FA8FF", "metric": "likes", "gift": "",
+             "mode": "time", "secs": 180, "goal": 1000, "effect": "thunder", "bar_style": "classic",
+             "show_title": True, "title": "",  # título opcional: vacío = el automático («¿Quién da más taps/monedas?»)
+             "style": {"bg": 72, "size": 100, "font": "", "color": "", "outline": ""}, "ontop": True},
     "language": "es",  # idioma de tu live: lo que ve tu público (alertas, letreros, voz, fuentes)
     "ui_language": "",  # 5.1.0: idioma de la ventana de EC-Tok ("" = el mismo que el del live)
 }
@@ -765,6 +770,45 @@ def clean_config(data: dict) -> dict:
             if k in songs:
                 v = str(songs.get(k) or "")
                 o[k] = v.upper() if HEX.fullmatch(v) else ""
+    gm = data.get("game")
+    if isinstance(gm, dict):
+        o = cfg["game"]
+        if isinstance(gm.get("on"), bool):
+            o["on"] = gm["on"]
+        for k in ("a", "b"):
+            if k in gm:
+                o[k] = re.sub(r"[^\w.]", "", _text(gm.get(k), "", 40).strip().lstrip("@"))[:30]
+        for k in ("a_color", "b_color"):
+            if isinstance(gm.get(k), str) and HEX.fullmatch(gm[k]):
+                o[k] = gm[k].upper()
+        if gm.get("metric") in GAME_METRICS:
+            o["metric"] = gm["metric"]
+        if "gift" in gm:
+            o["gift"] = _text(gm.get("gift"), "", 60).strip()
+        if gm.get("mode") in ("time", "goal"):
+            o["mode"] = gm["mode"]
+        o["secs"] = int(_num(gm.get("secs"), o["secs"], 30, 300))
+        o["goal"] = int(_num(gm.get("goal"), o["goal"], 1, 100_000_000))
+        if gm.get("effect") in GAME_EFFECTS:
+            o["effect"] = gm["effect"]
+        if gm.get("bar_style") in DANCE_BAR_STYLES:
+            o["bar_style"] = gm["bar_style"]
+        if isinstance(gm.get("ontop"), bool):
+            o["ontop"] = gm["ontop"]
+        if isinstance(gm.get("show_title"), bool):
+            o["show_title"] = gm["show_title"]
+        if "title" in gm:
+            o["title"] = _text(gm.get("title"), "", 60).strip()
+        st = gm.get("style")
+        if isinstance(st, dict):
+            so = o["style"]
+            so["bg"] = int(_num(st.get("bg"), so["bg"], 0, 100))
+            so["size"] = int(_num(st.get("size"), so["size"], 40, 250))
+            so["font"] = _text(st.get("font"), so["font"], 40)
+            for k in ("color", "outline"):
+                if k in st:
+                    v = str(st.get(k) or "")
+                    so[k] = v.upper() if HEX.fullmatch(v) else ""
     if "goals_bg" in data:
         cfg["goals_bg"] = int(_num(data.get("goals_bg"), cfg.get("goals_bg", 72), 0, 100))
     audio = data.get("audio")
@@ -1572,6 +1616,9 @@ def live_emit(event: dict) -> None:
         with contextlib.suppress(Exception):
             song_from_comment(event)  # 🎵 «! * Canción - Cantante»
     BUS.emit(event)
+    if kind in ("like", "gift"):
+        with contextlib.suppress(Exception):
+            gm_count(event)  # 🎮 juego 1 vs 1
     if event.get("type") == "gift":
         with contextlib.suppress(Exception):
             dance_gift(event)  # 💃 live de baile: el regalo de activación de cada bailarina
@@ -1583,6 +1630,202 @@ def live_emit(event: dict) -> None:
             BUS.emit(anim)
         with contextlib.suppress(Exception):
             goals_check(bool(event.get("sim")))
+
+
+# ---------- 🎮 Juego 1 vs 1 «¿Quién gana?» (6.2.0) ----------
+# Todo propio (GAME, gm_*, fuente w=game, carpeta «juego»): no comparte nada con el live de baile.
+GAME_METRICS = ("likes", "coins")
+GAME_EFFECTS = ("thunder", "fire", "energy", "shake", "flash", "none")
+GAME_COUNTDOWN = 10  # 10, 9… 1, ¡YA!
+GAME_DIR = HOME / "juego"
+GAME_LOCK = threading.RLock()
+GAME = {"phase": "idle", "a": 0, "b": 0, "go": 0.0, "end": 0.0, "left": 0.0, "winner": "", "at": 0.0,
+        "avatar": {}, "nick": {}, "photo": {}, "fetching": set(), "failed": {}}
+GAME_EMIT = {"timer": None}
+
+
+def gm_side(user: dict) -> str:
+    """¿Este usuario es el de la izquierda (a) o el de la derecha (b)?"""
+    g = CONFIG["game"]
+    ids = {_handle(user.get("id"))} - {""}
+    for k in ("a", "b"):
+        if g[k] and _handle(g[k]) in ids:
+            return k
+    return ""
+
+
+def gm_count(event: dict) -> None:
+    """Suma al jugador lo que mande mientras corre el juego (solo desde el ¡YA!)."""
+    g = CONFIG["game"]
+    if not g.get("on") or GAME["phase"] != "run" or time.time() < GAME["go"]:
+        return
+    kind = event.get("type")
+    if (g["metric"] == "likes" and kind != "like") or (g["metric"] == "coins" and kind != "gift"):
+        return
+    user = event.get("user") or {}
+    side = gm_side(user)
+    if not side:
+        return
+    if kind == "like":
+        add = int(event.get("count") or 1)
+    else:
+        gift = event.get("gift") or {}
+        if g["gift"] and not same_gift(g["gift"], gift.get("name", "")):
+            return  # «Solo:» un regalo en específico
+        add = int(gift.get("total") or 0)
+    if add <= 0:
+        return
+    with GAME_LOCK:
+        GAME[side] += add
+        if user.get("avatar"):
+            GAME["avatar"][side] = user["avatar"]
+        if user.get("name") and _handle(user["name"]) != _handle(g[side]):
+            GAME["nick"].setdefault(g[side].lower(), user["name"])
+        if g["mode"] == "goal" and GAME[side] >= g["goal"]:
+            gm_finish_locked()
+    gm_emit()
+
+
+def gm_finish_locked() -> None:
+    a, b = GAME["a"], GAME["b"]
+    GAME["winner"] = "a" if a > b else "b" if b > a else "tie"
+    GAME["phase"], GAME["at"] = "done", time.time()
+
+
+def gm_photo_url(user: str) -> str:
+    name = GAME["photo"].get(user.lower(), "")
+    path = GAME_DIR / name if name else None
+    if path and path.is_file():
+        return f"/juego/foto/{_q(name)}?v={int(path.stat().st_mtime)}"
+    return ""
+
+
+def gm_fetch_photo(user: str) -> None:
+    """La foto de perfil (y el nombre) del jugador, de su página pública de TikTok. Se guarda en la carpeta «juego»."""
+    import urllib.request
+
+    key = user.lower()
+    ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+    try:
+        req = urllib.request.Request(f"https://www.tiktok.com/@{user}", headers={"User-Agent": ua, "Accept-Language": "es-MX,es;q=0.9,en;q=0.8"})
+        with urllib.request.urlopen(req, timeout=20) as resp:  # noqa: S310
+            page = resp.read(3_000_000).decode("utf-8", "replace")
+        m = re.search(r'"avatarLarger":"([^"]+)"', page) or re.search(r'"avatarMedium":"([^"]+)"', page) or re.search(r'"avatarThumb":"([^"]+)"', page)
+        if not m:
+            raise ValueError("sin foto")
+        nick = re.search(r'"uniqueId":"' + re.escape(user) + r'","nickname":"([^"]*)"', page, re.I)
+        req = urllib.request.Request(json.loads(f'"{m.group(1)}"'), headers={"User-Agent": ua, "Referer": "https://www.tiktok.com/"})
+        with urllib.request.urlopen(req, timeout=20) as resp:  # noqa: S310
+            data = resp.read(8_000_000)
+        ext = ".png" if data[:4] == b"\x89PNG" else ".webp" if data[8:12] == b"WEBP" else ".gif" if data[:3] == b"GIF" else ".jpg"
+        GAME_DIR.mkdir(parents=True, exist_ok=True)
+        safe = re.sub(r"[^\w.-]", "_", key)[:40]
+        for old in GAME_DIR.glob(f"gm-{safe}.*"):
+            with contextlib.suppress(OSError):
+                old.unlink()
+        target = GAME_DIR / f"gm-{safe}{ext}"
+        target.write_bytes(data)
+        with GAME_LOCK:
+            GAME["photo"][key] = target.name
+            if nick:
+                with contextlib.suppress(ValueError):
+                    GAME["nick"][key] = json.loads(f'"{nick.group(1)}"')[:30]
+        log(f"Juego: foto de @{user} lista")
+    except Exception as exc:  # noqa: BLE001
+        GAME["failed"][key] = time.time()  # no volver a intentar en un rato
+        log(f"Juego: no se pudo traer la foto de @{user} ({exc})")
+    finally:
+        GAME["fetching"].discard(key)
+    gm_emit()
+
+
+def gm_photos() -> None:
+    """Traer (una sola vez) la foto de los dos jugadores. Se pide al ▶ Comenzar: llega durante la cuenta de 10."""
+    for k in ("a", "b"):
+        user = CONFIG["game"][k]
+        key = user.lower()
+        if not re.fullmatch(r"[\w.]{2,30}", user) or key in GAME["fetching"] or time.time() - GAME["failed"].get(key, 0) < 300:
+            continue
+        if not GAME["photo"].get(key):
+            old = next(iter(sorted(GAME_DIR.glob(f"gm-{re.sub(r'[^\w.-]', '_', key)[:40]}.*"))), None) if GAME_DIR.is_dir() else None
+            if old:
+                GAME["photo"][key] = old.name  # ya la teníamos de otra vez
+                continue
+            GAME["fetching"].add(key)
+            threading.Thread(target=gm_fetch_photo, args=(user,), daemon=True).start()
+
+
+def game_payload() -> dict:
+    g = CONFIG["game"]
+    with GAME_LOCK:
+        st = {k: GAME[k] for k in ("phase", "a", "b", "winner")}
+        go, end, left, at = GAME["go"], GAME["end"], GAME["left"], GAME["at"]
+        av, nick = dict(GAME["avatar"]), dict(GAME["nick"])
+    players = {}
+    for k in ("a", "b"):
+        user = g[k]
+        players[k] = {"user": user, "name": nick.get(user.lower()) or (("@" + user) if user else ""), "color": g[k + "_color"],
+                      "photo": gm_photo_url(user) or av.get(k, ""), "points": st[k]}
+    return {"on": bool(g["on"]), "phase": st["phase"], "winner": st["winner"], "players": players, "metric": g["metric"], "gift": g["gift"],
+            "gift_url": _gift_url(g["gift"]) if g["metric"] == "coins" and g["gift"] else "", "mode": g["mode"], "secs": g["secs"],
+            "goal": g["goal"], "effect": g["effect"], "show_title": g.get("show_title", True), "title": g.get("title", ""), "bar_style": g["bar_style"], "style": g["style"], "countdown": GAME_COUNTDOWN,
+            "go_ms": int(go * 1000), "end_ms": int(end * 1000), "left": left, "at_ms": int(at * 1000), "now_ms": int(time.time() * 1000)}
+
+
+def gm_emit() -> None:
+    """Avisar a la fuente y a las ventanas (a lo mucho ~6 veces por segundo, aunque lleguen muchos likes)."""
+    if GAME_EMIT["timer"]:
+        return
+
+    def go() -> None:
+        GAME_EMIT["timer"] = None
+        BUS.emit(new_event("game", game=game_payload()))
+    GAME_EMIT["timer"] = threading.Timer(0.15, go)
+    GAME_EMIT["timer"].daemon = True
+    GAME_EMIT["timer"].start()
+
+
+def gm_action(act: str) -> str:
+    """▶ comenzar · ⏸ pausar / seguir · ⏹ terminar ya · ↺ quitar. Regresa un error (o "")."""
+    g = CONFIG["game"]
+    now = time.time()
+    with GAME_LOCK:
+        if act == "start":
+            if not g["a"] or not g["b"]:
+                return "Escribe el @usuario de los dos jugadores."
+            if _handle(g["a"]) == _handle(g["b"]):
+                return "Los dos jugadores tienen el mismo @usuario."
+            GAME.update(phase="run", a=0, b=0, winner="", at=0.0, left=0.0, avatar={})
+            GAME["go"] = now + GAME_COUNTDOWN
+            GAME["end"] = GAME["go"] + g["secs"]
+        elif act == "pause":
+            if GAME["phase"] == "run" and now >= GAME["go"]:
+                GAME["phase"], GAME["left"] = "paused", max(0.0, GAME["end"] - now)
+            elif GAME["phase"] == "paused":
+                GAME["phase"], GAME["end"] = "run", now + GAME["left"]
+        elif act == "finish":
+            if GAME["phase"] in ("run", "paused"):
+                gm_finish_locked()
+        elif act == "reset":
+            GAME.update(phase="idle", a=0, b=0, winner="", at=0.0, left=0.0)
+    if act == "start":
+        gm_photos()
+    gm_emit()
+    return ""
+
+
+def _gm_clock() -> None:
+    while True:
+        time.sleep(0.25)
+        with contextlib.suppress(Exception):
+            if GAME["phase"] == "run" and time.time() >= GAME["end"]:
+                with GAME_LOCK:
+                    if GAME["phase"] == "run" and time.time() >= GAME["end"]:
+                        gm_finish_locked()
+                gm_emit()
+
+
+threading.Thread(target=_gm_clock, daemon=True).start()
 
 
 # ---------- 🎵 canciones pedidas (5.7.0) ----------
@@ -2660,7 +2903,7 @@ def overlay_payload() -> dict:
     """Lo que necesitan los overlays: estilos, alertas, metas y el estado del live."""
     return {"style": CONFIG["style"], "alerts": CONFIG["alerts"], "goals": CONFIG["goals"], "goals_bg": CONFIG.get("goals_bg", 72), "songs_cfg": CONFIG["songs"], "songs": SONGS, "top": CONFIG["top"], "likers": CONFIG["likers"],
             "actions": overlay_actions(), "stats": LIVE.stats.public(CONFIG["top"]["count"]), "brb": brb_payload(), "soon": soon_payload(),
-            "audio": CONFIG["audio"], "lang": CONFIG["language"], "version": APP_VERSION, "dance": dance_payload()}
+            "audio": CONFIG["audio"], "lang": CONFIG["language"], "version": APP_VERSION, "dance": dance_payload(), "game": game_payload()}
 
 
 def aliases_payload() -> list[list[str]]:
@@ -3078,7 +3321,8 @@ def open_app_window(url: str, size: str = "1180,860") -> None:
 
 
 CONSOLE_TITLE = "🎛 EC-Tok"  # la consola siempre se titula así (en cualquier idioma)
-SONGS_TITLE = "🎵 EC-Tok"  # 5.7.2: la ventanita de canciones pedidas (para ponerla «siempre encima»)
+SONGS_TITLE = "🎵 EC-Tok"
+GAME_TITLE = "🎮 EC-Tok"  # 6.2.0: la ventanita del juego 1 vs 1  # 5.7.2: la ventanita de canciones pedidas (para ponerla «siempre encima»)
 
 
 def set_topmost(title_prefix: str, on: bool) -> int:
@@ -3242,6 +3486,18 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(404)
         elif path == "/api/actions/images":
             self.send_json({"ok": True, **action_images()})
+        elif path.startswith("/juego/foto/"):  # 🎮 fotos de los jugadores
+            name = Path(unquote(path.rsplit("/", 1)[-1])).name
+            target = GAME_DIR / name
+            if name and target.is_file() and target.suffix.lower() in DANCE_IMG_EXTS:
+                self._send_bytes(target, mimetypes.guess_type(target.name)[0] or "image/png")
+            else:
+                self.send_error(404)
+        elif path in ("/juego", "/juego.html"):  # 🎮 la ventanita flotante del juego
+            html = (WEB_ROOT / "juego.html").read_text(encoding="utf-8").replace('<html lang="es">', f'<html lang="{ui_lang()}">', 1)
+            self.send_file(WEB_ROOT / "juego.html", html.encode("utf-8"))
+        elif path == "/api/game/state":
+            self.send_json({"game": game_payload(), "cfg": CONFIG["game"], "lang": ui_lang(), "version": APP_VERSION})
         elif path.startswith(("/baile/foto/", "/baile/logo/")):  # 💃 fotos de las bailarinas y el logotipo
             name = unquote(path.rsplit("/", 1)[-1])
             target = dance_photo_path(name) if path.startswith("/baile/foto/") else dance_logo_path(name)
@@ -3407,6 +3663,7 @@ class Handler(BaseHTTPRequestHandler):
                 if d.get("user") and (d["user"] != old_users.get(d["id"]) or not d.get("photo")) and not d.get("photo"):
                     threading.Thread(target=fetch_dancer_profile, args=(d["id"],), daemon=True).start()
             dance_emit()
+            gm_emit()  # 🎮 la fuente del juego se viste con los cambios
             HOTKEYS.refresh()
             ectok_live.LANG["value"] = ui_lang()
             ectok_live.LIVE_LANG["value"] = CONFIG["language"]
@@ -3720,6 +3977,32 @@ class Handler(BaseHTTPRequestHandler):
                 with contextlib.suppress(Exception):
                     open_link(url)
             self.send_json({"ok": ok})
+        elif path == "/api/game/act":  # 🎮 ▶ ⏸ ⏹ ↺
+            err = gm_action(_text(data.get("act"), "", 10))
+            self.send_json({"ok": not err, "error": err, "game": game_payload()}, 400 if err else 200)
+        elif path == "/api/game/players":  # 🎮 los @ desde la ventanita flotante
+            CONFIG = clean_config({"game": {k: data[k] for k in ("a", "b") if k in data}})
+            save_config(CONFIG)
+            gm_emit()
+            self.send_json({"ok": True, "cfg": CONFIG["game"]})
+        elif path == "/api/game/test":  # 🎮 🧪 sumarle al jugador (para probar sin estar en vivo)
+            side = data.get("side") if data.get("side") in ("a", "b") else ""
+            g = CONFIG["game"]
+            if side and g[side]:
+                add = random.choice([15, 30, 50, 80]) if g["metric"] == "likes" else random.choice([1, 5, 30, 99, 199])
+                ev = {"type": "like", "count": add} if g["metric"] == "likes" else {"type": "gift", "gift": {"name": g["gift"] or "Rose", "total": add}}
+                gm_count({**ev, "user": {"id": g[side], "name": "@" + g[side], "avatar": ""}})
+            self.send_json({"ok": True, "game": game_payload()})
+        elif path == "/api/game/window":
+            open_app_window(f"http://127.0.0.1:{self.port}/juego", "420,520")
+            self.send_json({"ok": True})
+        elif path == "/api/game/ontop":
+            on = bool(data.get("on"))
+            if not data.get("refresh"):
+                with CONFIG_LOCK:
+                    CONFIG["game"]["ontop"] = on
+                save_config(CONFIG)
+            self.send_json({"ok": True, "windows": set_topmost(GAME_TITLE, on)})
         elif path == "/api/songs/window":  # 🎵 abrir la lista de canciones como ventanita flotante
             open_app_window(f"http://127.0.0.1:{self.port}/canciones", "380,470")  # compacta: que no tape YouTube
             self.send_json({"ok": True})

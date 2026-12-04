@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎮 EC-Tok · Juego 1 vs 1</title>
+<link rel="icon" href="/img/ectok.png">
+<style>
+  :root { --bg: #121216; --card: #1c1c22; --card2: #24242c; --border: #2c2c35; --text: #f4f4f6; --muted: #9a9aa6; --accent: #8b5cff; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; overflow-x: hidden; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.3 "Segoe UI", system-ui, sans-serif; }
+  /* marco para que la ventana se distinga encima de fondos oscuros (igual que la consola y las canciones) */
+  body::after { content: ""; position: fixed; inset: 0; border: 3px solid var(--accent); border-radius: 6px; pointer-events: none; z-index: 10;
+                box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), inset 0 0 18px rgba(139,92,255,.35); }
+  header { padding: 7px 10px 6px; border-bottom: 1px solid var(--border); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { margin: 0; font-size: 14px; white-space: nowrap; }
+  .sum { color: var(--muted); font-size: 11.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pin { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  main { padding: 8px 10px 10px; display: grid; gap: 8px; }
+  .pl { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: center; }
+  .pl label { display: flex; align-items: center; gap: 3px; color: var(--muted); min-width: 0; }
+  .pl input { width: 100%; min-width: 0; background: var(--card2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 4px 6px; font: inherit; }
+  .pl input:disabled { opacity: .6; }
+  .vs { font-weight: 900; font-style: italic; color: #ffd54a; }
+  .board { background: var(--card); border-radius: 10px; padding: 8px; display: grid; gap: 6px; }
+  .sc { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
+  .sc .p { min-width: 0; } .sc .p.r { text-align: right; }
+  .sc .p b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .sc .p small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clk { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; min-width: 74px; }
+  .clk.low { color: #ff5a6a; } .clk.cd { color: #ffd54a; }
+  .bar { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: #2c2c35; }
+  .bar i { display: block; transition: flex-grow .4s ease; }
+  .res { text-align: center; font-weight: 800; color: #ffd54a; min-height: 1.3em; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 7px; color: var(--text); background: #2c2c35; padding: 6px 8px; }
+  button:hover:not(:disabled) { filter: brightness(1.2); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.ok { background: var(--accent); font-weight: 700; }
+  .test { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; align-items: center; color: var(--muted); font-size: 12px; }
+  .test button { padding: 3px 6px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #msg { color: #ffcf5a; font-size: 11.5px; } #msg:empty { display: none; }
+  .off { text-align: center; color: var(--muted); padding: 24px 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>🎮 <span data-t>Juego 1 vs 1</span></h1>
+    <label class="pin" id="pinLabel"><input type="checkbox" id="ontop"> 📌 <span data-t>Encima</span></label></div>
+  <div class="sum" id="sum"></div>
+</header>
+<main id="main">
+  <div class="pl"><label>@<input type="text" id="a" maxlength="40" autocomplete="off" spellcheck="false"></label><span class="vs">VS</span>
+    <label>@<input type="text" id="b" maxlength="40" autocomplete="off" spellcheck="false"></label></div>
+  <div class="board">
+    <div class="sc"><div class="p"><b id="pa">0</b><small id="na"></small></div><div class="clk" id="clk">0:00</div><div class="p r"><b id="pb">0</b><small id="nb"></small></div></div>
+    <div class="bar"><i id="ba" style="flex-grow:1"></i><i id="bb" style="flex-grow:1"></i></div>
+    <div class="res" id="res"></div>
+  </div>
+  <div class="btns">
+    <button type="button" class="ok" id="start"></button><button type="button" id="pause"></button>
+    <button type="button" id="finish"></button><button type="button" id="reset"></button>
+  </div>
+  <div class="test"><span>🧪</span><button type="button" data-test="a"></button><button type="button" data-test="b"></button></div>
+  <div id="msg"></div>
+</main>
+<script>
+(() => {
+  // 🎮 6.2.0: los controles del juego 1 vs 1 en una ventanita que se queda encima de LIVE Studio (como la consola y las canciones)
+  const I18N = {
+    en: {'Juego 1 vs 1': '1 vs 1 Game', 'Encima': 'On top', 'Mantener encima de otras ventanas': 'Keep on top of other windows', 'usuario': 'username',
+         '▶ Comenzar': '▶ Start', '▶ Otra ronda': '▶ Another round', '⏸ Pausar': '⏸ Pause', '▶ Seguir': '▶ Resume', '⏹ Terminar ya': '⏹ End now', '↺ Quitar la barra': '↺ Remove the bar',
+         '❤️ Taps': '❤️ Taps', '🪙 Monedas': '🪙 Coins', 'todos los regalos': 'all gifts', 'solo {0}': 'only {0}', '⏱ Por tiempo': '⏱ By time', '🎯 Meta {0}': '🎯 Goal {0}', 'límite {0}': 'limit {0}',
+         '🏆 ¡Ganó {0}!': '🏆 {0} wins!', '🤝 ¡Empate!': '🤝 It\'s a tie!', '⏸ En pausa': '⏸ Paused', 'Prueba: sumarle a @{0}': 'Test: add to @{0}',
+         'Prende el juego en EC-Tok (🔴 En vivo › 🎮 Juego 1 vs 1).': 'Turn on the game in EC-Tok (🔴 LIVE › 🎮 1 vs 1 Game).', 'EC-Tok está cerrado. Ábrelo para usar el juego.': 'EC-Tok is closed. Open it to use the game.',
+         'Escribe el @usuario de los dos jugadores.': 'Type the @username of both players.', 'Los dos jugadores tienen el mismo @usuario.': 'Both players have the same @username.'},
+    pt: {'Juego 1 vs 1': 'Jogo 1 vs 1', 'Encima': 'Acima', 'Mantener encima de otras ventanas': 'Manter acima das outras janelas', 'usuario': 'usuário',
+         '▶ Comenzar': '▶ Começar', '▶ Otra ronda': '▶ Outra rodada', '⏸ Pausar': '⏸ Pausar', '▶ Seguir': '▶ Continuar', '⏹ Terminar ya': '⏹ Terminar já', '↺ Quitar la barra': '↺ Tirar a barra',
+         '❤️ Taps': '❤️ Toques', '🪙 Monedas': '🪙 Moedas', 'todos los regalos': 'todos os presentes', 'solo {0}': 'só {0}', '⏱ Por tiempo': '⏱ Por tempo', '🎯 Meta {0}': '🎯 Meta {0}', 'límite {0}': 'limite {0}',
+         '🏆 ¡Ganó {0}!': '🏆 {0} ganhou!', '🤝 ¡Empate!': '🤝 Empate!', '⏸ En pausa': '⏸ Pausado', 'Prueba: sumarle a @{0}': 'Teste: somar para @{0}',
+         'Prende el juego en EC-Tok (🔴 En vivo › 🎮 Juego 1 vs 1).': 'Ative o jogo no EC-Tok (🔴 Ao vivo › 🎮 Jogo 1 vs 1).', 'EC-Tok está cerrado. Ábrelo para usar el juego.': 'O EC-Tok está fechado. Abra-o para usar o jogo.',
+         'Escribe el @usuario de los dos jugadores.': 'Escreva o @usuário dos dois jogadores.', 'Los dos jugadores tienen el mismo @usuario.': 'Os dois jogadores têm o mesmo @usuário.'},
+    zh: {'Juego 1 vs 1': '1 对 1 游戏', 'Encima': '置顶', 'Mantener encima de otras ventanas': '保持在其他窗口之上', 'usuario': '用户名',
+         '▶ Comenzar': '▶ 开始', '▶ Otra ronda': '▶ 再来一局', '⏸ Pausar': '⏸ 暂停', '▶ Seguir': '▶ 继续', '⏹ Terminar ya': '⏹ 立即结束', '↺ Quitar la barra': '↺ 移除进度条',
+         '❤️ Taps': '❤️ 点赞', '🪙 Monedas': '🪙 金币', 'todos los regalos': '所有礼物', 'solo {0}': '仅 {0}', '⏱ Por tiempo': '⏱ 按时间', '🎯 Meta {0}': '🎯 目标 {0}', 'límite {0}': '限时 {0}',
+         '🏆 ¡Ganó {0}!': '🏆 {0} 赢了！', '🤝 ¡Empate!': '🤝 平局！', '⏸ En pausa': '⏸ 已暂停', 'Prueba: sumarle a @{0}': '测试：给 @{0} 加分',
+         'Prende el juego en EC-Tok (🔴 En vivo › 🎮 Juego 1 vs 1).': '请在 EC-Tok 中开启游戏（🔴 直播 › 🎮 1 对 1 游戏）。', 'EC-Tok está cerrado. Ábrelo para usar el juego.': 'EC-Tok 已关闭。请打开它来使用游戏。',
+         'Escribe el @usuario de los dos jugadores.': '请填写两位玩家的 @用户名。', 'Los dos jugadores tienen el mismo @usuario.': '两位玩家的 @用户名相同。'},
+  };
+  let LANG = 'es', st = null, cfg = {}, version = null, skew = 0, typing = 0, broken = false;
+  const t = s => (I18N[LANG] && I18N[LANG][s]) || s, tf = (s, ...a) => t(s).replace(/\{(\d)\}/g, (_, i) => a[+i]);
+  const $ = s => document.querySelector(s), ontop = $('#ontop');
+  const fmt = n => (+n || 0).toLocaleString({en: 'en-US', pt: 'pt-BR', zh: 'zh-CN'}[LANG] || 'es-MX');
+  const clk = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const post = (url, body) => fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})}).then(r => r.json());
+
+  function render() {
+    document.querySelectorAll('[data-t]').forEach(el => { el.dataset.es = el.dataset.es || el.textContent; el.textContent = t(el.dataset.es); });
+    document.title = '🎮 EC-Tok · ' + t('Juego 1 vs 1');
+    $('#pinLabel').title = t('Mantener encima de otras ventanas');
+    if (!st) return;
+    if (!cfg.on) { $('#main').innerHTML = `<div class="off">${t('Prende el juego en EC-Tok (🔴 En vivo › 🎮 Juego 1 vs 1).')}</div>`; return; }
+    for (const k of ['a', 'b']) { const el = $('#' + k); el.placeholder = t('usuario'); if (document.activeElement !== el && Date.now() - typing > 1500) el.value = cfg[k] || ''; el.disabled = st.phase === 'run' || st.phase === 'paused'; }
+    $('#sum').textContent = [cfg.metric === 'likes' ? t('❤️ Taps') : `${t('🪙 Monedas')} (${cfg.gift ? tf('solo {0}', cfg.gift) : t('todos los regalos')})`,
+      cfg.mode === 'goal' ? `${tf('🎯 Meta {0}', fmt(cfg.goal))} · ${tf('límite {0}', clk(cfg.secs))}` : `${t('⏱ Por tiempo')} ${clk(cfg.secs)}`].join(' · ');
+    const A = st.players.a, B = st.players.b, now = Date.now() + skew, ph = st.phase, cd = ph === 'run' && now < st.go_ms;
+    $('#pa').textContent = fmt(A.points); $('#pb').textContent = fmt(B.points); $('#na').textContent = A.name; $('#nb').textContent = B.name;
+    $('#pa').style.color = A.color; $('#pb').style.color = B.color;
+    const sum = A.points + B.points, pa = sum ? A.points / sum : 0.5;
+    $('#ba').style.cssText = `flex-grow:${Math.max(pa, 0.001)};background:${A.color}`; $('#bb').style.cssText = `flex-grow:${Math.max(1 - pa, 0.001)};background:${B.color}`;
+    const left = ph === 'paused' ? st.left : ph === 'done' ? 0 : ph === 'idle' || cd ? st.secs : Math.max(0, (st.end_ms - now) / 1000), sec = Math.ceil(left - 0.001);
+    const c = $('#clk'); c.textContent = cd ? String(Math.ceil((st.go_ms - now) / 1000)) : clk(sec);
+    c.classList.toggle('cd', cd); c.classList.toggle('low', ph === 'run' && !cd && sec <= 10);
+    $('#res').textContent = ph === 'done' ? (st.winner === 'tie' ? t('🤝 ¡Empate!') : tf('🏆 ¡Ganó {0}!', st.players[st.winner].name)) : ph === 'paused' ? t('⏸ En pausa') : '';
+    $('#start').textContent = ph === 'done' ? t('▶ Otra ronda') : t('▶ Comenzar'); $('#start').disabled = ph === 'run' || ph === 'paused';
+    $('#pause').textContent = ph === 'paused' ? t('▶ Seguir') : t('⏸ Pausar'); $('#pause').disabled = !(ph === 'paused' || (ph === 'run' && !cd));
+    $('#finish').textContent = t('⏹ Terminar ya'); $('#finish').disabled = !(ph === 'run' || ph === 'paused');
+    $('#reset').textContent = t('↺ Quitar la barra'); $('#reset').disabled = ph === 'idle';
+    for (const k of ['a', 'b']) { const b = document.querySelector(`[data-test="${k}"]`); b.textContent = `➕ ${cfg.metric === 'likes' ? '❤️' : '🪙'} @${cfg[k] || '…'}`; b.title = tf('Prueba: sumarle a @{0}', cfg[k] || '…'); b.disabled = ph !== 'run' || cd; }
+  }
+  async function act(a) {
+    $('#msg').textContent = '';
+    try { const d = await post('/api/game/act', {act: a}); if (!d.ok) $('#msg').textContent = t(d.error); st = d.game; skew = st.now_ms - Date.now(); render(); } catch (_) {}
+  }
+  $('#start').addEventListener('click', () => act('start'));
+  $('#pause').addEventListener('click', () => act('pause'));
+  $('#finish').addEventListener('click', () => act('finish'));
+  $('#reset').addEventListener('click', () => act('reset'));
+  document.addEventListener('click', e => { const b = e.target.closest('[data-test]'); if (b) post('/api/game/test', {side: b.dataset.test}).then(d => { st = d.game; render(); }).catch(() => {}); });
+  let saveT = 0;
+  for (const k of ['a', 'b']) $('#' + k).addEventListener('input', e => {
+    if (e.target.value.includes('@')) e.target.value = e.target.value.replace(/@/g, '');  // solo el usuario: el @ ya está
+    typing = Date.now(); clearTimeout(saveT);
+    saveT = setTimeout(() => post('/api/game/players', {a: $('#a').value.trim(), b: $('#b').value.trim()}).then(d => { cfg = d.cfg; render(); }).catch(() => {}), 500);
+  });
+
+  // 📌 encima de todo (como la consola y las canciones): al abrir, reintentar; al perder el foco, volver a subirla
+  async function setOntop(on, refresh) {
+    try { return (await post('/api/game/ontop', {on, refresh: !!refresh})).windows || 0; } catch (_) { return 0; }
+  }
+  async function keepOntop() { for (let i = 0; i < 20 && ontop.checked; i++) { if (await setOntop(true, true)) return; await new Promise(r => setTimeout(r, 500)); } }
+  let blurT = null;
+  window.addEventListener('blur', () => { if (!ontop.checked) return; clearTimeout(blurT); blurT = setTimeout(() => setOntop(true, true), 120); });
+  setInterval(() => { if (ontop.checked) setOntop(true, true); }, 4000);
+  ontop.addEventListener('change', () => setOntop(ontop.checked));
+
+  async function load(first) {
+    try {
+      const r = await fetch('/api/game/state', {cache: 'no-store'}); if (!r.ok) throw new Error(r.status);
+      const d = await r.json();
+      if (broken) { location.reload(); return; }  // EC-Tok volvió a abrir
+      if (version && d.version !== version) { location.reload(); return; }  // se actualizó EC-Tok
+      const wasOff = !cfg.on && !first;
+      version = d.version; LANG = d.lang || 'es'; st = d.game; cfg = d.cfg || {}; skew = st.now_ms - Date.now();
+      if (wasOff && cfg.on) { location.reload(); return; }  // se prendió el juego: armar la ventana
+      render();
+      if (first) { ontop.checked = cfg.ontop !== false; if (ontop.checked) keepOntop(); }
+    } catch (_) {
+      broken = true;
+      $('#main').innerHTML = `<div class="off">${t('EC-Tok está cerrado. Ábrelo para usar el juego.')}</div>`;
+    }
+  }
+  render(); load(true); setInterval(load, 400);
+})();
+</script>
+</body>
+</html>

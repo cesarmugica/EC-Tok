@@ -1,5 +1,11 @@
 # Cambios de EC-Tok
 
+## 6.2.0
+
+- 🎮 **Juego 1 vs 1: ¿Quién gana?** (🔴 En vivo): dos espectadores compiten. Pones sus @, eliges si cuentan ❤️ taps o 🪙 monedas (de todos los regalos o «Solo:» uno que eliges en el catálogo visual), y si gana el que tenga más al acabarse el tiempo (hasta 5 min) o el primero en llegar a la meta (con tiempo límite). ▶ Comenzar: cuenta de 10 a 0 en grande, ¡YA! y reloj en reversa; ⏸ pausar, ⏹ terminar ya, ↺ quitar la barra; al final, ¡GANÓ …! o ¡EMPATE!
+- La barra es siempre X vs Y y se mueve hacia el que va ganando, con un efecto en su lado: ⚡ Rayos, 🔥 Fuego, 💠 Energía, 📳 Vibración o ✨ Destello. Los mismos estilos de barra que la 1vs1 del baile, más letra, tamaño, fondo y colores. Título opcional (el tuyo o el automático).
+- Su propia fuente (🎮 Juego 1 vs 1) y su ventanita flotante 📌, que se queda encima de LIVE Studio. Todo es aparte del Live de Baile: puedes usar los dos en el mismo live.
+
 ## 6.1.3
 
 - 👑 Donadores y MVPs: encabezado «Animación» arriba de esa columna (sale cuando hay al menos un donador).
