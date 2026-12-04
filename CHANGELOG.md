@@ -1,5 +1,10 @@
 # Cambios de EC-Tok
 
+## 6.2.2
+
+- 🎮 Juego 1 vs 1: los efectos del que va ganando ahora siguen su barra (o su placa, tarjeta, burbuja o columna), con sus esquinas e inclinación. Ya no sale un rectángulo en media pantalla, y el brillo va solo por fuera para no deslavar el nombre ni los números. Vibración: vibran su barra y su foto con su nombre.
+- 💰 en lugar de 🪙 en todo EC-Tok (Live de Baile y metas de acción también): el 🪙 no se ve en Windows 10.
+
 ## 6.2.1
 
 - 🎮 Juego 1 vs 1: el ícono de monedas ahora es 💰 (el 🪙 no se veía en Windows 10).

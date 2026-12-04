@@ -1888,7 +1888,7 @@
     const card = (x, mine) => `<div class="it${x.id === cur ? ' on' : ''}" data-id="${esc(x.id)}" title="${esc(x.name)}"><img src="${esc(x.url)}" alt="" loading="lazy"><span>${esc(x.name)}</span>${mine ? `<button type="button" class="secondary del" data-del="${esc(x.id)}" title="${t('Borrar esta imagen tuya')}">🗑</button>` : ''}</div>`;
     $('#actMine').innerHTML = actImages.mine.length ? actImages.mine.map(x => card(x, true)).join('') : `<p class="help">${t('Todavía no subes imágenes tuyas.')}</p>`;
     const tt = actImages.tiktok || [];  // imágenes oficiales: se ven directo de TikTok (si no cargan, sale 🎁)
-    $('#actTikTok').innerHTML = tt.length ? tt.map(x => `<div class="it${x.id === cur ? ' on' : ''}" data-id="${esc(x.id)}" data-dia="${x.diamonds}" title="${esc(x.name)}"><img src="${esc(x.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'🎁'}))"><span>${esc(x.name)}<br><small>🪙 ${fmt(x.diamonds)}</small></span></div>`).join('')
+    $('#actTikTok').innerHTML = tt.length ? tt.map(x => `<div class="it${x.id === cur ? ' on' : ''}" data-id="${esc(x.id)}" data-dia="${x.diamonds}" title="${esc(x.name)}"><img src="${esc(x.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'🎁'}))"><span>${esc(x.name)}<br><small>💰 ${fmt(x.diamonds)}</small></span></div>`).join('')
       : `<p class="help">${t('Aparecen cuando EC-Tok se conecta a un live: TikTok le manda su catálogo de regalos con sus imágenes oficiales. Conéctate una vez y vuelve a abrir esta ventana.')}</p>`;
     $('#actBank').innerHTML = actImages.bank.length ? actImages.bank.map(x => card(x, false)).join('') : `<p class="help">${t('El banco de imágenes llega en la próxima actualización.')}</p>`;
   }
@@ -2281,8 +2281,8 @@
     return `<div class="ex"><label class="field">${t('Pasa')} <select id="dnSoloWho"><option value="">${t('(elige)')}</option>${pres.map(x => `<option value="${x.id}" ${x.id === who ? 'selected' : ''}>${nm(x)}</option>`).join('')}</select></label>
         <label class="field">${t('Tiempo del turno')} <input type="text" id="dnSoloSecs" value="${Math.floor(so.seconds / 60)}:${String(so.seconds % 60).padStart(2, '0')}" style="width:70px"></label></div>
       <div class="ex"><label class="field">${t('Meta del turno')} <select id="dnSoloMode"><option value="same" ${so.goal_mode === 'same' ? 'selected' : ''}>${t('La misma para todas')}</option><option value="each" ${so.goal_mode === 'each' ? 'selected' : ''}>${t('Una para cada bailarina')}</option></select></label>
-        ${so.goal_mode === 'same' ? `<label class="field">🪙 <input type="number" id="dnSoloGoal" min="1" step="100" value="${so.goal}" style="width:110px"></label>`
-          : pres.map(x => `<label class="field">${nm(x)} 🪙 <input type="number" data-sg="${x.id}" min="0" step="100" value="${x.solo_goal || ''}" placeholder="${so.goal}" style="width:100px"></label>`).join('')}</div>
+        ${so.goal_mode === 'same' ? `<label class="field">💰 <input type="number" id="dnSoloGoal" min="1" step="100" value="${so.goal}" style="width:110px"></label>`
+          : pres.map(x => `<label class="field">${nm(x)} 💰 <input type="number" data-sg="${x.id}" min="0" step="100" value="${x.solo_goal || ''}" placeholder="${so.goal}" style="width:100px"></label>`).join('')}</div>
       <div class="ex"><label class="check"><input type="checkbox" id="dnSoloAdd" ${so.add_live ? 'checked' : ''}> ${t('Sumar lo del turno a sus puntos del live (meta diaria)')}</label>
         <label class="check"><input type="checkbox" id="dnSoloWin" ${so.count_win ? 'checked' : ''}> ${t('Ganar el turno cuenta como batalla ganada (🏆)')}</label></div>
       <div class="ex"><span class="help" style="margin:0" id="dnSoloNow"></span></div>`;
@@ -2416,7 +2416,7 @@
   async function pickLogo() { $('#dnMsg').textContent = t('Elige tu logotipo en la ventana que se abrió…'); try { const d = await api('/api/dance/logo', {}); cfg = d.config; $('#dnMsg').textContent = ''; } catch (err) { $('#dnMsg').textContent = t(err.message); } }
   // ➕ de cada bailarina: regalo, meta, color, foto
   function openDancer(i) {
-    const x = cfg.dance.dancers[i], photo = dnPhoto(x.id), gift = name => name ? `${dnGiftUrl(name) ? `<img src="${esc(dnGiftUrl(name))}" alt="" referrerpolicy="no-referrer">` : '🎁'}<b>${esc(name)}</b>${dnGiftCoins(name) ? ` <span class="help" style="margin:0">🪙 ${fmt(dnGiftCoins(name))}</span>` : ''}` : `<span class="help" style="margin:0">${t('(sin regalo)')}</span>`;
+    const x = cfg.dance.dancers[i], photo = dnPhoto(x.id), gift = name => name ? `${dnGiftUrl(name) ? `<img src="${esc(dnGiftUrl(name))}" alt="" referrerpolicy="no-referrer">` : '🎁'}<b>${esc(name)}</b>${dnGiftCoins(name) ? ` <span class="help" style="margin:0">💰 ${fmt(dnGiftCoins(name))}</span>` : ''}` : `<span class="help" style="margin:0">${t('(sin regalo)')}</span>`;
     $('#dnModalIn').innerHTML = `<div class="head"><h2 style="margin:0">💃 ${esc(x.label || (x.user ? '@' + x.user : tf('Bailarina {0}', i + 1)))}</h2><button type="button" class="secondary" data-close>${t('Listo')}</button></div>
       <div class="grid">
         <span class="lb">${t('Foto')}</span><span class="row" style="margin:0">${photo ? `<img class="pic" src="${esc(photo)}" alt="">` : '<span class="pic">💃</span>'}
@@ -2491,7 +2491,7 @@
   function drawGiftPick() {
     const q = norm($('#dnGiftSearch').value), cur = dnGiftFor.cb ? dnGiftFor.cur : cfg.dance.dancers[dnGiftFor.i][dnGiftFor.f];
     const list = dnGiftList.filter(g => !q || norm(g.name).includes(q));
-    $('#dnGiftGrid').innerHTML = list.length ? list.map(g => `<div class="it${g.name === cur ? ' on' : ''}" data-name="${esc(g.name)}" title="${esc(g.name)}"><img src="${esc(g.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'🎁'}))"><span>${esc(g.name)}<br><small>🪙 ${fmt(g.diamonds)}</small></span></div>`).join('')
+    $('#dnGiftGrid').innerHTML = list.length ? list.map(g => `<div class="it${g.name === cur ? ' on' : ''}" data-name="${esc(g.name)}" title="${esc(g.name)}"><img src="${esc(g.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'🎁'}))"><span>${esc(g.name)}<br><small>💰 ${fmt(g.diamonds)}</small></span></div>`).join('')
       : `<p class="help">${dnGiftList.length ? t('No encontré ese regalo.') : t('Los regalos aparecen cuando EC-Tok se conecta a un live (TikTok manda su catálogo). Mientras, escribe abajo el nombre del regalo tal como sale en TikTok.')}</p>`;
   }
   async function openGiftPick(i, f) {

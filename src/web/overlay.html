@@ -1813,7 +1813,7 @@
   }
   // ⚡ el efecto del que va ganando (rayos, fuego, energía, vibración o destello), en su mitad de la barra
   let gmRaf = 0, gmParts = [], gmBolts = [], gmLastT = 0, gmFlash = 0;
-  function gmFxStop() { cancelAnimationFrame(gmRaf); gmRaf = 0; gmParts = []; gmBolts = []; const cv = $('#gfx'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
+  function gmFxStop() { cancelAnimationFrame(gmRaf); gmRaf = 0; gmUnshake(); gmParts = []; gmBolts = []; const cv = $('#gfx'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
   function gmFxStart() { if (!gmRaf) { gmLastT = performance.now(); gmRaf = requestAnimationFrame(gmFrame); } }
   function gmLead() {
     const g = GM; if (!g) return null;
@@ -1823,47 +1823,76 @@
     return {k: a > b ? 'a' : 'b', power: Math.min(1, 0.4 + Math.abs(pa - 0.5) * 1.6)};
   }
   const gmRgb = hex => { const n = parseInt((hex || '#ffffff').slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  // dónde va el efecto: el pedazo de barra (o la tarjeta, burbuja o columna) del que va ganando, según el estilo
+  function gmTarget(k) {
+    const box = $('#gbar'), i = k === 'a' ? 0 : 1, bs = GM.bar_style || 'classic', pick = sel => box.querySelectorAll(sel)[i] || null;
+    const el = bs === 'fighter' ? box.querySelector(`.side.${k === 'a' ? 'l' : 'r'} .hp i`) : bs === 'plates' ? pick('.bpl') : (bs === 'row' || bs === 'col') ? pick('.bcd')
+      : bs === 'bubbles' ? pick('.bbb .rg') : bs === 'podium' ? pick('.bpc .col') : pick('.bar:not(.thin) > div');
+    const card = bs === 'fighter' ? box.querySelector(`.side.${k === 'a' ? 'l' : 'r'}`) : (bs === 'plates' || bs === 'row' || bs === 'col') ? el
+      : bs === 'bubbles' ? pick('.bbb') : bs === 'podium' ? pick('.bpc') : pick('.who');
+    if (!el) return null;
+    const R = el.getBoundingClientRect(), round = bs === 'bubbles';
+    let m = new DOMMatrix();  // su inclinación (las placas y la pelea van chuecas): el brillo la sigue
+    for (const x of [el.parentElement, el]) { const tr = x && getComputedStyle(x).transform; if (tr && tr !== 'none') m = m.multiply(new DOMMatrix(tr)); }
+    const w = el.offsetWidth || R.width, h = el.offsetHeight || R.height;
+    const rad = round ? R.width / 2 : Math.min(R.height / 2, parseFloat(getComputedStyle(bs === 'classic' || !['fighter', 'plates', 'row', 'col', 'bubbles', 'podium'].includes(bs) ? el.parentElement : el).borderTopLeftRadius) || 0);
+    return {R, rad, el, card, round, m, w, h, cx: R.left + R.width / 2, cy: R.top + R.height / 2};
+  }
+  function gmShape(g2, T, grow = 0) {  // la forma de su barra (con sus esquinas e inclinación), para el brillo y el destello
+    g2.beginPath();
+    if (T.round) { g2.arc(T.cx, T.cy, T.R.width / 2 + grow, 0, 6.29); return; }
+    g2.save(); g2.translate(T.cx, T.cy); g2.transform(T.m.a, T.m.b, T.m.c, T.m.d, 0, 0);
+    const w = T.w + grow * 2, h = T.h + grow * 2;
+    if (g2.roundRect) g2.roundRect(-w / 2, -h / 2, w, h, Math.max(0, Math.min(h / 2, T.rad + grow))); else g2.rect(-w / 2, -h / 2, w, h);
+    g2.restore();
+  }
+  function gmHalo(g2, T, blur, alpha, col) {  // brillo solo por FUERA de su barra: no deslava el nombre ni los números
+    g2.save(); g2.globalCompositeOperation = 'lighter'; g2.shadowColor = col(1); g2.shadowBlur = blur; g2.fillStyle = col(alpha);
+    gmShape(g2, T); g2.fill(); g2.shadowBlur = blur * 0.5; g2.fill();
+    g2.globalCompositeOperation = 'destination-out'; g2.shadowBlur = 0; g2.fillStyle = '#000'; gmShape(g2, T); g2.fill(); g2.restore();
+  }
+  let gmShook = [], gmFxWas = '';
+  function gmUnshake() { for (const el of gmShook) el.style.translate = ''; gmShook = []; }
   function gmFrame(t) {
     gmRaf = requestAnimationFrame(gmFrame);
     const dt = Math.min(0.05, (t - gmLastT) / 1000); gmLastT = t;
-    const cv = $('#gfx'), box = $('#gbar'), wrap = box.querySelector('.wrap'), fx = GM && GM.effect;
+    const cv = $('#gfx'), box = $('#gbar'), fx = GM && GM.effect;
     if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; }
     const g2 = cv.getContext('2d'); g2.clearRect(0, 0, cv.width, cv.height);
-    if (wrap) wrap.style.translate = '';
+    gmUnshake();
     const lead = gmLead();
-    if (!wrap || box.hidden || !fx || fx === 'none' || !lead || (GM.phase === 'run' && gmNow() < GM.go_ms)) return;
-    const R = wrap.getBoundingClientRect(), half = R.width / 2, x0 = lead.k === 'a' ? R.left : R.left + half, u = R.height / 10, P = lead.power;
-    const top = Math.max(0, R.top - R.height * 0.35), bot = R.bottom + R.height * 0.08, rnd = (a, b) => a + Math.random() * (b - a);
+    if (box.hidden || !fx || fx === 'none' || !lead || (GM.phase === 'run' && gmNow() < GM.go_ms)) return;
+    if (fx !== gmFxWas) { gmParts = []; gmBolts = []; gmFlash = 0; gmFxWas = fx; }  // cambió el efecto: empezar limpio
+    const T = gmTarget(lead.k); if (!T) return;
+    const R = T.R, u = Math.max(4, Math.min(R.height, R.width) / 6), P = lead.power, rnd = (a, b) => a + Math.random() * (b - a);
     const [cr, cg, cb] = gmRgb(GM.players[lead.k].color), col = a => `rgba(${cr},${cg},${cb},${a})`;
     g2.save(); g2.globalCompositeOperation = 'lighter';
-    // un resplandor suave en su mitad, en todos los efectos
-    const outer = lead.k === 'a' ? x0 : x0 + half, glow = g2.createLinearGradient(outer, 0, lead.k === 'a' ? x0 + half : x0, 0);  // más fuerte en su orilla, nada en el centro
-    glow.addColorStop(0, col(0.2 * P + 0.06 * Math.sin(t / 220))); glow.addColorStop(1, col(0));
-    g2.beginPath(); if (g2.roundRect) g2.roundRect(x0, R.top, half, R.height, Math.min(R.height / 2, 2 * u)); else g2.rect(x0, R.top, half, R.height);
-    g2.fillStyle = glow; g2.fill();
+    // un halo suave alrededor de su barra (sigue su forma: nada de cuadros)
+    const base = Math.max(14, Math.min(T.h, T.w) * 0.55), pulse = fx === 'shake' ? Math.abs(Math.sin(t / 70)) : 0.5 + 0.5 * Math.sin(t / 240);
+    gmHalo(g2, T, base * (0.75 + 0.35 * pulse + gmFlash * 2) * P, Math.min(1, (0.5 + gmFlash * 2) * P), col);  // (el golpe del rayo lo hace brillar más)
     if (fx === 'thunder') {
       if (Math.random() < 0.05 * P + 0.015 && gmBolts.length < 3) {
-        const pts = [], sx = rnd(x0 + u, x0 + half - u), ex = rnd(x0 + u, x0 + half - u), ey = rnd(R.top + R.height * 0.3, R.bottom - u), n = 12;
-        for (let i = 0; i <= n; i++) pts.push([sx + (ex - sx) * i / n + (i && i < n ? rnd(-1.6, 1.6) * u : 0), top + (ey - top) * i / n]);
-        const br = []; const j = 3 + (Math.random() * 6 | 0), bx = pts[j][0], by = pts[j][1];
+        const top = Math.max(0, R.top - R.height * 2.2 - u * 4), pts = [], sx = rnd(R.left, R.right), ex = rnd(R.left + u, R.right - u), ey = R.top + R.height * 0.5, n = 12;
+        for (let i = 0; i <= n; i++) pts.push([sx + (ex - sx) * i / n + (i && i < n ? rnd(-1.4, 1.4) * u : 0), top + (ey - top) * i / n]);
+        const br = [], j = 3 + (Math.random() * 6 | 0), bx = pts[j][0], by = pts[j][1];
         for (let i = 0; i <= 5; i++) br.push([bx + i * rnd(0.4, 1.1) * u * (Math.random() < .5 ? -1 : 1), by + i * u * 0.9]);
-        gmBolts.push({pts, br, life: 0.28}); gmFlash = 0.22 * P;
+        gmBolts.push({pts, br, life: 0.28}); gmFlash = 0.35 * P;
       }
       for (const bo of gmBolts) {
         bo.life -= dt; const a = Math.max(0, bo.life / 0.28);
         for (const [path, w] of [[bo.pts, 1], [bo.br, 0.55]]) {
           g2.beginPath(); path.forEach(([x, y], i) => i ? g2.lineTo(x, y) : g2.moveTo(x, y));
-          g2.shadowColor = col(1); g2.shadowBlur = 3 * u; g2.strokeStyle = col(0.9 * a); g2.lineWidth = 0.9 * u * w; g2.stroke();
-          g2.shadowBlur = 0; g2.strokeStyle = `rgba(255,255,255,${a})`; g2.lineWidth = 0.32 * u * w; g2.stroke();
+          g2.shadowColor = col(1); g2.shadowBlur = 3 * u; g2.strokeStyle = col(0.9 * a); g2.lineWidth = 0.8 * u * w; g2.stroke();
+          g2.shadowBlur = 0; g2.strokeStyle = `rgba(255,255,255,${a})`; g2.lineWidth = 0.3 * u * w; g2.stroke();
         }
       }
       gmBolts = gmBolts.filter(b => b.life > 0);
-      if (gmFlash > 0) { g2.fillStyle = col(gmFlash); g2.beginPath(); if (g2.roundRect) g2.roundRect(x0, R.top, half, R.height, Math.min(R.height / 2, 2 * u)); else g2.rect(x0, R.top, half, R.height); g2.fill(); gmFlash -= dt * 1.4; }
+      if (gmFlash > 0) gmFlash = Math.max(0, gmFlash - dt * 1.6);
     } else if (fx === 'fire' || fx === 'energy') {
-      const n = (fx === 'fire' ? 7 : 2.5) * P;
+      const n = (fx === 'fire' ? 7 : 4.5) * P * Math.max(0.4, R.width / (innerWidth * 0.45));
       for (let i = 0; i < n; i++) if (Math.random() < n / Math.ceil(n)) gmParts.push(fx === 'fire'
-        ? {x: rnd(x0 + u, x0 + half - u), y: rnd(R.bottom - R.height * 0.35, R.bottom - R.height * 0.2), vx: rnd(-0.5, 0.5) * u, vy: -rnd(5, 11) * u, r: rnd(0.75, 1.6) * u, life: rnd(0.4, 0.85), max: 0.85}
-        : {x: rnd(x0 + u, x0 + half - u), y: rnd(R.top + u, R.bottom - u), vx: rnd(-1, 1) * u, vy: -rnd(1.5, 4) * u, r: rnd(0.1, 0.25) * u, life: rnd(0.6, 1.2), max: 1.2, w: rnd(0, 6)});
+        ? {x: rnd(R.left + u * 0.5, R.right - u * 0.5), y: rnd(R.top, R.top + R.height * 0.35), vx: rnd(-0.5, 0.5) * u, vy: -rnd(5, 11) * u, r: rnd(0.75, 1.6) * u, life: rnd(0.4, 0.85), max: 0.85}
+        : {x: rnd(R.left, R.right), y: rnd(R.top, R.bottom), vx: rnd(-1, 1) * u, vy: -rnd(2, 5) * u, r: rnd(0.18, 0.42) * u, life: rnd(0.7, 1.4), max: 1.4, w: rnd(0, 6)});
       for (const p of gmParts) {
         p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; const k = Math.max(0, p.life / p.max);
         if (fx === 'fire') {
@@ -1876,13 +1905,16 @@
           g2.fillStyle = col(0.45 * k); g2.beginPath(); g2.arc(p.x, p.y, p.r * 2, 0, 6.29); g2.fill(); g2.shadowBlur = 0;
         }
       }
-      if (fx === 'energy') {  // el borde de su mitad late como si tuviera corriente
-        g2.shadowColor = col(1); g2.shadowBlur = 2.5 * u; g2.strokeStyle = col(0.55 + 0.35 * Math.sin(t / 90)); g2.lineWidth = 0.35 * u;
-        g2.beginPath(); if (g2.roundRect) g2.roundRect(x0 + u * 0.3, R.top + u * 0.3, half - u * 0.6, R.height - u * 0.6, Math.min(R.height / 2, 1.8 * u)); else g2.rect(x0 + u * 0.3, R.top + u * 0.3, half - u * 0.6, R.height - u * 0.6); g2.stroke(); g2.shadowBlur = 0;
+      if (fx === 'energy') {  // chispas de corriente que corren por la orilla de su barra
+        for (let i = 0; i < 2; i++) {
+          const along = (t / 700 + i * 0.5) % 1, onTop = i === 0, x = R.left + along * R.width, y = onTop ? R.top : R.bottom;
+          g2.beginPath(); g2.moveTo(x - u * 2, y); for (let q = 1; q <= 6; q++) g2.lineTo(x - u * 2 + q * u * 0.7, y + rnd(-0.5, 0.5) * u);
+          g2.shadowColor = col(1); g2.shadowBlur = 1.5 * u; g2.strokeStyle = 'rgba(255,255,255,.9)'; g2.lineWidth = 0.18 * u; g2.stroke(); g2.shadowBlur = 0;
+        }
       }
       gmParts = gmParts.filter(p => p.life > 0).slice(-500);
     } else if (fx === 'flash') {
-      if (Math.random() < 0.35 * P) gmParts.push({x: rnd(x0, x0 + half), y: rnd(top, bot), r: rnd(0.6, 1.6) * u, life: 0.6, max: 0.6});
+      if (Math.random() < 0.3 * P) gmParts.push({x: rnd(R.left, R.right), y: rnd(R.top - R.height * 0.6, R.bottom + R.height * 0.2), r: rnd(0.6, 1.5) * u, life: 0.6, max: 0.6});
       for (const p of gmParts) {
         p.life -= dt; const k = Math.max(0, p.life / p.max), s2 = p.r * Math.sin(k * Math.PI);
         g2.fillStyle = `rgba(255,255,255,${k})`; g2.shadowColor = col(1); g2.shadowBlur = u;
@@ -1890,12 +1922,13 @@
         g2.lineTo(p.x, p.y + s2); g2.lineTo(p.x - s2 * 0.22, p.y + s2 * 0.22); g2.lineTo(p.x - s2, p.y); g2.lineTo(p.x - s2 * 0.22, p.y - s2 * 0.22); g2.closePath(); g2.fill(); g2.shadowBlur = 0;
       }
       gmParts = gmParts.filter(p => p.life > 0);
-      const sw = ((t / 1600) % 1.4) - 0.2, sx = x0 + sw * half, band = g2.createLinearGradient(sx - u * 3, 0, sx + u * 3, 0);  // la luz que barre
-      band.addColorStop(0, 'rgba(255,255,255,0)'); band.addColorStop(0.5, `rgba(255,255,255,${0.35 * P})`); band.addColorStop(1, 'rgba(255,255,255,0)');
-      g2.fillStyle = band; g2.fillRect(Math.max(x0, sx - u * 3), R.top, Math.min(u * 6, x0 + half - Math.max(x0, sx - u * 3)), R.height);
-    } else if (fx === 'shake') {  // 📳 vibra la barra y su mitad late
-      const amp = 0.35 * u * P; wrap.style.translate = `${rnd(-amp, amp)}px ${rnd(-amp, amp)}px`;
-      g2.fillStyle = col(0.12 + 0.12 * Math.abs(Math.sin(t / 70))); g2.fillRect(x0, R.top, half, R.height);
+      g2.save(); gmShape(g2, T); g2.clip();  // la luz que barre, solo dentro de su barra
+      const sw = ((t / 1600) % 1.4) - 0.2, sx = R.left + sw * R.width, band = g2.createLinearGradient(sx - u * 3, 0, sx + u * 3, 0);
+      band.addColorStop(0, 'rgba(255,255,255,0)'); band.addColorStop(0.5, `rgba(255,255,255,${0.45 * P})`); band.addColorStop(1, 'rgba(255,255,255,0)');
+      g2.fillStyle = band; g2.fillRect(sx - u * 3, R.top, u * 6, R.height); g2.restore();
+    } else if (fx === 'shake') {  // 📳 vibran su barra y su foto con su nombre; su barra late
+      const amp = 0.28 * u * P;
+      for (const el of new Set([T.el, T.card].filter(Boolean))) { el.style.translate = `${rnd(-amp, amp).toFixed(1)}px ${rnd(-amp, amp).toFixed(1)}px`; gmShook.push(el); }
     }
     g2.restore();
   }
