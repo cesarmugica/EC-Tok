@@ -1764,7 +1764,7 @@
     const stamp = done ? `<div class="stamp">${g.winner === 'tie' ? gmT('tie') : esc(gmWin(g.players[g.winner].name))}</div>` : '';
     const mid = `<span class="mid"><span class="vs">VS</span><span class="bclk">0:00</span></span>`;
     const goalTx = g.mode === 'goal' ? `🎯 ${esc(gmT('goal'))}: ${gmFmt(g.goal)}` : '';  // la meta siempre se ve (aunque no haya título)
-    const title = g.show_title !== false ? `<div class="gtl">${g.title ? esc(g.title) : `${g.metric === 'likes' ? '❤️' : '🪙'} ${esc(gmT(g.metric))}`}${goalTx ? ` <span class="gl">· ${goalTx}</span>` : ''}</div>`
+    const title = g.show_title !== false ? `<div class="gtl">${g.title ? esc(g.title) : `${g.metric === 'likes' ? '❤️' : '💰'} ${esc(gmT(g.metric))}`}${goalTx ? ` <span class="gl">· ${goalTx}</span>` : ''}</div>`
       : goalTx ? `<div class="gtl"><span class="gl">${goalTx}</span></div>` : '';
     const cd = '<div class="gcd" hidden></div>', gf = gmGift, bs = g.bar_style || 'classic';
     const share = `<div class="bar thin"><div style="--c:${a.color};flex-grow:${Math.max(pa, 0.001)}"></div><div class="r" style="--c:${b.color};flex-grow:${Math.max(1 - pa, 0.001)}"></div></div>`;

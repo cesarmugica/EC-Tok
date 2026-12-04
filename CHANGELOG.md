@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.2.1
+
+- 🎮 Juego 1 vs 1: el ícono de monedas ahora es 💰 (el 🪙 no se veía en Windows 10).
+
 ## 6.2.0
 
 - 🎮 **Juego 1 vs 1: ¿Quién gana?** (🔴 En vivo): dos espectadores compiten. Pones sus @, eliges si cuentan ❤️ taps o 🪙 monedas (de todos los regalos o «Solo:» uno que eliges en el catálogo visual), y si gana el que tenga más al acabarse el tiempo (hasta 5 min) o el primero en llegar a la meta (con tiempo límite). ▶ Comenzar: cuenta de 10 a 0 en grande, ¡YA! y reloj en reversa; ⏸ pausar, ⏹ terminar ya, ↺ quitar la barra; al final, ¡GANÓ …! o ¡EMPATE!

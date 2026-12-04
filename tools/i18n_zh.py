@@ -932,7 +932,7 @@ ZH = {
 'Su color': '颜色',
 'Cuenta': '计算',
 '❤️ Taps (likes)': '❤️ 点赞',
-'🪙 Monedas (regalos)': '🪙 金币（礼物）',
+'💰 Monedas (regalos)': '💰 金币（礼物）',
 'Todos los regalos': '所有礼物',
 'Solo:': '仅：',
 'Gana': '获胜方式',

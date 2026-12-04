@@ -932,7 +932,7 @@ T = {
 'Su color': ('Their color', 'Cor dele'),
 'Cuenta': ('Counts', 'Conta'),
 '❤️ Taps (likes)': ('❤️ Taps (likes)', '❤️ Toques (curtidas)'),
-'🪙 Monedas (regalos)': ('🪙 Coins (gifts)', '🪙 Moedas (presentes)'),
+'💰 Monedas (regalos)': ('💰 Coins (gifts)', '💰 Moedas (presentes)'),
 'Todos los regalos': ('All gifts', 'Todos os presentes'),
 'Solo:': ('Only:', 'Só:'),
 'Gana': ('Wins', 'Ganha'),
