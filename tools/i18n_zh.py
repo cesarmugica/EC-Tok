@@ -908,4 +908,9 @@ ZH = {
 'Color de las canciones': '歌曲颜色',
 'Color de «Pide tu canción»': '“点歌方式”文字颜色',
 'Color de cómo se pide': '点歌格式颜色',
+'🔗 Abrir enlaces': '🔗 打开链接',
+'Dónde se abre YouTube cuando le das ▶ a una canción pedida, y los enlaces de TikTok. Por ejemplo: usa Chrome para todo y Brave (que quita los anuncios de YouTube) para tu live.': '点击点歌的 ▶ 时在哪里打开 YouTube，以及 TikTok 链接。例如：平时用 Chrome，直播时用 Brave（会去掉 YouTube 广告）。',
+'Abrir enlaces en': '链接打开方式',
+'💻 Navegador predeterminado de Windows': '💻 Windows 默认浏览器',
+'no encontrado': '未找到',
 }

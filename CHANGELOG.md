@@ -1,5 +1,8 @@
 # Cambios de EC-Tok
 
+## 6.0.0
+- 🔗 **Elegir en qué navegador se abren los enlaces** (⚙ Ajustes › 🔗 Abrir enlaces): el navegador predeterminado de Windows (como hasta ahora) o cualquiera de los que EC-Tok encuentra instalados (Brave, Chrome, Edge, Firefox, Opera, Opera GX, Vivaldi). Sirve, por ejemplo, para usar Chrome de diario y Brave para el YouTube del live. Con botón ▶ Probar.
+
 ## 5.9.6
 - 🌐 El ▶ de las canciones pedidas (en la ventana y en la flotante) y los enlaces de TikTok (Staff, pie de página) ahora se abren en **tu navegador predeterminado** (Brave, Chrome, Firefox…). Antes se abrían en Edge, porque la ventana de EC-Tok usa Edge por dentro.
 

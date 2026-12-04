@@ -908,4 +908,9 @@ T = {
 'Color de las canciones': ('Song color', 'Cor das músicas'),
 'Color de «Pide tu canción»': ('“Request your song” color', 'Cor de «Peça sua música»'),
 'Color de cómo se pide': ('Color of how to request', 'Cor de como pedir'),
+'🔗 Abrir enlaces': ('🔗 Open links', '🔗 Abrir links'),
+'Dónde se abre YouTube cuando le das ▶ a una canción pedida, y los enlaces de TikTok. Por ejemplo: usa Chrome para todo y Brave (que quita los anuncios de YouTube) para tu live.': ('Where YouTube opens when you click ▶ on a requested song, and TikTok links. For example: use Chrome for everything and Brave (which removes YouTube ads) for your LIVE.', 'Onde o YouTube abre quando você clica em ▶ numa música pedida, e os links do TikTok. Por exemplo: use o Chrome para tudo e o Brave (que tira os anúncios do YouTube) para sua live.'),
+'Abrir enlaces en': ('Open links in', 'Abrir links em'),
+'💻 Navegador predeterminado de Windows': ('💻 Windows default browser', '💻 Navegador padrão do Windows'),
+'no encontrado': ('not found', 'não encontrado'),
 }

@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "5.9.6"
+APP_VERSION = "6.0.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -109,6 +109,7 @@ DEFAULT_CONFIG: dict = {
     "autoconnect": False,
     # 5.8.0: instalación nueva = alertas y animaciones automáticas apagadas (se prenden una a una, ver «📘 Cómo empezar»)
     "fresh_off": False,
+    "link_browser": "",  # 6.0.0: dónde abrir los enlaces (YouTube, TikTok…): "" = navegador predeterminado de Windows
     "alerts": {
         # banner = el cartelito de siempre; anim = además (o en su lugar) una animación del banco con el mismo texto
         "gift": {"on": False, "min_diamonds": 1, "text": "{user} envió {count}× {gift}", "seconds": 6,
@@ -557,6 +558,8 @@ def clean_config(data: dict) -> dict:
         cfg["euler_key"] = _text(data["euler_key"], "", 200).strip()
     if isinstance(data.get("autoconnect"), bool):
         cfg["autoconnect"] = data["autoconnect"]
+    if "link_browser" in data and (data["link_browser"] == "" or data["link_browser"] in {b[0] for b in BROWSERS}):
+        cfg["link_browser"] = data["link_browser"]
     if data.get("ui_language") in LANGS:
         cfg["ui_language"] = data["ui_language"]
     if data.get("language") in LANGS and data["language"] != cfg["language"]:
@@ -2970,6 +2973,62 @@ def _app_browser() -> str | None:
     return None
 
 
+# 6.0.0: navegadores instalados para «Abrir enlaces en:» (⚙ Ajustes)
+BROWSERS = [  # (id, nombre, exe en «App Paths», rutas típicas relativas a ProgramFiles / ProgramFiles(x86) / LOCALAPPDATA)
+    ("brave", "Brave", "brave.exe", ["BraveSoftware/Brave-Browser/Application/brave.exe"]),
+    ("chrome", "Google Chrome", "chrome.exe", ["Google/Chrome/Application/chrome.exe"]),
+    ("edge", "Microsoft Edge", "msedge.exe", ["Microsoft/Edge/Application/msedge.exe"]),
+    ("firefox", "Mozilla Firefox", "firefox.exe", ["Mozilla Firefox/firefox.exe"]),
+    ("opera", "Opera", "opera.exe", ["Programs/Opera/opera.exe", "Programs/Opera/launcher.exe"]),
+    ("operagx", "Opera GX", "", ["Programs/Opera GX/opera.exe", "Programs/Opera GX/launcher.exe"]),
+    ("vivaldi", "Vivaldi", "vivaldi.exe", ["Vivaldi/Application/vivaldi.exe"]),
+]
+
+
+def find_browsers() -> list[dict]:
+    """Los navegadores que hay en esta computadora (solo Windows)."""
+    if not IS_WINDOWS:
+        return []
+    bases = [os.environ.get(n) for n in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")]
+    found = []
+    for bid, name, exe, rels in BROWSERS:
+        path = ""
+        for rel in rels:
+            for base in bases:
+                if base and (Path(base) / rel).is_file():
+                    path = str(Path(base) / rel)
+                    break
+            if path:
+                break
+        if not path and exe:
+            with contextlib.suppress(Exception):
+                import winreg
+                for root in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+                    with contextlib.suppress(OSError), winreg.OpenKey(root, rf"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{exe}") as key:
+                        val = winreg.QueryValue(key, None)
+                        if val and Path(val.strip('"')).is_file():
+                            path = val.strip('"')
+                            break
+        if path:
+            found.append({"id": bid, "name": name, "path": path})
+    return found
+
+
+def open_link(url: str) -> None:
+    """Abrir un enlace: en el navegador que eligió la persona, o en el predeterminado de Windows."""
+    want = CONFIG.get("link_browser") or ""
+    if want:
+        b = next((x for x in find_browsers() if x["id"] == want), None)
+        if b:
+            with contextlib.suppress(OSError):
+                subprocess.Popen([b["path"], url], close_fds=True)
+                return
+    if IS_WINDOWS:
+        os.startfile(url)  # type: ignore[attr-defined]  # el navegador predeterminado de Windows
+    else:
+        webbrowser.open(url)
+
+
 def open_app_window(url: str, size: str = "1180,860") -> None:
     browser = _app_browser()
     if browser:
@@ -3125,6 +3184,8 @@ class Handler(BaseHTTPRequestHandler):
         elif path in ("/canciones", "/canciones.html"):  # 🎵 la lista de canciones pedidas en su ventanita flotante
             html = (WEB_ROOT / "canciones.html").read_text(encoding="utf-8").replace('<html lang="es">', f'<html lang="{ui_lang()}">', 1)
             self.send_file(WEB_ROOT / "canciones.html", html.encode("utf-8"))
+        elif path == "/api/browsers":  # 🔗 navegadores instalados (para «Abrir enlaces en:»)
+            self.send_json({"browsers": [{"id": b["id"], "name": b["name"]} for b in find_browsers()], "current": CONFIG.get("link_browser", "")})
         elif path == "/api/songs/state":
             self.send_json({"songs": SONGS, "cfg": CONFIG["songs"], "lang": ui_lang(), "version": APP_VERSION})
         elif path in ("/consola", "/consola.html"):
@@ -3609,10 +3670,7 @@ class Handler(BaseHTTPRequestHandler):
             ok = bool(re.match(r"^https?://[\w.-]+(:\d+)?(/[^\s]*)?$", url)) and len(url) < 2000
             if ok:
                 with contextlib.suppress(Exception):
-                    if IS_WINDOWS:
-                        os.startfile(url)  # type: ignore[attr-defined]  # Windows lo abre con el navegador que la persona eligió
-                    else:
-                        webbrowser.open(url)
+                    open_link(url)
             self.send_json({"ok": ok})
         elif path == "/api/songs/window":  # 🎵 abrir la lista de canciones como ventanita flotante
             open_app_window(f"http://127.0.0.1:{self.port}/canciones", "380,470")  # compacta: que no tape YouTube
