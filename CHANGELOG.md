@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.3.1
+
+- 🏆 Animación del ganador: si eliges un personaje con letrero, «¡CAMPEÓN!» y el @ se escriben en su letrero y lo siguen cuando se mueve (igual que en 🎬 Animaciones). Las animaciones sin letrero siguen con el texto grande a media pantalla.
+
 ## 6.3.0
 
 - 🏆 Juego 1 vs 1: **animación del ganador** a pantalla completa, en **su propia fuente** (🏆 Ganador del juego), aparte de la barra; tú decides en LIVE Studio cuál va encima. Sale con «¡CAMPEÓN!» (o tu texto), la foto y el @ del ganador; en empate no sale. Casilla para prenderla o apagarla, la de EC-Tok o cualquier animación del banco, y ▶ Probar. Los videos salen con su sonido.

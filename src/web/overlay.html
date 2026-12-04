@@ -850,6 +850,21 @@
   #gwin .gwtx span img { width: 12vmin; height: 12vmin; border-radius: 50%; object-fit: cover; border: .8vmin solid var(--wc, #fff); box-shadow: 0 0 3vmin var(--wc, #fff); }
   #gwin .gwtx span em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @keyframes gwpop { 0% { opacity: 0; scale: .3; } 60% { opacity: 1; scale: 1.08; } 100% { opacity: 1; scale: 1; } }
+  /* los personajes con letrero, igual que en 🎬 Animaciones, pero en la fuente del ganador */
+#gwin .sc { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+#gwin .sc .body { position: relative; width: 100%; height: 100%; transform-origin: 50% 100%;
+    animation: scIn .75s cubic-bezier(.25,1.55,.45,1) both, scIdle 1.6s ease-in-out .8s infinite; }
+#gwin .sc.out .body { animation: scOut .5s cubic-bezier(.5,0,.8,.4) both; }
+#gwin .sc .char { position: absolute; inset: 0; width: 100%; height: 100%; }
+#gwin .sc .part { position: absolute; }
+#gwin .sc .part.heart { animation: heartIn .5s cubic-bezier(.3,1.8,.5,1) .45s both, heartBeat 1s ease-in-out 1s infinite; }
+#gwin .sc .sign { position: absolute; box-sizing: border-box; }
+#gwin .sc .sign .in { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2% 5%;
+    box-sizing: border-box; color: #3b2314; font-weight: 900; line-height: 1.08; overflow: hidden; word-break: normal; overflow-wrap: normal;
+    animation: signIn .45s cubic-bezier(.3,1.7,.5,1) .55s both; }
+#gwin .sc.sprite .body { animation: scIn .75s cubic-bezier(.25,1.55,.45,1) both; }
+#gwin .sc .frames { position: absolute; inset: 0; background-repeat: no-repeat; }
+#gwin .sc .sign .u { color: var(--c1); white-space: nowrap; }
   #gfx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; }
 </style>
 </head>
@@ -1083,27 +1098,12 @@
   const animQueue = [];
   let animShowing = false;
   function playAnim(a) { if (animQueue.length < 30) animQueue.push(a); nextAnim(); }
-  function nextAnim() {
-    if (animShowing || !animQueue.length) return;
-    animShowing = true;
-    const a = animQueue.shift(), isVid = a.video || !!(a.scene && a.scene.video);
-    // GIF/WebP necesitan «?t=» para empezar desde el inicio; los videos no (así el navegador los guarda y arrancan sin trabarse)
-    const src = '/anim/' + encodeURIComponent(a.file) + (isVid ? '' : '?t=' + Date.now());
-    const media = document.createElement(a.video ? 'video' : 'img');
-    const videoScene = !!(a.scene && a.scene.video);
-    if (!videoScene) media.src = src;
-    media.style.maxWidth = '96vw';
-    if (a.video) { media.muted = true; media.loop = true; media.autoplay = true; media.playsInline = true; }
-    // 👑 el video de un donador lleva su sonido (salvo «Sonido por EC-Tok» en Ajustes › Audio: ahí lo pone la ventana)
-    if (a.video && a.mvp && !(cfg && cfg.audio && cfg.audio.anim_sound === 'app')) {
-      media.muted = false; media.volume = 1; media.play().catch(() => { media.muted = true; media.play().catch(() => {}); });
-    }
-    let el;
-    if (a.scene) {
+  // Escena (personaje con letrero que sigue al cuadro que se ve). La usan 🎬 Animaciones y 🏆 la fuente del ganador.
+  function buildScene(a, media, src, host, onFail) {
       // Escena: el personaje entra brincando, se mece, el corazón late y el letrero dice el texto.
       const sc = a.scene, ratio = sc.ratio || 0.65;
       const hPx = Math.min(innerHeight * Math.min(a.size, 96) / 100, innerWidth * 0.96 / ratio);
-      el = document.createElement('div'); el.className = 'sc';
+      const el = document.createElement('div'); el.className = 'sc';
       el.style.height = hPx + 'px'; el.style.width = hPx * ratio + 'px';
       const body = document.createElement('div'); body.className = 'body'; el.appendChild(body);
       let frames = null, vid = null;
@@ -1112,7 +1112,7 @@
         el.classList.add('sprite');
         vid = document.createElement('video'); vid.className = 'char';
         Object.assign(vid, {src, muted: true, loop: true, autoplay: true, playsInline: true});
-        vid.onerror = () => finish && finish();
+        vid.onerror = () => onFail();
         body.appendChild(vid);
         // El letrero no sale solo: la escena se muestra cuando el personaje ya se está viendo (si no carga, se salta).
         el.style.visibility = 'hidden';
@@ -1128,7 +1128,7 @@
         el.style.visibility = 'hidden';  // igual: esperar a que cargue la tira de cuadros del personaje
         const pre = new Image();
         pre.onload = () => { el.style.visibility = ''; };
-        pre.onerror = () => finish && finish();
+        pre.onerror = () => onFail();
         pre.src = `/anim/${encodeURIComponent(sc.sprite.file)}`;
         setTimeout(() => { if (el.style.visibility === 'hidden' && finish) finish(); }, 6000);
       } else { media.className = 'char'; body.appendChild(media); }
@@ -1173,7 +1173,7 @@
         };
         setTimeout(step, 0);
       }
-      $('#anim').appendChild(el);
+      host.appendChild(el);
       // Que el texto quepa en el letrero: empezar grande e ir bajando.
       const sH = hPx * sh / 100 * 0.88;
       let fs = sH * 0.5;
@@ -1181,6 +1181,26 @@
       span.style.width = '100%';
       while (fs > 8 && (span.scrollWidth > span.clientWidth + 1 || span.offsetHeight > sH)) { fs *= 0.93; span.style.fontSize = fs + 'px'; }
       span.style.width = span.clientWidth + 'px'; span.style.flex = 'none';  // que no se reacomode cuando el letrero cambia de tamaño
+      return el;
+  }
+  function nextAnim() {
+    if (animShowing || !animQueue.length) return;
+    animShowing = true;
+    const a = animQueue.shift(), isVid = a.video || !!(a.scene && a.scene.video);
+    // GIF/WebP necesitan «?t=» para empezar desde el inicio; los videos no (así el navegador los guarda y arrancan sin trabarse)
+    const src = '/anim/' + encodeURIComponent(a.file) + (isVid ? '' : '?t=' + Date.now());
+    const media = document.createElement(a.video ? 'video' : 'img');
+    const videoScene = !!(a.scene && a.scene.video);
+    if (!videoScene) media.src = src;
+    media.style.maxWidth = '96vw';
+    if (a.video) { media.muted = true; media.loop = true; media.autoplay = true; media.playsInline = true; }
+    // 👑 el video de un donador lleva su sonido (salvo «Sonido por EC-Tok» en Ajustes › Audio: ahí lo pone la ventana)
+    if (a.video && a.mvp && !(cfg && cfg.audio && cfg.audio.anim_sound === 'app')) {
+      media.muted = false; media.volume = 1; media.play().catch(() => { media.muted = true; media.play().catch(() => {}); });
+    }
+    let el;
+    if (a.scene) {
+      el = buildScene(a, media, src, $('#anim'), () => finish && finish());
     } else if (a.who && a.who.name) {
       // Con nombre: la animación y abajo la tarjeta con la foto y el nombre.
       media.className = 'a'; media.style.height = Math.min(a.size, 82) + 'vh';
@@ -1957,6 +1977,15 @@
   function gmWinShow(ev) {
     const box = $('#gwin'); clearTimeout(gwTimer); freeMedia(box);
     const appSound = !!(cfg && cfg.audio && cfg.audio.anim_sound === 'app');
+    if (ev.scene) {  // personaje con letrero: «¡CAMPEÓN! @usuario» en SU letrero, siguiéndolo (como en 🎬 Animaciones)
+      const vs = !!ev.scene.video, src2 = '/anim/' + encodeURIComponent(ev.file) + (vs ? '' : '?t=' + Date.now());
+      box.innerHTML = ''; box.hidden = false; box.className = 'in';
+      const media = document.createElement('img'); media.style.maxWidth = '96vw';
+      if (!vs) { media.src = src2; media.onerror = gmWinHide; }
+      buildScene({scene: ev.scene, size: 92, sign: `${ev.text} {user}`, user: ev.name}, media, src2, box, gmWinHide);
+      gwTimer = setTimeout(gmWinHide, vs ? 8000 : 6500);
+      return;
+    }
     const src = '/anim/' + encodeURIComponent(ev.file) + (ev.video ? '' : '?t=' + Date.now());
     box.innerHTML = `${ev.video ? `<video class="med" playsinline></video>` : `<img class="med" alt="">`}
       <div class="gwtx" style="--wc:${esc(ev.color || '#ff3b8d')}"><b>${esc(ev.text)}</b><span>${ev.photo ? `<img src="${esc(ev.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<em>${esc(ev.name)}</em></span></div>`;
