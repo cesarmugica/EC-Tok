@@ -495,7 +495,7 @@
           <button type="button" class="secondary small" data-gm-test="a"></button><button type="button" class="secondary small" data-gm-test="b"></button></div>
         <p class="msg" id="gmMsg"></p>
         <h3 class="dn-h3">👁 Así se ve (con tu estilo y tu efecto)</h3>
-        <div class="preview" style="height:220px"><iframe id="gmPreview" title="Juego 1 vs 1"></iframe></div>
+        <div class="preview" style="height:300px"><iframe id="gmPreview" title="Juego 1 vs 1"></iframe></div>
         <h3 class="dn-h3">📺 Fuente para LIVE Studio</h3>
         <p class="help" style="margin:0">Agrégala como fuente «Enlace», a lo ancho de la pantalla. Es aparte del Live de Baile: puedes usar los dos en el mismo live.</p>
         <div id="gmUrl"></div>
@@ -2042,7 +2042,7 @@
     $('#gmFx').innerHTML = GM_FX.map(([k, n]) => `<option value="${k}" ${k === g.effect ? 'selected' : ''}>${t(n)}</option>`).join('');
     const u = `http://localtest.me:${port}/overlay?w=game`;
     $('#gmUrl').innerHTML = `<div class="url"><b>🎮 ${t('Juego 1 vs 1')}</b><code>${esc(u)}</code><button type="button" class="secondary small" data-copy="${esc(u)}">${t('📋 Copiar')}</button></div>`;
-    if (!$('#gmPreview').src && g.on) $('#gmPreview').src = '/overlay?w=game&preview=1&demo=1';
+    if (!$('#gmPreview').src && g.on) $('#gmPreview').src = '/overlay?w=game&preview=1&demo=1&fit=1';
     gmShow();
   }
   function gmShow() {  // botones y marcador según cómo va el juego

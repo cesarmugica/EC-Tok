@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.2.3
+
+- 🎮 Juego 1 vs 1: la vista previa es más alta y la barra se acomoda sola para verse completa con cualquier estilo (tarjetas en columna, burbujas, podio…). La fuente de LIVE Studio no cambia.
+
 ## 6.2.2
 
 - 🎮 Juego 1 vs 1: los efectos del que va ganando ahora siguen su barra (o su placa, tarjeta, burbuja o columna), con sus esquinas e inclinación. Ya no sale un rectángulo en media pantalla, y el brillo va solo por fuera para no deslavar el nombre ni los números. Vibración: vibran su barra y su foto con su nombre.

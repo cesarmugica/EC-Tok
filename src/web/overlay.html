@@ -1713,6 +1713,7 @@
   // ---------- 🎮 Juego 1 vs 1 «¿Quién gana?» (6.2.0): todo propio (#gbar, #gfx, GM, gm…), aparte del live de baile ----------
   let GM = null, gmSkew = 0, gmTick = 0, gmDemoT = 0, gmDemo = null, gmLastCd = '';
   const gmOn = which.includes('game'), gmIsDemo = gmOn && params.has('demo');
+  const gmFit = gmOn && params.has('fit');
   const gmNow = () => Date.now() + gmSkew;
   const gmFmt = n => (+n || 0).toLocaleString(LOC);
   const gmL = () => (cfg && cfg.lang) || 'es';
@@ -1792,6 +1793,10 @@
     }
     box.innerHTML = `<div class="wrap">${title}${inner}${cd}${stamp}</div>`;
     gmStyle(box);
+    if (gmFit) {  // 👁 vista previa en EC-Tok: encoger hasta que quepa completa (cualquier estilo); la fuente del live no cambia
+      const dz0 = parseFloat(box.style.getPropertyValue('--dz')) || 1;
+      for (let i = 0, dz = dz0; i < 6 && box.scrollHeight > innerHeight * 0.96; i++) { dz *= Math.max(0.4, innerHeight * 0.96 / box.scrollHeight); box.style.setProperty('--dz', dz.toFixed(3)); }
+    }
     gmLastCd = '';
     gmClock(); gmTick = setInterval(gmClock, 200);
     gmFxStart();
