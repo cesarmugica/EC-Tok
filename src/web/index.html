@@ -243,6 +243,9 @@
     .mvprow .mvpg b { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .mvprow .mvpg button { flex: none; margin-left: auto; }
     .mvprow .mvpfile { width: 190px; }
+    .mvphead { margin-top: 14px; margin-bottom: -6px; gap: 10px; } .mvphead .ph { visibility: hidden; height: 0 !important; padding-top: 0; padding-bottom: 0; border-top: 0; border-bottom: 0; overflow: hidden; }
+    .mvphead .ph * { height: 0; padding-top: 0; padding-bottom: 0; border-top: 0; border-bottom: 0; }
+    .mvphead .mvph { font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding-left: 4px; }
     .quickbar .ql { display: flex; flex-direction: column; min-width: 0; }
     .quickbar .ql small { color: var(--muted); font-size: .72rem; font-weight: 500; }
     .qgroup + .qgroup { margin-top: 12px; }
@@ -2551,7 +2554,10 @@
   // ---------- 👑 Donadores y MVPs ----------
   function drawMvp() {
     const list = cfg.anims.mvp || (cfg.anims.mvp = []);
-    $('#mvpRows').innerHTML = list.map((m, i) => `<div class="row mvprow" data-i="${i}" style="margin-top:8px;gap:10px">
+    // encabezado de la columna «Animación» (solo con al menos un donador): mismos anchos que el renglón, así queda alineado
+    const head = list.length ? `<div class="row mvprow mvphead"><label class="at ph">@<input type="text" class="mvpuser" tabindex="-1"></label><select class="mvptrig ph" tabindex="-1"></select>
+      <span class="mvpdet ph"></span><span class="thumb ph"></span><span class="mvpfile mvph">${t('Animación')}</span></div>` : '';
+    $('#mvpRows').innerHTML = head + list.map((m, i) => `<div class="row mvprow" data-i="${i}" style="margin-top:8px;gap:10px">
       <label class="at">@<input type="text" class="mvpuser" data-f="user" value="${esc(m.user)}" maxlength="40" placeholder="${t('usuario')}" autocomplete="off" spellcheck="false"></label>
       <select class="mvptrig" data-f="trigger"><option value="min_diamonds" ${m.trigger === 'min_diamonds' ? 'selected' : ''}>${t('💎 Regalo de N 💎 o más')}</option><option value="gift" ${m.trigger === 'gift' ? 'selected' : ''}>${t('🎁 Regalo específico')}</option></select>
       ${m.trigger === 'gift'
