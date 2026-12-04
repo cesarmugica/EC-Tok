@@ -1,5 +1,10 @@
 # Cambios de EC-Tok
 
+## 6.1.0
+
+- 👑 **Donadores y MVPs** (🎬 Animaciones › Animaciones automáticas): la animación propia de cada donador. Pones su @usuario, «Regalo de N 💎 o más» o «Regalo específico» (del catálogo de regalos de TikTok) y la animación; cuando ese usuario manda ese regalo, sale su animación en lugar de la automática. Con ▶ para probar y ➕ Agregar donador.
+- Tiene su propia fuente (👑 Donadores y MVPs, en 🔴 En vivo), para ponerla a pantalla completa aunque la de animaciones sea pequeña. Los videos salen con su sonido.
+
 ## 6.0.1
 
 - ❌ Canciones pedidas: botón para rechazar un pedido (no la vas a poner), separado de ✅ (ya la tocaste). En la ventana y en la flotante.

@@ -985,6 +985,10 @@
     if (!videoScene) media.src = src;
     media.style.maxWidth = '96vw';
     if (a.video) { media.muted = true; media.loop = true; media.autoplay = true; media.playsInline = true; }
+    // 👑 el video de un donador lleva su sonido (salvo «Sonido por EC-Tok» en Ajustes › Audio: ahí lo pone la ventana)
+    if (a.video && a.mvp && !(cfg && cfg.audio && cfg.audio.anim_sound === 'app')) {
+      media.muted = false; media.volume = 1; media.play().catch(() => { media.muted = true; media.play().catch(() => {}); });
+    }
     let el;
     if (a.scene) {
       // Escena: el personaje entra brincando, se mece, el corazón late y el letrero dice el texto.
@@ -1625,7 +1629,7 @@
     }
     if (ev.type === 'special') { if (which.includes('special')) showSpecial(ev); return; }
     if (ev.type === 'special_stop') { if (which.includes('special')) stopSpecial(); return; }
-    if (ev.type === 'anim') { if (which.includes('anim')) playAnim(ev); return; }
+    if (ev.type === 'anim') { if (which.includes(ev.mvp ? 'mvp' : 'anim')) playAnim(ev); return; }  // 👑 las de Donadores y MVPs, en su propia fuente
     if (ev.type === 'brb') { showBrb(ev.brb); return; }
     if (ev.type === 'soon') { showSoon(ev.soon); return; }
     if (ev.type === 'songs') { songList = ev.songs || []; drawSongs(); return; }

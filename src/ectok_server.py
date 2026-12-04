@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "6.0.1"
+APP_VERSION = "6.1.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -207,6 +207,9 @@ DEFAULT_CONFIG: dict = {
                  "big10": True, "viewers": True, "guests": True, "key": ""},
         # Animaciones especiales: las del streamer (intro de batalla, etc.); solo se muestran cuando él las lanza.
         "special": [],
+        # 6.1.0 👑 Donadores y MVPs: la animación propia de un usuario cuando manda su regalo (su propia fuente w=mvp)
+        # trigger: min_diamonds (regalo de N 💎 o más) | gift (un regalo en específico)
+        "mvp": [],
     },
     "language": "es",  # idioma de tu live: lo que ve tu público (alertas, letreros, voz, fuentes)
     "ui_language": "",  # 5.1.0: idioma de la ventana de EC-Tok ("" = el mismo que el del live)
@@ -686,6 +689,12 @@ def clean_config(data: dict) -> dict:
                              "key": _text(q.get("key"), "", 4), "sound": Path(_text(q.get("sound"), "", 120)).name,
                              "_auto": "key" not in q}  # las de antes (sin tecla) toman la siguiente libre
                             for q in anims["special"][:SPECIAL_MAX] if isinstance(q, dict)]
+        if isinstance(anims.get("mvp"), list):
+            a["mvp"] = [{"id": _text(q.get("id"), uuid.uuid4().hex[:8], 20), "user": _text(q.get("user"), "", 40).strip(),
+                         "trigger": q.get("trigger") if q.get("trigger") in ("min_diamonds", "gift") else "min_diamonds",
+                         "min_diamonds": int(_num(q.get("min_diamonds"), 1000, 1, 10_000_000)),
+                         "gift": _text(q.get("gift"), "", 60).strip(), "file": Path(str(q.get("file") or "")).name}
+                        for q in anims["mvp"][:50] if isinstance(q, dict)]
         brb = anims.get("brb")
         if isinstance(brb, dict):
             a["brb"]["file"] = Path(str(brb.get("file") or a["brb"]["file"])).name
@@ -1478,6 +1487,33 @@ def anims_for(ev: dict) -> list[dict]:
             for r in chosen]
 
 
+def _handle(text: str) -> str:
+    return _norm(str(text or "")).lstrip("@").strip()
+
+
+def mvp_rule(ev: dict) -> dict | None:
+    """👑 La regla de Donadores y MVPs de quien mandó el regalo (el regalo exacto gana; luego la de más 💎 que cumpla)."""
+    if ev.get("type") != "gift":
+        return None
+    user, gift = ev.get("user") or {}, ev.get("gift") or {}
+    ids = {_handle(user.get("id"))} - {""} or {_handle(user.get("name"))} - {""}
+    rules = [r for r in CONFIG["anims"].get("mvp", []) if r.get("file") and _handle(r.get("user")) in ids and anim_path(r["file"])]
+    exact = [r for r in rules if r["trigger"] == "gift" and r["gift"] and same_gift(r["gift"], gift.get("name", ""))]
+    by_min = sorted([r for r in rules if r["trigger"] == "min_diamonds" and gift.get("total", 0) >= r["min_diamonds"]],
+                    key=lambda r: r["min_diamonds"], reverse=True)
+    return (exact or by_min or [None])[0]
+
+
+def mvp_event(rule: dict, ev: dict) -> dict:
+    """La animación del donador: en su propia fuente (w=mvp), del tamaño de la fuente y, si es video, con su sonido."""
+    file = rule["file"]
+    user = ev.get("user") or {}
+    sign = sign_text("", ev, True) if file in SCENES else ""
+    seconds = 6.0 if file in SCENES or not file.lower().endswith(VIDEO_EXTS) else 1.0  # los videos se ven completos una vez
+    return anim_event(file, seconds, 100, manual=False, sign=sign, who={"name": user.get("name", ""), "avatar": ""}) | {
+        "mvp": True, "who": None, "caption": ""}
+
+
 def alert_anims(ev: dict) -> list[dict]:
     """Alertas con «🎬 Animación» marcada: la animación elegida sale con el texto de la alerta en el letrero."""
     kind = ev.get("type")
@@ -1540,7 +1576,8 @@ def live_emit(event: dict) -> None:
         with contextlib.suppress(Exception):
             dance_gift(event)  # 💃 live de baile: el regalo de activación de cada bailarina
     if event.get("type") in ("gift", "follow", "share", "like", "subscribe", "superfan", "envelope", "battle", "booster"):
-        for anim in anims_for(event) + alert_anims(event):
+        mvp = mvp_rule(event)  # 👑 si es de un donador con su animación, sale la suya (en su fuente) en lugar de la automática
+        for anim in ([mvp_event(mvp, event)] if mvp else anims_for(event)) + alert_anims(event):
             if event.get("sim"):
                 anim["sim"] = True  # de la simulación: al detenerla se quitan las que estén esperando turno
             BUS.emit(anim)
@@ -3532,6 +3569,17 @@ class Handler(BaseHTTPRequestHandler):
             BUS.emit(anim_event(file, float(_num(data.get("seconds"), a["quick_seconds"], 1, 30)),
                                 int(_num(data.get("size"), a["quick_size"], 10, 100)), label, manual=True,
                                 who=sample, caption=_text(data.get("caption"), "", 40), sign=sign) | {"preview": bool(data.get("preview"))})
+            self.send_json({"ok": True})
+        elif path == "/api/mvp/test":  # 👑 ▶ cómo se ve la animación de ese donador
+            rule = next((r for r in CONFIG["anims"].get("mvp", []) if r["id"] == data.get("id")), None)
+            if not rule or not anim_path(rule.get("file") or ""):
+                self.send_json({"ok": False, "error": "No encontré esa animación."}, 404)
+                return
+            handle = rule["user"].lstrip("@") or "usuario"
+            gift = rule["gift"] if rule["trigger"] == "gift" and rule["gift"] else "Galaxy"
+            fake = {"type": "gift", "user": {"id": handle, "name": "@" + handle, "avatar": ""},
+                    "gift": {"name": gift, "label": gift_label(gift), "count": 1, "total": rule["min_diamonds"] if rule["trigger"] == "min_diamonds" else 1000}}
+            BUS.emit(mvp_event(rule, fake) | {"preview": bool(data.get("preview"))})
             self.send_json({"ok": True})
         elif path == "/api/quick/fire":
             err = fire_button(_text(data.get("kind"), "", 10), _text(data.get("id"), "", 20), bool(data.get("preview")))
