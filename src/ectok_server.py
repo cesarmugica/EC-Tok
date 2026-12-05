@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "6.4.0"
+APP_VERSION = "6.5.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -4156,7 +4156,8 @@ class Handler(BaseHTTPRequestHandler):
                 if data.get("disconnect") and LIVE.state != "idle" and UPDATER.state == "available":
                     # 5.6.1: el usuario aceptó: desconectar del live, actualizar y, al abrir la versión nueva, volver a conectarse solo
                     with contextlib.suppress(OSError):
-                        RECONNECT_FILE.write_text(json.dumps({"user": LIVE.username or CONFIG.get("username", ""), "t": time.time()}), encoding="utf-8")
+                        RECONNECT_FILE.write_text(json.dumps({"user": LIVE.username or CONFIG.get("username", ""), "t": time.time(),
+                                                              "stats": LIVE.stats.snapshot()}), encoding="utf-8")  # 6.5.0: taps, 💎 y tops se quedan
                     LIVE.disconnect()
                 UPDATER.install()
                 self.send_json({"ok": True})
@@ -4229,15 +4230,16 @@ def main() -> int:
         threading.Timer(6, lambda: None if LAST_PING > started else open_app_window(url)).start()
     elif not args.no_browser:
         threading.Timer(0.6, open_app_window, args=(url,)).start()
-    again = ""
+    again, keep = "", None
     with contextlib.suppress(OSError, ValueError, TypeError):  # 5.6.1: se actualizó estando en un live → volver a conectarse
         info = json.loads(RECONNECT_FILE.read_text(encoding="utf-8"))
         RECONNECT_FILE.unlink()
         if time.time() - float(info.get("t", 0)) < 1800:
             again = str(info.get("user") or "")
+            keep = info.get("stats") if isinstance(info.get("stats"), dict) else None
     if again:
         log(f"Actualizado: vuelvo a conectarme a @{again}.")
-        threading.Timer(1.5, lambda: LIVE.connect(again, CONFIG.get("euler_key") or "")).start()
+        threading.Timer(1.5, lambda: LIVE.connect(again, CONFIG.get("euler_key") or "", restore=keep)).start()
     elif CONFIG.get("autoconnect") and CONFIG.get("username"):
         threading.Timer(1.5, lambda: LIVE.connect(CONFIG["username"], CONFIG.get("euler_key") or "")).start()
     threading.Timer(8, UPDATER.check).start()

@@ -1,5 +1,10 @@
 # Cambios de EC-Tok
 
+## 6.5.0
+
+- 🔌 **Reconexión automática si la conexión se cuelga**: si estando conectado no llega nada de TikTok en 2 minutos (ni el número de espectadores, que llega seguido), EC-Tok se vuelve a conectar solo, sin perder los tops ni las metas. Si el live está vacío, espera cada vez más (4, 8, 16 min) para no gastar las conexiones por hora.
+- 💾 **Actualizar a mitad del live ya no borra nada**: antes de cerrarse, EC-Tok guarda los taps, diamantes, regalos, Top donadores y Top likes, y al reconectarse sigue con ellos (aplica a partir de esta versión: la que hace la actualización es la que los guarda).
+
 ## 6.4.0
 
 - ⚔️ **Guerrero Campeón**: nueva animación de película a pantalla completa (con su fondo y su sonido). Arranca en guardia, levanta la espada y cae el título en letras doradas talladas (Cinzel) con un destello. Es la animación de fábrica del 🏆 ganador del juego («¡CAMPEÓN!» y el @), y también sirve en cualquier otra animación con su propio texto («¡Gracias por tu León, @…!»).

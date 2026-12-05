@@ -112,6 +112,9 @@ def _user(u) -> dict:
 
 # Mensajes del estado de la conexión, en el idioma de la app.
 MESSAGES = {
+    "stalled": {"es": "No llega nada de TikTok desde hace {m} min: me vuelvo a conectar (los tops y las metas se quedan)…",
+                "en": "Nothing has arrived from TikTok for {m} min: reconnecting (tops and goals are kept)…",
+                "pt": "Nada chega do TikTok há {m} min: reconectando (os tops e as metas ficam)…", "zh": "已有 {m} 分钟没有收到 TikTok 的数据：正在重新连接（排行和目标会保留）…"},
     "connecting": {"es": "Conectando con @{u}…", "en": "Connecting to @{u}…", "pt": "Conectando com @{u}…", "zh": "正在连接 @{u}…"},
     "live": {"es": "Conectado al live de @{u}.", "en": "Connected to @{u}'s LIVE.", "pt": "Conectado à live de @{u}.", "zh": "已连接到 @{u} 的直播。"},
     "offline": {"es": "@{u} no está en vivo. Vuelvo a intentar cada {s} s…", "en": "@{u} is not live. Trying again every {s} s…",
@@ -186,6 +189,25 @@ class Stats:
             elif kind == "comment":
                 self.comments += 1
 
+    def snapshot(self) -> dict:
+        """6.5.0: todo lo que lleva el live (para no perderlo al actualizar a mitad del live)."""
+        with self.lock:
+            return {"started": self.started, "likes": self.likes, "diamonds": self.diamonds, "follows": self.follows, "shares": self.shares,
+                    "gifts": self.gifts, "comments": self.comments, "donors": self.donors, "likers": self.likers, "gift_names": sorted(self.gift_names)}
+
+    def restore(self, d: dict) -> None:
+        with self.lock:
+            for k in ("likes", "diamonds", "follows", "shares", "gifts", "comments"):
+                with contextlib.suppress(TypeError, ValueError):
+                    setattr(self, k, int(d.get(k) or 0))
+            with contextlib.suppress(TypeError, ValueError):
+                self.started = float(d.get("started") or self.started)
+            if isinstance(d.get("donors"), dict):
+                self.donors = {str(k): v for k, v in d["donors"].items() if isinstance(v, dict) and "diamonds" in v}
+            if isinstance(d.get("likers"), dict):
+                self.likers = {str(k): v for k, v in d["likers"].items() if isinstance(v, dict) and "likes" in v}
+            self.gift_names = set(map(str, d.get("gift_names") or []))
+
     def likers_list(self, query: str = "", limit: int = 3000) -> dict:
         """5.6.0: todos los que han dado likes (para la ventana): su lugar, likes y 💎 regalados; con búsqueda por nombre."""
         with self.lock:
@@ -215,6 +237,7 @@ class Live:
     """Conexión al live de un @usuario, en su propio hilo (asyncio)."""
 
     RETRY_SECONDS = 30  # si todavía no está en vivo o se cae: volver a intentar (sin gastar la cuota de Euler)
+    STALL_SECONDS = 120  # 6.5.0: conectado pero sin recibir NADA de TikTok (ni espectadores) este tiempo = conexión colgada: reconectar
 
     def __init__(self, emit: Callable[[dict], None], log: Callable[[str], None]) -> None:
         self.emit, self.log = emit, log
@@ -230,6 +253,9 @@ class Live:
         self.on_gifts: Callable[..., None] | None = None  # recibe el catálogo de regalos (nombre, monedas, imagen); replace=True: es la lista nueva de este live
 
         self.lock = threading.Lock()
+        self.last_rx = 0.0       # 6.5.0: cuándo llegó lo último de TikTok
+        self.stalls = 0          # reconexiones seguidas por silencio (para esperar cada vez más si el live está vacío)
+        self.stalled = False
 
     # ---------- estado ----------
     def public(self, top: int = 10) -> dict:
@@ -242,6 +268,9 @@ class Live:
 
     def push(self, event: dict) -> None:
         """Un evento del live (o de prueba): contarlo y mandarlo."""
+        if not event.get("test") and not event.get("sim"):  # llegó algo de verdad: la conexión está viva
+            self.last_rx = time.monotonic()
+            self.stalls = 0
         if event.get("type") in ("join", "viewers"):  # 5.3.0: solo para «Ya casi iniciamos» (no van al feed ni al historial)
             self.emit(event)
             return
@@ -250,7 +279,7 @@ class Live:
         self.emit({**event, "stats": self.stats.public(10)})  # los overlays de metas y top se actualizan con esto
 
     # ---------- conectar / desconectar ----------
-    def connect(self, username: str, api_key: str = "") -> None:
+    def connect(self, username: str, api_key: str = "", restore: dict | None = None) -> None:
         username = username.strip().lstrip("@").strip()
         if not username:
             raise ValueError(msg("need_user"))
@@ -258,6 +287,10 @@ class Live:
         with self.lock:
             self.username, self.want = username, True
             self.stats.reset()
+            if restore:  # 6.5.0: se actualizó a mitad del live: seguir con lo que llevaba
+                with contextlib.suppress(Exception):
+                    self.stats.restore(restore)
+            self.stalls, self.stalled = 0, False
             self.thread = threading.Thread(target=self._thread, args=(username, api_key), daemon=True)
             self.thread.start()
 
@@ -282,7 +315,11 @@ class Live:
             while self.want:
                 try:
                     loop.run_until_complete(self._session(username, api_key))
-                except Exception as exc:  # noqa: BLE001
+                except (Exception, asyncio.CancelledError) as exc:  # noqa: BLE001
+                    if self.want and self.stalled:  # 6.5.0: la cortamos nosotros porque se colgó: reconectar enseguida
+                        self.stalled = False
+                        time.sleep(2)
+                        continue
                     text = str(exc) or exc.__class__.__name__
                     self.log(f"[live] {exc.__class__.__name__}: {text}")
                     if not self.want:
@@ -298,6 +335,10 @@ class Live:
                     else:
                         self._set("waiting", msg("failed", e=text[:120], s=self.RETRY_SECONDS))
                 else:
+                    if self.want and self.stalled:  # 6.5.0: se colgó: reconectar enseguida (los tops y metas se quedan)
+                        self.stalled = False
+                        time.sleep(2)
+                        continue
                     if self.want:
                         self._set("waiting", msg("ended", s=self.RETRY_SECONDS))
                 for _ in range(self.RETRY_SECONDS * 2):
@@ -325,8 +366,28 @@ class Live:
         client = TikTokLiveClient(unique_id=username)
         self.client = client
 
+        async def watchdog() -> None:
+            """6.5.0: si estando conectado no llega NADA de TikTok (ni el número de espectadores, que llega seguido),
+            la conexión se colgó: cortarla para que se vuelva a conectar sola. Si el live está vacío y sigue sin llegar
+            nada, cada vez espera más (2, 4, 8, 16 min) para no gastar las conexiones por hora."""
+            while self.want and self.client is client:
+                await asyncio.sleep(10)
+                limit = self.STALL_SECONDS * (2 ** min(self.stalls, 3))
+                if self.state == "live" and time.monotonic() - self.last_rx > limit:
+                    self.stalls += 1
+                    self.stalled = True
+                    text = msg("stalled", m=round(limit / 60))
+                    self.log(f"[live] {text}")
+                    self.emit(new_event("system", text=text))
+                    self._set("connecting", text)
+                    with contextlib.suppress(Exception):
+                        await client.disconnect()
+                    return
+
         @client.on(ConnectEvent)
         async def _connected(_event) -> None:
+            self.last_rx = time.monotonic()
+            asyncio.ensure_future(watchdog())
             self._set("live", msg("live", u=username))
             self.log(f"[live] conectado a @{username}")
             asyncio.ensure_future(self._fetch_gifts(client, replace=True))  # la lista de ESTE live (cada streamer puede tener otros regalos)
