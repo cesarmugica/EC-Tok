@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "6.5.0"
+APP_VERSION = "6.6.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -3355,6 +3355,40 @@ def open_link(url: str) -> None:
         webbrowser.open(url)
 
 
+def _instance_alive(port: int, timeout: float = 4.0) -> bool:
+    """¿El EC-Tok que ya está abierto responde? (Si se trabó, no contesta.)"""
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/ping", timeout=timeout) as r:  # noqa: S310
+            return r.status == 200
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _close_stale_instances() -> int:
+    """6.6.0: cerrar a la fuerza las copias de EC-Tok que quedaron abiertas por detrás (todas menos esta)."""
+    if not IS_WINDOWS:
+        return 0
+    import csv
+    import io
+    import subprocess
+
+    exe = Path(sys.executable).name if getattr(sys, "frozen", False) else "ectok.exe"
+    me, flags = os.getpid(), getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    closed = 0
+    try:
+        out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {exe}", "/FO", "CSV", "/NH"], capture_output=True, text=True,
+                             timeout=10, creationflags=flags).stdout
+        for row in csv.reader(io.StringIO(out)):
+            if len(row) > 1 and row[0].lower() == exe.lower() and row[1].isdigit() and int(row[1]) != me:
+                r = subprocess.run(["taskkill", "/PID", row[1], "/T", "/F"], capture_output=True, timeout=10, creationflags=flags)
+                closed += r.returncode == 0
+    except Exception as exc:  # noqa: BLE001
+        log(f"No pude cerrar las copias trabadas de EC-Tok: {exc}")
+    return closed
+
+
 def open_app_window(url: str, size: str = "1180,860") -> None:
     browser = _app_browser()
     if browser:
@@ -4203,9 +4237,23 @@ def main() -> int:
     try:
         server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     except OSError:
-        if not args.no_browser:
-            open_app_window(url)  # ya estaba abierto: solo mostrar la ventana
-        return 0
+        # Ya hay un EC-Tok usando el puerto. Si responde, solo mostrar su ventana (como siempre).
+        # 6.6.0: si NO responde (se quedó trabado por detrás), cerrarlo, junto con cualquier copia que quede, y arrancar limpio.
+        server = None
+        if not _instance_alive(port):
+            n = _close_stale_instances()
+            log(f"Había un EC-Tok trabado: cerré {n}. Arranco de nuevo.")
+            for _ in range(20):
+                time.sleep(0.5)
+                try:
+                    server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+                    break
+                except OSError:
+                    continue
+        if server is None:
+            if not args.no_browser:
+                open_app_window(url)  # ya estaba abierto (y responde): solo mostrar la ventana
+            return 0
     server.daemon_threads = True
     with contextlib.suppress(Exception):
         bank_defaults()  # quien ya tenía el banco instalado también recibe la regla y el botón de batalla

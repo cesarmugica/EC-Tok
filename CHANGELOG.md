@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.6.0
+
+- 🧹 Al abrir EC-Tok, si ya había otro abierto pero **trabado** (no responde en 4 segundos), EC-Tok lo cierra a la fuerza, junto con cualquier copia que haya quedado por detrás, y arranca limpio. Si el que ya estaba abierto responde bien, solo se muestra su ventana, como siempre.
+
 ## 6.5.0
 
 - 🔌 **Reconexión automática si la conexión se cuelga**: si estando conectado no llega nada de TikTok en 2 minutos (ni el número de espectadores, que llega seguido), EC-Tok se vuelve a conectar solo, sin perder los tops ni las metas. Si el live está vacío, espera cada vez más (4, 8, 16 min) para no gastar las conexiones por hora.
