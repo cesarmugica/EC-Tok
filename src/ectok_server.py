@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "6.6.0"
+APP_VERSION = "6.7.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -1967,7 +1967,7 @@ def goals_check(sim: bool = False) -> None:
             if not anim_path(file):
                 file = GOAL_FX if anim_path(GOAL_FX) else GOAL_FX_FALLBACK
             if anim_path(file):
-                ev = anim_event(file, 7, 90, caption="")
+                ev = anim_event(file, 7, 90, caption="") | {"goalfx": True}  # 6.7.0: en su propia fuente (🎉 Animación de Metas)
                 if sim:
                     ev["sim"] = True
                 BUS.emit(ev)
@@ -3966,7 +3966,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not anim_path(file):
                         file = GOAL_FX if anim_path(GOAL_FX) else GOAL_FX_FALLBACK
                     if anim_path(file):
-                        BUS.emit(anim_event(file, 7, 90))
+                        BUS.emit(anim_event(file, 7, 90) | {"goalfx": True})
             self.send_json({"ok": bool(g)})
         elif path == "/api/soon":
             set_soon(bool(data.get("on")))

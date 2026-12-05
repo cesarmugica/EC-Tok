@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.7.0
+
+- 🎉 **Animación de Metas** con su propia fuente: la animación que sale al llenarse una meta ya no va en la fuente de 🎬 Animaciones, sino en la suya (en la lista de direcciones, justo abajo de 🎯 Metas). Así la puedes poner del tamaño que quieras, por ejemplo a pantalla completa, aunque la de animaciones sea chica. Hay que agregarla en LIVE Studio para que se vea.
+
 ## 6.6.0
 
 - 🧹 Al abrir EC-Tok, si ya había otro abierto pero **trabado** (no responde en 4 segundos), EC-Tok lo cierra a la fuerza, junto con cualquier copia que haya quedado por detrás, y arranca limpio. Si el que ya estaba abierto responde bien, solo se muestra su ventana, como siempre.

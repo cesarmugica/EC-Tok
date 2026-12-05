@@ -976,4 +976,6 @@ ZH = {
 'Agrégalas como fuente «Enlace»: la barra a lo ancho de la pantalla y la del ganador a pantalla completa. Son aparte del Live de Baile: puedes usar los dos en el mismo live.': '将它们作为“链接”来源添加：进度条横跨屏幕宽度，获胜者动画全屏。它们与舞蹈直播分开：可以在同一场直播中同时使用。',
 'Ganador del juego': '游戏获胜者',
 '🏆 La de EC-Tok': '🏆 EC-Tok 自带',
+'🎉 Animación de Metas': '🎉 目标动画',
+'Cuando una meta se llena, su animación sale en <b>su propia fuente</b>: agrega en LIVE Studio la dirección <b>🎉 Animación de Metas</b> (pestaña 🔴 En vivo), del tamaño que quieras.': '目标完成时，它的动画会在<b>自己的来源</b>中播放：在 LIVE Studio 中添加 <b>🎉 目标动画</b> 地址（🔴 直播 标签页），大小随你。',
 }

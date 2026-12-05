@@ -976,4 +976,6 @@ T = {
 'Agrégalas como fuente «Enlace»: la barra a lo ancho de la pantalla y la del ganador a pantalla completa. Son aparte del Live de Baile: puedes usar los dos en el mismo live.': ('Add them as a “Link” source: the bar across the width of the screen and the winner one full screen. They are separate from the Dance LIVE: you can use both in the same LIVE.', 'Adicione como fonte «Link»: a barra na largura da tela e a do vencedor em tela cheia. São separadas do Live de Dança: você pode usar os dois na mesma live.'),
 'Ganador del juego': ('Game winner', 'Vencedor do jogo'),
 '🏆 La de EC-Tok': ("🏆 EC-Tok's", '🏆 A do EC-Tok'),
+'🎉 Animación de Metas': ('🎉 Goal animation', '🎉 Animação das metas'),
+'Cuando una meta se llena, su animación sale en <b>su propia fuente</b>: agrega en LIVE Studio la dirección <b>🎉 Animación de Metas</b> (pestaña 🔴 En vivo), del tamaño que quieras.': ('When a goal is filled, its animation plays in <b>its own source</b>: add the <b>🎉 Goal animation</b> address (🔴 LIVE tab) in LIVE Studio, at the size you want.', 'Quando uma meta se completa, a animação sai na <b>sua própria fonte</b>: adicione no LIVE Studio o endereço <b>🎉 Animação das metas</b> (aba 🔴 Ao vivo), do tamanho que quiser.'),
 }

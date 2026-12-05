@@ -2056,7 +2056,7 @@
     }
     if (ev.type === 'special') { if (which.includes('special')) showSpecial(ev); return; }
     if (ev.type === 'special_stop') { if (which.includes('special')) stopSpecial(); return; }
-    if (ev.type === 'anim') { if (which.includes(ev.mvp ? 'mvp' : 'anim')) playAnim(ev); return; }  // 👑 las de Donadores y MVPs, en su propia fuente
+    if (ev.type === 'anim') { if (which.includes(ev.goalfx ? 'goalfx' : ev.mvp ? 'mvp' : 'anim')) playAnim(ev); return; }  // 👑 donadores y 🎉 festejo de metas: cada uno en su propia fuente  // 👑 las de Donadores y MVPs, en su propia fuente
     if (ev.type === 'brb') { showBrb(ev.brb); return; }
     if (ev.type === 'soon') { showSoon(ev.soon); return; }
     if (ev.type === 'songs') { songList = ev.songs || []; drawSongs(); return; }
