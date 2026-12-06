@@ -978,4 +978,11 @@ T = {
 '🏆 La de EC-Tok': ("🏆 EC-Tok's", '🏆 A do EC-Tok'),
 '🎉 Animación de Metas': ('🎉 Goal animation', '🎉 Animação das metas'),
 'Cuando una meta se llena, su animación sale en <b>su propia fuente</b>: agrega en LIVE Studio la dirección <b>🎉 Animación de Metas</b> (pestaña 🔴 En vivo), del tamaño que quieras.': ('When a goal is filled, its animation plays in <b>its own source</b>: add the <b>🎉 Goal animation</b> address (🔴 LIVE tab) in LIVE Studio, at the size you want.', 'Quando uma meta se completa, a animação sai na <b>sua própria fonte</b>: adicione no LIVE Studio o endereço <b>🎉 Animação das metas</b> (aba 🔴 Ao vivo), do tamanho que quiser.'),
+'ℹ Más información': ('ℹ More info', 'ℹ Mais informações'),
+'Actualizar ahora': ('Update now', 'Atualizar agora'),
+'Mejoras y correcciones.': ('Improvements and fixes.', 'Melhorias e correções.'),
+'🆕 Lo nuevo en las últimas versiones': ("🆕 What's new in the latest versions", '🆕 Novidades das últimas versões'),
+'🆕 Lo nuevo en EC-Tok {0}': ("🆕 What's new in EC-Tok {0}", '🆕 Novidades do EC-Tok {0}'),
+'la más nueva': ('the newest', 'a mais nova'),
+'Las notas de cada versión están en español.': ('The notes for each version are in Spanish.', 'As notas de cada versão estão em espanhol.'),
 }

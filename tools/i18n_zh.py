@@ -978,4 +978,11 @@ ZH = {
 '🏆 La de EC-Tok': '🏆 EC-Tok 自带',
 '🎉 Animación de Metas': '🎉 目标动画',
 'Cuando una meta se llena, su animación sale en <b>su propia fuente</b>: agrega en LIVE Studio la dirección <b>🎉 Animación de Metas</b> (pestaña 🔴 En vivo), del tamaño que quieras.': '目标完成时，它的动画会在<b>自己的来源</b>中播放：在 LIVE Studio 中添加 <b>🎉 目标动画</b> 地址（🔴 直播 标签页），大小随你。',
+'ℹ Más información': 'ℹ 更多信息',
+'Actualizar ahora': '立即更新',
+'Mejoras y correcciones.': '改进和修复。',
+'🆕 Lo nuevo en las últimas versiones': '🆕 最近版本的新内容',
+'🆕 Lo nuevo en EC-Tok {0}': '🆕 EC-Tok {0} 的新内容',
+'la más nueva': '最新',
+'Las notas de cada versión están en español.': '每个版本的说明为西班牙语。',
 }

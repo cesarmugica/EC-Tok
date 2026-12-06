@@ -26,6 +26,13 @@ def _version_tuple(text: str) -> tuple[int, ...]:
     return tuple(int(x) for x in re.findall(r"\d+", text)[:3])
 
 
+def _clean_notes(body: str) -> str:
+    """Las notas de una versión (su sección del CHANGELOG), sin el título «## x.y.z» ni el pie del instalador."""
+    text = body.replace("\r\n", "\n").split("\n---", 1)[0]
+    lines = [ln for ln in text.split("\n") if not re.match(r"^\s*#{1,6}\s*\d", ln)]
+    return "\n".join(lines).strip()
+
+
 class Updater:
     def __init__(self, *, app: str, repo: str, tag_prefix: str, current: str, folder: Path, log: Callable[[str], None],
                  busy: Callable[[], str] = lambda: "", extra_args: Callable[[], list[str]] = lambda: []) -> None:
@@ -34,6 +41,7 @@ class Updater:
         self.state = "idle"      # idle, checking, available, uptodate, downloading, installing, error
         self.latest = ""
         self.notes = ""
+        self.history: list[dict] = []  # 6.8.0: lo que traen las versiones que no tienes (hasta 3, la más nueva primero)
         self.asset_url = ""
         self.sums_url = ""
         self.asset_name = ""
@@ -43,7 +51,7 @@ class Updater:
         self.lock = threading.Lock()
 
     def public(self) -> dict:
-        return {"state": self.state, "current": self.current, "latest": self.latest, "notes": self.notes[:1500],
+        return {"state": self.state, "current": self.current, "latest": self.latest, "notes": self.notes[:1500], "history": self.history,
                 "percent": None if self.percent is None else round(self.percent), "error": self.error,
                 "busy": self.busy()}
 
@@ -65,17 +73,21 @@ class Updater:
         self.state, self.error = "checking", ""
         try:
             releases = json.loads(self._get(RELEASES_API.format(repo=self.repo)))
-            best = None
+            best, newer = None, []
             for release in releases:
                 tag = release.get("tag_name") or ""
                 if not tag.startswith(self.prefix) or release.get("draft") or release.get("prerelease"):
                     continue
                 version = tag[len(self.prefix):]
                 exe = next((a for a in release.get("assets", []) if a["name"].lower().endswith(".exe")), None)
+                if exe and _version_tuple(version) > _version_tuple(self.current):
+                    newer.append((version, _clean_notes(release.get("body") or "")))
                 if exe and (best is None or _version_tuple(version) > _version_tuple(best[0])):
                     sums = next((a for a in release.get("assets", []) if a["name"].upper().startswith("SHA256")), None)
                     best = (version, exe, sums, release.get("body") or "")
             self.checked = time.time()
+            newer.sort(key=lambda x: _version_tuple(x[0]), reverse=True)
+            self.history = [{"version": v, "notes": n[:3000]} for v, n in newer[:3]]
             if best and _version_tuple(best[0]) > _version_tuple(self.current):
                 self.latest, exe, sums, self.notes = best[0], best[1], best[2], best[3]
                 self.asset_url, self.asset_name = exe["browser_download_url"], exe["name"]

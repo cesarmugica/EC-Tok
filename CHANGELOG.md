@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.8.0
+
+- ℹ️ **Más información** en el aviso de versión nueva: muestra lo que traen las versiones que todavía no tienes (hasta las 3 más recientes), con sus mejoras y correcciones, y desde ahí mismo puedes actualizar.
+
 ## 6.7.1
 
 - 🔢 Los números ya no se mezclan entre lives: si EC-Tok se quedó abierto y se conecta solo a un **live nuevo** (terminó uno y empezó otro), los likes, diamantes, tops y metas empiezan de cero. Si se reconecta al **mismo live** (se colgó la conexión o se actualizó EC-Tok), los conserva, como antes.
