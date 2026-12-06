@@ -1,4 +1,9 @@
 {
+  "6.8.2": {
+    "en": "- ↺ **Reset counters to zero** is now right below **Connect**, so it's the first thing you see before connecting, with a clearer notice: for a new LIVE there's no need (counters start at zero by themselves), and if your LIVE already started, you'll lose what has been counted so far.",
+    "pt": "- ↺ **Zerar a contagem** agora fica logo abaixo de **Conectar**, para ser a primeira coisa que você vê antes de se conectar, com um aviso mais claro: numa live nova não precisa (os contadores começam em zero sozinhos) e, se sua live já começou, você perde o que foi contado até agora.",
+    "zh": "- ↺ **计数清零**现在位于**连接**按钮正下方，连接前就能第一眼看到，并配有更清楚的提示：新的直播不需要清零（计数器会自动从零开始）；如果直播已经开始，清零会失去目前已统计的数据。"
+  },
   "6.8.1": {
     "en": "- 🌐 The **More info** notes in the new-version notice now appear in EC-Tok's language (Spanish, English, Portuguese and Chinese).",
     "pt": "- 🌐 As notas de **Mais informações** no aviso de versão nova agora aparecem no idioma do EC-Tok (espanhol, inglês, português e chinês).",

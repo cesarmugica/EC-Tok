@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.8.2
+
+- ↺ **Empezar la cuenta de cero** ahora está justo abajo de **Conectar**, para que sea lo primero que ves antes de conectarte, con un aviso más claro: en un LIVE nuevo no hace falta (los contadores empiezan en cero solos) y, si tu LIVE ya va empezado, pierdes lo que llevas contado.
+
 ## 6.8.1
 
 - 🌐 Las notas de **Más información** en el aviso de versión nueva ahora salen en el idioma de EC-Tok (español, inglés, portugués y chino).

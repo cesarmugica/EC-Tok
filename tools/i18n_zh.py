@@ -985,4 +985,7 @@ ZH = {
 '🆕 Lo nuevo en EC-Tok {0}': '🆕 EC-Tok {0} 的新内容',
 'la más nueva': '最新',
 'Las notas de cada versión están en español.': '每个版本的说明为西班牙语。',
+'¿Poner los contadores en cero?\n\nSe ponen en cero las metas, el Top likes, el Top donadores, los likes, diamantes, regalos y follows.\n\n• Si vas a empezar un LIVE nuevo, no hace falta: al conectarte, EC-Tok los pone en cero solo.\n• Si tu LIVE ya va empezado, vas a perder todo lo que llevas contado en este LIVE, y no se puede recuperar.\n\nTus ajustes, animaciones y sonidos no cambian.': '要将计数器清零吗？\n\n目标、点赞排行、送礼排行、点赞、钻石、礼物和关注都会归零。\n\n• 如果你要开始一场新的直播，就不需要这样做：连接时 EC-Tok 会自动清零。\n• 如果你的直播已经开始，你将失去本场直播目前统计的所有数据，并且无法恢复。\n\n你的设置、动画和声音不会改变。',
+'Pone en cero las metas, el Top likes y el Top donadores. En un LIVE nuevo no hace falta: empiezan en cero solos.': '将目标、点赞排行和送礼排行清零。新的直播不需要：它们会自动从零开始。',
+'Sí, poner en cero': '是的，清零',
 }
