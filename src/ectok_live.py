@@ -192,7 +192,7 @@ class Stats:
     def snapshot(self) -> dict:
         """6.5.0: todo lo que lleva el live (para no perderlo al actualizar a mitad del live)."""
         with self.lock:
-            return {"started": self.started, "likes": self.likes, "diamonds": self.diamonds, "follows": self.follows, "shares": self.shares,
+            return {"room": "", "started": self.started, "likes": self.likes, "diamonds": self.diamonds, "follows": self.follows, "shares": self.shares,
                     "gifts": self.gifts, "comments": self.comments, "donors": self.donors, "likers": self.likers, "gift_names": sorted(self.gift_names)}
 
     def restore(self, d: dict) -> None:
@@ -256,6 +256,7 @@ class Live:
         self.last_rx = 0.0       # 6.5.0: cuándo llegó lo último de TikTok
         self.stalls = 0          # reconexiones seguidas por silencio (para esperar cada vez más si el live está vacío)
         self.stalled = False
+        self.room = ""           # 6.7.1: el live (cuarto) al que se contó: si se reconecta a OTRO live, los números empiezan de cero
 
     # ---------- estado ----------
     def public(self, top: int = 10) -> dict:
@@ -287,9 +288,11 @@ class Live:
         with self.lock:
             self.username, self.want = username, True
             self.stats.reset()
-            if restore:  # 6.5.0: se actualizó a mitad del live: seguir con lo que llevaba
+            self.room = ""
+            if restore:  # 6.5.0: se actualizó a mitad del live: seguir con lo que llevaba (solo si es el mismo live)
                 with contextlib.suppress(Exception):
                     self.stats.restore(restore)
+                    self.room = str(restore.get("room") or "")
             self.stalls, self.stalled = 0, False
             self.thread = threading.Thread(target=self._thread, args=(username, api_key), daemon=True)
             self.thread.start()
@@ -386,6 +389,15 @@ class Live:
 
         @client.on(ConnectEvent)
         async def _connected(_event) -> None:
+            # 6.7.1: ¿es el mismo live de antes (se colgó, se actualizó…) o uno nuevo (terminó y empezó otro)?
+            # Mismo live: los números siguen. Live nuevo: empiezan de cero (no se mezclan los de ayer con los de hoy).
+            room = str(getattr(client, "room_id", "") or "")
+            if room and self.room and room != self.room:
+                self.stats.reset()
+                self.log(f"[live] live nuevo de @{username}: los números empiezan de cero")
+                self.emit(new_event("stats_reset"))
+            if room:
+                self.room = room
             self.last_rx = time.monotonic()
             asyncio.ensure_future(watchdog())
             self._set("live", msg("live", u=username))

@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.7.1
+
+- 🔢 Los números ya no se mezclan entre lives: si EC-Tok se quedó abierto y se conecta solo a un **live nuevo** (terminó uno y empezó otro), los likes, diamantes, tops y metas empiezan de cero. Si se reconecta al **mismo live** (se colgó la conexión o se actualizó EC-Tok), los conserva, como antes.
+
 ## 6.7.0
 
 - 🎉 **Animación de Metas** con su propia fuente: la animación que sale al llenarse una meta ya no va en la fuente de 🎬 Animaciones, sino en la suya (en la lista de direcciones, justo abajo de 🎯 Metas). Así la puedes poner del tamaño que quieras, por ejemplo a pantalla completa, aunque la de animaciones sea chica. Hay que agregarla en LIVE Studio para que se vea.

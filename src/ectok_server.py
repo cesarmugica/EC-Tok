@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "6.7.0"
+APP_VERSION = "6.7.1"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -4191,7 +4191,7 @@ class Handler(BaseHTTPRequestHandler):
                     # 5.6.1: el usuario aceptó: desconectar del live, actualizar y, al abrir la versión nueva, volver a conectarse solo
                     with contextlib.suppress(OSError):
                         RECONNECT_FILE.write_text(json.dumps({"user": LIVE.username or CONFIG.get("username", ""), "t": time.time(),
-                                                              "stats": LIVE.stats.snapshot()}), encoding="utf-8")  # 6.5.0: taps, 💎 y tops se quedan
+                                                              "stats": LIVE.stats.snapshot() | {"room": LIVE.room}}), encoding="utf-8")  # 6.5.0: taps, 💎 y tops se quedan
                     LIVE.disconnect()
                 UPDATER.install()
                 self.send_json({"ok": True})
