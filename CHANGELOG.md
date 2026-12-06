@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.8.1
+
+- 🌐 Las notas de **Más información** en el aviso de versión nueva ahora salen en el idioma de EC-Tok (español, inglés, portugués y chino).
+
 ## 6.8.0
 
 - ℹ️ **Más información** en el aviso de versión nueva: muestra lo que traen las versiones que todavía no tienes (hasta las 3 más recientes), con sus mejoras y correcciones, y desde ahí mismo puedes actualizar.

@@ -1,0 +1,32 @@
+{
+  "6.8.1": {
+    "en": "- 🌐 The **More info** notes in the new-version notice now appear in EC-Tok's language (Spanish, English, Portuguese and Chinese).",
+    "pt": "- 🌐 As notas de **Mais informações** no aviso de versão nova agora aparecem no idioma do EC-Tok (espanhol, inglês, português e chinês).",
+    "zh": "- 🌐 新版本提示中的**更多信息**说明，现在会以 EC-Tok 的界面语言显示（西班牙语、英语、葡萄牙语和中文）。"
+  },
+  "6.8.0": {
+    "en": "- ℹ️ **More info** in the new-version notice: it shows what the versions you don't have yet bring (up to the 3 most recent), with their improvements and fixes, and you can update right from there.",
+    "pt": "- ℹ️ **Mais informações** no aviso de versão nova: mostra o que trazem as versões que você ainda não tem (até as 3 mais recentes), com suas melhorias e correções, e dali mesmo você pode atualizar.",
+    "zh": "- ℹ️ 新版本提示中新增**更多信息**：显示你尚未安装的版本（最多最近 3 个）带来的改进和修复，并可直接在此更新。"
+  },
+  "6.7.1": {
+    "en": "- 🔢 Numbers no longer mix between LIVEs: if EC-Tok stayed open and connects by itself to a **new LIVE** (one ended and another started), likes, diamonds, tops and goals start from zero. If it reconnects to the **same LIVE** (the connection hung or EC-Tok was updated), it keeps them, as before.",
+    "pt": "- 🔢 Os números não se misturam mais entre lives: se o EC-Tok ficou aberto e se conecta sozinho a uma **live nova** (uma terminou e começou outra), curtidas, diamantes, tops e metas começam do zero. Se ele se reconecta à **mesma live** (a conexão travou ou o EC-Tok foi atualizado), eles são mantidos, como antes.",
+    "zh": "- 🔢 不同直播之间的数据不再混在一起：如果 EC-Tok 一直开着并自动连接到**新的直播**（上一场结束、新一场开始），点赞、钻石、排行和目标会从零开始。如果重新连接的是**同一场直播**（连接卡住或 EC-Tok 更新了），数据会保留，和以前一样。"
+  },
+  "6.7.0": {
+    "en": "- 🎉 **Goal animation** with its own source: the animation that plays when a goal is filled no longer goes in the 🎬 Animations source, but in its own (in the address list, right below 🎯 Goals). That way you can set it to any size, for example full screen, even if your animations source is small. You need to add it in LIVE Studio for it to show.",
+    "pt": "- 🎉 **Animação das metas** com fonte própria: a animação que sai quando uma meta se completa não vai mais na fonte de 🎬 Animações, e sim na sua própria (na lista de endereços, logo abaixo de 🎯 Metas). Assim você pode deixá-la do tamanho que quiser, por exemplo em tela cheia, mesmo que a de animações seja pequena. É preciso adicioná-la no LIVE Studio para que apareça.",
+    "zh": "- 🎉 **目标动画**拥有自己的来源：目标完成时播放的动画不再放在 🎬 动画来源中，而是在它自己的来源里（地址列表中 🎯 目标的正下方）。这样即使你的动画来源很小，也可以把它设置成任意大小，例如全屏。需要在 LIVE Studio 中添加它才能显示。"
+  },
+  "6.6.0": {
+    "en": "- 🧹 When opening EC-Tok, if another one was already open but **frozen** (not responding within 4 seconds), EC-Tok force-closes it, along with any copy left running in the background, and starts clean. If the one already open responds fine, its window is simply shown, as always.",
+    "pt": "- 🧹 Ao abrir o EC-Tok, se já havia outro aberto mas **travado** (sem responder em 4 segundos), o EC-Tok o fecha à força, junto com qualquer cópia que tenha ficado rodando por trás, e começa do zero. Se o que já estava aberto responde bem, só a janela dele é mostrada, como sempre.",
+    "zh": "- 🧹 打开 EC-Tok 时，如果已经有一个**卡住**的 EC-Tok（4 秒内没有响应），EC-Tok 会强制关闭它以及后台残留的所有副本，然后重新干净地启动。如果已打开的那个响应正常，就只显示它的窗口，和以前一样。"
+  },
+  "6.5.0": {
+    "en": "- 🔌 **Automatic reconnection if the connection hangs**: if nothing arrives from TikTok for 2 minutes while connected (not even the viewer count, which arrives often), EC-Tok reconnects by itself, without losing tops or goals. If the LIVE is empty, it waits longer each time (4, 8, 16 min) so it doesn't use up the hourly connections.\n- 💾 **Updating in the middle of a LIVE no longer erases anything**: before closing, EC-Tok saves taps, diamonds, gifts, Top gifters and Top likes, and continues with them after reconnecting (applies from this version on: the version doing the update is the one that saves them).",
+    "pt": "- 🔌 **Reconexão automática se a conexão travar**: se, conectado, nada chega do TikTok em 2 minutos (nem o número de espectadores, que chega com frequência), o EC-Tok se reconecta sozinho, sem perder os tops nem as metas. Se a live estiver vazia, ele espera cada vez mais (4, 8, 16 min) para não gastar as conexões por hora.\n- 💾 **Atualizar no meio da live não apaga mais nada**: antes de fechar, o EC-Tok guarda toques, diamantes, presentes, Top doadores e Top curtidas, e continua com eles ao se reconectar (vale a partir desta versão: é a versão que faz a atualização que os guarda).",
+    "zh": "- 🔌 **连接卡住时自动重连**：连接期间如果 2 分钟内没有收到 TikTok 的任何数据（连经常更新的观众人数也没有），EC-Tok 会自动重新连接，不会丢失排行和目标。如果直播间没有人，它会逐次延长等待时间（4、8、16 分钟），以免用完每小时的连接次数。\n- 💾 **直播中途更新不再清空数据**：关闭前，EC-Tok 会保存点赞、钻石、礼物、送礼排行和点赞排行，重新连接后继续使用（从此版本起生效：由执行更新的版本负责保存）。"
+  }
+}

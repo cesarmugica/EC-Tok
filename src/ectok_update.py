@@ -33,6 +33,18 @@ def _clean_notes(body: str) -> str:
     return "\n".join(lines).strip()
 
 
+def _notes_i18n(body: str) -> dict:
+    """6.8.1: las notas traducidas (en, pt, zh) que la publicación esconde en «<!--i18n {...} -->»."""
+    m = re.search(r"<!--i18n\s*(\{.*?\})\s*-->", body, re.S)
+    if not m:
+        return {}
+    try:
+        data = json.loads(m.group(1))
+    except ValueError:
+        return {}
+    return {k: _clean_notes(str(v))[:3000] for k, v in data.items() if k in ("en", "pt", "zh") and v}
+
+
 class Updater:
     def __init__(self, *, app: str, repo: str, tag_prefix: str, current: str, folder: Path, log: Callable[[str], None],
                  busy: Callable[[], str] = lambda: "", extra_args: Callable[[], list[str]] = lambda: []) -> None:
@@ -81,13 +93,14 @@ class Updater:
                 version = tag[len(self.prefix):]
                 exe = next((a for a in release.get("assets", []) if a["name"].lower().endswith(".exe")), None)
                 if exe and _version_tuple(version) > _version_tuple(self.current):
-                    newer.append((version, _clean_notes(release.get("body") or "")))
+                    body = release.get("body") or ""
+                    newer.append((version, _clean_notes(body), _notes_i18n(body)))
                 if exe and (best is None or _version_tuple(version) > _version_tuple(best[0])):
                     sums = next((a for a in release.get("assets", []) if a["name"].upper().startswith("SHA256")), None)
                     best = (version, exe, sums, release.get("body") or "")
             self.checked = time.time()
             newer.sort(key=lambda x: _version_tuple(x[0]), reverse=True)
-            self.history = [{"version": v, "notes": n[:3000]} for v, n in newer[:3]]
+            self.history = [{"version": v, "notes": n[:3000], "i18n": tr} for v, n, tr in newer[:3]]
             if best and _version_tuple(best[0]) > _version_tuple(self.current):
                 self.latest, exe, sums, self.notes = best[0], best[1], best[2], best[3]
                 self.asset_url, self.asset_name = exe["browser_download_url"], exe["name"]

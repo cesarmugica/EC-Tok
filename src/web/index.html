@@ -3220,8 +3220,8 @@
     const h = (updInfo && updInfo.history) || [];
     $('#updNotesTitle').textContent = h.length > 1 ? t('🆕 Lo nuevo en las últimas versiones') : tf('🆕 Lo nuevo en EC-Tok {0}', (updInfo && updInfo.latest) || '');
     $('#updNotesBody').innerHTML = (h.length ? h : [{version: updInfo ? updInfo.latest : '', notes: updInfo ? updInfo.notes : ''}]).map((r, i) =>
-      `<div class="rel"><h3>EC-Tok ${esc(r.version)}${i === 0 ? `<small>${t('la más nueva')}</small>` : ''}</h3>${notesHtml(r.notes)}</div>`).join('')
-      + (LANG !== 'es' ? `<p class="help">${t('Las notas de cada versión están en español.')}</p>` : '');
+      `<div class="rel"><h3>EC-Tok ${esc(r.version)}${i === 0 ? `<small>${t('la más nueva')}</small>` : ''}</h3>${notesHtml((r.i18n && r.i18n[LANG]) || r.notes)}</div>`).join('')
+      + (LANG !== 'es' && (h.length ? h : [{}]).some(r => !(r.i18n && r.i18n[LANG])) ? `<p class="help">${t('Las notas de cada versión están en español.')}</p>` : '');  // (solo si alguna no tiene traducción)
     $('#updNotes').hidden = false;
   });
   $('#updNotesClose').addEventListener('click', () => { $('#updNotes').hidden = true; });
