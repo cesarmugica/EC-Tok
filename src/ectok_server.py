@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "6.8.2"
+APP_VERSION = "6.9.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -146,6 +146,7 @@ DEFAULT_CONFIG: dict = {
     "songs": {"on": True, "prefix": "⭐", "max": 10, "show": 5, "one_per_user": True, "title": "🎵 Canciones pedidas", "show_user": True,
               "bg": 60, "font": "system", "color": "#FFFFFF", "outline": False, "outline_color": "#000000", "size": 100,
               "motion": "static", "speed": 3, "how": True, "ontop": True,
+              "karaoke": False,  # 6.9.0: 🎤 ▶ busca la versión karaoke en YouTube
               "title_color": "", "title_outline": "",  # 5.9.3: color del título ("" = el de siempre)
               "how_color": "", "how_outline": "", "fmt_color": "", "fmt_outline": ""},  # 5.9.4: «Pide tu canción:» y «⭐ * Canción - Cantante»  # how: abajo dice cómo pedir («⭐ * Canción - Cantante»)  # 5.4.1: fondo de las barras de metas (0 = transparente … 100 = oscuro sólido)
     "top": {"count": 5, "title": "Top donadores", "bg": 72},  # bg: fondo del cuadro, 0 = transparente … 100 = oscuro sólido (5.4.1)
@@ -750,7 +751,7 @@ def clean_config(data: dict) -> dict:
     songs = data.get("songs")
     if isinstance(songs, dict):
         o = cfg["songs"]
-        for k in ("on", "one_per_user", "show_user", "outline", "how"):
+        for k in ("on", "one_per_user", "show_user", "outline", "how", "karaoke"):
             if isinstance(songs.get(k), bool):
                 o[k] = songs[k]
         pre = str(songs.get("prefix", o["prefix"]) or "").strip()
@@ -1888,7 +1889,7 @@ def songs_save() -> None:
 
 
 def songs_emit(note: str = "") -> None:
-    BUS.emit(new_event("songs", songs=SONGS, note=note))
+    BUS.emit(new_event("songs", songs=SONGS, note=note, karaoke=bool(CONFIG["songs"].get("karaoke"))))
 
 
 def song_parse(text: str) -> tuple[str, str] | None:
@@ -4096,6 +4097,11 @@ class Handler(BaseHTTPRequestHandler):
                     CONFIG["game"]["ontop"] = on
                 save_config(CONFIG)
             self.send_json({"ok": True, "windows": set_topmost(GAME_TITLE, on)})
+        elif path == "/api/songs/karaoke":  # 🎤 la casilla Karaoke (desde la ventana o la flotante; las dos se enteran)
+            CONFIG = clean_config({"songs": {"karaoke": bool(data.get("on"))}})
+            save_config(CONFIG)
+            songs_emit()
+            self.send_json({"ok": True, "karaoke": CONFIG["songs"]["karaoke"]})
         elif path == "/api/songs/window":  # 🎵 abrir la lista de canciones como ventanita flotante
             open_app_window(f"http://127.0.0.1:{self.port}/canciones", "380,470")  # compacta: que no tape YouTube
             self.send_json({"ok": True})

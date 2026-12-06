@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.9.0
+
+- 🎤 Casilla **Karaoke** en Canciones pedidas (en la ventana y en la flotante): si está prendida, ▶ busca en YouTube la versión karaoke de la canción (sin voz). Viene apagada.
+
 ## 6.8.2
 
 - ↺ **Empezar la cuenta de cero** ahora está justo abajo de **Conectar**, para que sea lo primero que ves antes de conectarte, con un aviso más claro: en un LIVE nuevo no hace falta (los contadores empiezan en cero solos) y, si tu LIVE ya va empezado, pierdes lo que llevas contado.

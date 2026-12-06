@@ -1,4 +1,9 @@
 {
+  "6.9.0": {
+    "en": "- 🎤 **Karaoke** checkbox in Song requests (in the window and in the floating one): when it's on, ▶ searches YouTube for the karaoke version of the song (no vocals). It comes off by default.",
+    "pt": "- 🎤 Caixa **Karaokê** nas Músicas pedidas (na janela e na flutuante): quando está ligada, ▶ procura no YouTube a versão karaokê da música (sem voz). Vem desligada.",
+    "zh": "- 🎤 点歌列表新增**卡拉OK**复选框（主窗口和悬浮窗口都有）：勾选后，按 ▶ 会在 YouTube 上搜索这首歌的卡拉OK版本（无人声）。默认不勾选。"
+  },
   "6.8.2": {
     "en": "- ↺ **Reset counters to zero** is now right below **Connect**, so it's the first thing you see before connecting, with a clearer notice: for a new LIVE there's no need (counters start at zero by themselves), and if your LIVE already started, you'll lose what has been counted so far.",
     "pt": "- ↺ **Zerar a contagem** agora fica logo abaixo de **Conectar**, para ser a primeira coisa que você vê antes de se conectar, com um aviso mais claro: numa live nova não precisa (os contadores começam em zero sozinhos) e, se sua live já começou, você perde o que foi contado até agora.",
