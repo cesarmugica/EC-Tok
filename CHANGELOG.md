@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.9.4
+
+- 🎯 En la vista previa de **Metas** la barra ahora ocupa casi todo el recuadro (90% del ancho), para que se vea bien y no tan chiquita. Si tienes varias metas, se acomodan para que quepan todas.
+
 ## 6.9.3
 
 - 🎯 En **Metas** ahora hay dos vistas previas lado a lado: a la izquierda la barra de metas y a la derecha la animación de meta cumplida, cada una con su título y del mismo tamaño que las de Top donadores y Top likes.

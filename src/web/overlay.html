@@ -168,6 +168,8 @@
 
   /* ---------- metas ---------- */
   #goal { margin: 12px; display: flex; flex-direction: column; gap: 14px; }
+  .goalfit #goal { margin: 12px 0; align-items: center; }
+  .goalfit .goal { width: 90%; }  /* vista previa: siempre al 90% de ancho, aunque con varias metas la letra se achique para que quepan */
   /* la barra de la meta tiene un largo razonable (no todo lo ancho de la fuente); si la fuente es más angosta, se ajusta */
   .goal { width: min(100%, calc(var(--fs) * 14)); box-sizing: border-box; padding: 12px 16px; border-radius: 18px; background: rgba(15,15,22,.72); border: 2px solid rgba(255,255,255,.12); }
   .goal .head { display: flex; justify-content: space-between; gap: 10px; font-weight: 800; font-size: calc(var(--fs) * .62); }
@@ -926,10 +928,16 @@
   const EMPTY_LIKES = {es: 'Todavía nadie… ¡dale tap a la pantalla!', en: 'Nobody yet… tap the screen!', pt: 'Ninguém ainda… toque na tela!', zh: '还没有人… 点点屏幕吧！'};
   const EMOJI = {gift: '🎁', follow: '💖', share: '📣', like: '❤️', custom: '💬'};
 
+  addEventListener('resize', () => { if (params.has('goalfit') && cfg) applyStyle(); });
   function applyStyle() {
     const s = cfg.style, r = document.documentElement.style;
     let fs = +params.get('size') || s.font_size;
     fs = Math.min(fs, innerWidth * 0.055, innerHeight * 0.1);  // que el cintillo quepa en la fuente (y en la vista previa angosta)
+    if (params.has('goalfit')) {  // vista previa de Metas: la barra ocupa el 90% del ancho del recuadro (más chica solo si no caben todas de alto)
+      const n = Math.max(1, (cfg.goals || []).filter(g => g.on).length);
+      fs = Math.max(10, Math.min(innerWidth * 0.9 / 14, (innerHeight - 24 - (n - 1) * 14 - 40 * n) / (1.4 * n)));
+    }
+    document.documentElement.classList.toggle('goalfit', params.has('goalfit'));
     r.setProperty('--c1', s.color); r.setProperty('--c2', s.accent); r.setProperty('--fs', fs + 'px');
     $('#alerts').className = s.position;
   }

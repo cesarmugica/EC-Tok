@@ -1,4 +1,9 @@
 {
+  "6.9.4": {
+    "en": "- 🎯 In the **Goals** preview the bar now fills almost the whole box (90% of the width), so it looks right instead of tiny. If you have several goals, they adjust so all of them fit.",
+    "pt": "- 🎯 Na prévia das **Metas** a barra agora ocupa quase todo o quadro (90% da largura), para ficar bem visível e não tão pequena. Se você tiver várias metas, elas se ajustam para caber todas.",
+    "zh": "- 🎯 **目标**预览中的进度条现在几乎占满整个框（宽度的90%），看起来不再那么小。如果有多个目标，会自动调整让它们都放得下。"
+  },
   "6.9.3": {
     "en": "- 🎯 **Goals** now has two side-by-side previews: the goals bar on the left and the goal reached animation on the right, each with its own title and the same size as Top gifters and Top likes.",
     "pt": "- 🎯 Em **Metas** agora há duas prévias lado a lado: à esquerda a barra de metas e à direita a animação de meta cumprida, cada uma com seu título e do mesmo tamanho que Top doadores e Top likes.",
