@@ -812,7 +812,7 @@
       <p class="help">Cuando una meta se llena, su animación sale en <b>su propia fuente</b>: agrega en LIVE Studio la dirección <b>🎉 Animación de Metas</b> (pestaña 🔴 En vivo), del tamaño que quieras.</p>
       <div class="row"><button type="button" id="addGoal">➕ Agregar meta</button>
         <label class="field">Fondo <input type="range" id="goalsBg" min="0" max="100" step="5" data-bgfor="goals"> <span class="bgtext"></span></label></div>
-      <div class="preview" style="height:170px;margin-top:10px"><iframe id="previewGoal" title="Metas"></iframe></div>
+      <div class="preview" style="height:260px;margin-top:10px"><iframe id="previewGoal" title="Metas"></iframe></div>
     </div>
     <div class="grid2 eq" style="margin-top:16px">  <!-- 🏆 y ❤️ mitad y mitad, iguales -->
       <div class="panel">
@@ -2034,7 +2034,7 @@
     const base = `http://localtest.me:${port}/overlay?w=`;
     const list = [[t('🔔 Alertas'), base + 'alerts'], [t('🎬 Animaciones'), base + 'anim'], [t('🎯 Metas'), base + 'goal'], [t('🎉 Animación de Metas'), base + 'goalfx'], [t('🏆 Top donadores'), base + 'top'], [t('❤️ Top likes'), base + 'likes'], [t('🎯 Metas de acción'), base + 'actions'], [t('🌟 Especiales'), base + 'special'], [t('👑 Donadores y MVPs'), base + 'mvp'], [t('☕ Ya regresamos'), base + 'brb'], [t('🚀 Ya casi iniciamos'), base + 'soon'], [t('🎵 Canciones pedidas'), base + 'songs']];
     $('#urls').innerHTML = $('#simUrls').innerHTML = list.map(([n, u]) => `<div class="url"><b>${n}</b><code>${esc(u)}</code><button type="button" class="secondary small" data-copy="${esc(u)}">${t('📋 Copiar')}</button></div>`).join('');
-    $('#previewAlerts').dataset.src = '/overlay?w=alerts,anim&size=22&preview=1'; $('#previewGoal').dataset.src = '/overlay?w=goal,goalfx&size=26'; $('#previewSongs').dataset.src = '/overlay?w=songs&size=26' + ($('#previewSongs').dataset.src?.includes('demo=1') ? '&demo=1' : ''); $('#previewTop').dataset.src = '/overlay?w=top&size=26'; $('#previewLikers').dataset.src = '/overlay?w=likes&size=26'; $('#previewActions').dataset.src = '/overlay?w=actions&size=26&preview=1';
+    $('#previewAlerts').dataset.src = '/overlay?w=alerts,anim&size=22&preview=1'; $('#previewGoal').dataset.src = '/overlay?w=goal,goalfx&size=30'; $('#previewSongs').dataset.src = '/overlay?w=songs&size=26' + ($('#previewSongs').dataset.src?.includes('demo=1') ? '&demo=1' : ''); $('#previewTop').dataset.src = '/overlay?w=top&size=26'; $('#previewLikers').dataset.src = '/overlay?w=likes&size=26'; $('#previewActions').dataset.src = '/overlay?w=actions&size=26&preview=1';
     loadPreviews();
   }
   for (const box of ['#urls', '#simUrls']) $(box).addEventListener('click', async e => {

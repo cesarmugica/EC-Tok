@@ -1,4 +1,9 @@
 {
+  "6.9.2": {
+    "en": "- 🎯 The **Goals** preview is now bigger, so you can see the bar the way it will look on your LIVE.",
+    "pt": "- 🎯 A prévia das **Metas** agora é maior, para você ver a barra como ela vai aparecer na sua live.",
+    "zh": "- 🎯 **目标**预览变大了，可以看到进度条在直播中的实际样子。"
+  },
   "6.9.1": {
     "en": "- 🧭 Tidier layout. **🔴 LIVE**: Connect, then What's happening / This LIVE, Dance LIVE, 1 vs 1 Game, Song requests, Quick access and Put alerts on your LIVE. **🎯 Goals & top**: the goals preview is now inside Goals, and Top gifters and Top likes sit side by side, half and half. **🧪 Test environment**: the first thing is choosing what to test, and only that part is shown.",
     "pt": "- 🧭 Telas mais organizadas. **🔴 Ao vivo**: Conectar, depois O que está acontecendo / Esta live, Live de Dança, Jogo 1 vs 1, Músicas pedidas, Acesso rápido e Colocar os alertas na sua live. **🎯 Metas e top**: a prévia das metas agora fica dentro de Metas, e Top doadores e Top curtidas ficam lado a lado, metade e metade. **🧪 Ambiente de teste**: a primeira coisa é escolher o que testar, e só aparece essa parte.",

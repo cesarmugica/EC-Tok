@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.9.2
+
+- 🎯 La vista previa de **Metas** ahora es más grande, para que veas la barra como se verá en tu live.
+
 ## 6.9.1
 
 - 🧭 Pantallas más ordenadas. **🔴 En vivo**: Conectar, luego Lo que va pasando / Este live, Live de Baile, Juego 1 vs 1, Canciones pedidas, Acceso rápido y Poner las alertas en tu live. **🎯 Metas y top**: la vista previa de las metas ahora está dentro de Metas, y Top donadores y Top likes van lado a lado, mitad y mitad. **🧪 Entorno de prueba**: lo primero es elegir qué quieres probar, y solo se muestra lo de eso.
