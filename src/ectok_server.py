@@ -3,7 +3,7 @@
 Servidor local (solo 127.0.0.1):
 - «/»          la ventana de EC-Tok (conexión, alertas, sonidos, voz, metas).
 - «/overlay»   las páginas transparentes para TikTok LIVE Studio u OBS:
-               /overlay?w=alerts · /overlay?w=goal · /overlay?w=top
+               /overlay?w=alerts · /overlay?w=goal (meta de likes) · /overlay?w=goalcoins (diamantes) · /overlay?w=top
 - «/api/stream» los eventos del live en tiempo real (Server-Sent Events).
 """
 
@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "6.9.5"
+APP_VERSION = "7.0.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -140,7 +140,9 @@ DEFAULT_CONFIG: dict = {
             "comment_text": "{user} dice: {text}", "gift_text": "{user} envió {count} {gift}. ¡Gracias!",
             "follow_text": "Gracias por seguirme, {user}", "share_text": "Gracias por compartir, {user}"},
     # 5.5.0: al llenarse, la barra brilla tipo neón, sale confeti y (si anim) una animación (vacío = FX Fireworks)
-    "goals": [{"id": "likes", "on": True, "kind": "likes", "target": 10000, "title": "Meta de likes", "anim": True, "anim_file": ""}],
+    # 7.0.0: dos metas fijas (siempre están, no se borran): likes (?w=goal, prendida) y diamantes (?w=goalcoins, apagada)
+    "goals": [{"id": "likes", "on": True, "kind": "likes", "target": 10000, "title": "Meta de likes", "anim": True, "anim_file": ""},
+              {"id": "diamonds", "on": False, "kind": "diamonds", "target": 1000, "title": "Meta de diamantes", "anim": True, "anim_file": ""}],
     "goals_bg": 72,
     # 5.7.0 🎵 canciones pedidas: en el chat «⭐ * Canción - Cantante» (el emoji lo eliges tú); su fuente w=songs
     "songs": {"on": True, "prefix": "⭐", "max": 10, "show": 5, "one_per_user": True, "title": "🎵 Canciones pedidas", "show_user": True,
@@ -382,6 +384,7 @@ def load_config() -> dict:
                 al = cfg["alerts"].get(k) or {}
                 if al.get("banner") and al.get("anim"):
                     al["banner"] = False
+            fix_goals(cfg)
             return cfg
     cfg = _merge(DEFAULT_CONFIG, {})
     cfg["fresh_off"] = True
@@ -493,6 +496,7 @@ DEFAULT_TEXTS: dict[tuple, dict[str, str]] = {
 }
 DEFAULT_LIST_TEXTS = {  # (lista, id, campo)
     ("goals", "likes", "title"): {"es": "Meta de likes", "en": "Likes goal", "pt": "Meta de curtidas", "zh": "点赞目标"},
+    ("goals", "diamonds", "title"): {"es": "Meta de diamantes", "en": "Diamonds goal", "pt": "Meta de diamantes", "zh": "钻石目标"},
     ("quick", "q1", "label"): {"es": "Corazones", "en": "Hearts", "pt": "Corações", "zh": "爱心"},
     ("quick", "q2", "label"): {"es": "Confeti", "en": "Confetti", "pt": "Confete", "zh": "彩纸"},
     ("quick", "q3", "label"): {"es": "¡Gracias!", "en": "Thank you!", "pt": "Obrigado!", "zh": "谢谢！"},
@@ -503,6 +507,29 @@ DEFAULT_LIST_TEXTS = {  # (lista, id, campo)
     ("custom", "c4", "text"): {"es": "¡Compartan el live!", "en": "Share the LIVE!", "pt": "Compartilhem a live!", "zh": "分享直播吧！"},
     ("custom", "c5", "text"): {"es": "¡Toquen la pantalla!", "en": "Tap the screen!", "pt": "Toquem na tela!", "zh": "点点屏幕！"},
 }
+
+
+# 7.0.0: cada tipo de meta tiene SIEMPRE la misma fuente (?w=…), para que no cambie aunque borres y vuelvas a crear metas
+GOAL_SOURCES = {"likes": "goal", "diamonds": "goalcoins", "follows": "goalfollow", "shares": "goalshare", "gifts": "goalgifts"}
+GOAL_FIXED = (("likes", "likes", True, 10000), ("diamonds", "diamonds", False, 1000))  # (id, tipo, prendida al crearla, meta)
+
+
+def fix_goals(cfg: dict) -> None:
+    """7.0.0: la meta de likes y la de diamantes siempre existen (no se borran ni cambian de tipo) y van primero.
+    Si ya tenías una de ese tipo, esa se vuelve la fija (con lo que ya tenía: título, meta, prendida o no)."""
+    goals = cfg.get("goals") or []
+    lang = cfg.get("language", "es")
+    fixed = []
+    for gid, kind, on, target in GOAL_FIXED:
+        g = next((x for x in goals if x.get("id") == gid), None)
+        if g is None:
+            g = next((x for x in goals if x.get("kind") == kind and x.get("id") not in ("likes", "diamonds")), None)
+        if g is None:
+            g = {"id": gid, "on": on, "kind": kind, "target": target, "title": DEFAULT_LIST_TEXTS[("goals", gid, "title")].get(lang, ""),
+                 "anim": True, "anim_file": ""}
+        g.update(id=gid, kind=kind)
+        fixed.append(g)
+    cfg["goals"] = fixed + [x for x in goals if all(x is not f for f in fixed)]
 
 
 def _list_for(cfg: dict, name: str) -> list:
@@ -662,6 +689,7 @@ def clean_config(data: dict) -> dict:
                               "title": _text(goal.get("title"), "Meta", 60),
                               "anim": goal.get("anim") is not False, "anim_file": Path(str(goal.get("anim_file") or "")).name})
         cfg["goals"] = goals
+        fix_goals(cfg)
     anims = data.get("anims")
     if isinstance(anims, dict):
         a = cfg["anims"]

@@ -919,6 +919,10 @@
 <script>
   const params = new URLSearchParams(location.search);
   const which = (params.get('w') || 'alerts').split(',');
+  // 7.0.0: cada tipo de meta en su propia fuente, siempre con la misma dirección (?w=goal sigue siendo la de likes)
+  const GOAL_W = {goal: 'likes', goalcoins: 'diamonds', goalfollow: 'follows', goalshare: 'shares', goalgifts: 'gifts'};
+  const goalKinds = which.filter(w => GOAL_W[w]).map(w => GOAL_W[w]);
+  const hasGoal = goalKinds.length > 0 || params.has('goalfit');
   const isPreviewFrame = params.has('preview');
   let OV_VERSION = '';
   const $ = s => document.querySelector(s);
@@ -1057,11 +1061,11 @@
     car.style.setProperty('--cdur', (n * speed) + 's'); car.classList.add('go');
   }
   function drawGoals() {
-    if (!which.includes('goal') || !stats) return;
+    if (!hasGoal || !stats) return;
     const only = params.get('goal');
-    let goals = cfg.goals.filter(g => g.on && (!only || g.id === only));
-    // Vista previa de Metas: solo una barra, la última a la que le diste ▶ (al principio, la primera)
-    if (params.has('goalfit')) goals = goals.filter(g => g.id === goalPick).slice(0, 1).concat(goals).slice(0, 1);
+    let goals = cfg.goals.filter(g => g.on && (!only || g.id === only) && (params.has('goalfit') || goalKinds.includes(g.kind)));
+    // Vista previa de Metas: solo una barra, la última a la que le diste ▶ (aunque esté apagada); al principio, la primera prendida
+    if (params.has('goalfit')) goals = cfg.goals.filter(g => g.id === goalPick).concat(goals).slice(0, 1);
     $('#goal').innerHTML = goals.map(g => {
       const test = (goalTest[g.id] || 0) > Date.now(), v = test ? Math.max(VALUE[g.kind](stats), g.target) : VALUE[g.kind](stats), pct = Math.min(100, v / g.target * 100);
       return `<div class="goal ${v >= g.target ? 'done' : ''}" data-id="${esc(g.id)}" style="${boxBg(cfg.goals_bg ?? 72)}"><div class="head shadow"><span>${esc(g.title)}</span><span>${UNIT[g.kind]} ${v.toLocaleString(LOC)} / ${g.target.toLocaleString(LOC)}</span></div><div class="bar"><div class="fill" style="width:${pct}%"></div></div></div>`;
@@ -2068,10 +2072,10 @@
     if (ev.type === 'soon') { showSoon(ev.soon); return; }
     if (ev.type === 'songs') { songList = ev.songs || []; drawSongs(); return; }
     if (ev.type === 'goal_test') {  // ▶ prueba: la barra se ve llena y festejando 8 s, sin tocar los números
-      if (!which.includes('goal')) return;
+      if (!hasGoal) return;
       goalPick = ev.id; goalTest[ev.id] = Date.now() + 8000; drawGoals(); setTimeout(() => goalConfetti(ev.id), 150); setTimeout(drawGoals, 8100); return;
     }
-    if (ev.type === 'goal_reached') { if (which.includes('goal')) setTimeout(() => goalConfetti(ev.id), 150); return; }
+    if (ev.type === 'goal_reached') { if (hasGoal) setTimeout(() => goalConfetti(ev.id), 150); return; }
     if (ev.type === 'soon_guest') { soonArrive(ev.guest); return; }
     if (ev.type === 'soon_viewers') { soonViewers(ev.count); return; }
     if (ev.type === 'dance') { setDance(ev.dance); return; }
@@ -2095,7 +2099,7 @@
     cfg = data; stats = data.stats; LOC = {en: 'en-US', pt: 'pt-BR', zh: 'zh-CN'}[data.lang] || 'es-MX'; likeMark = Math.floor(stats.likes / (cfg.alerts.like.every || 1)) * (cfg.alerts.like.every || 1);
     applyStyle();
     showBrb(data.brb); showSoon(data.soon); songList = data.songs || []; drawSongs();
-    $('#songs').hidden = !which.includes('songs'); $('#goal').hidden = !which.includes('goal'); $('#top').hidden = !which.includes('top'); $('#likers').hidden = !which.includes('likes'); $('#alerts').hidden = !which.includes('alerts');
+    $('#songs').hidden = !which.includes('songs'); $('#goal').hidden = !hasGoal; $('#top').hidden = !which.includes('top'); $('#likers').hidden = !which.includes('likes'); $('#alerts').hidden = !which.includes('alerts');
     $('#actions').hidden = !which.includes('actions');
     drawGoals(); drawTop(); drawActions(); setDance(data.dance); setGame(data.game);
   }

@@ -1,5 +1,14 @@
 # Cambios de EC-Tok
 
+## 7.0.0
+
+- 🎯 **Cada meta tiene su propia fuente**, con una dirección que nunca cambia:
+  - **❤️ Meta de likes**: la misma dirección de siempre (`?w=goal`); si ya la tienes en LIVE Studio, no tienes que hacer nada.
+  - **💎 Meta de diamantes** (`?w=goalcoins`): nueva y fija, viene apagada; préndela con su casilla en 🎯 Metas y top.
+  - Las dos están en la pestaña 🔴 En vivo y ya no se pueden borrar (solo prender o apagar).
+- ➕ **Metas extra** (follows, compartidos y regalos): una de cada tipo, y cada una muestra su dirección para copiarla justo debajo, en 🎯 Metas y top.
+- ⚠️ Si antes tenías varias metas en la misma fuente, ahora esa fuente muestra solo la de likes: agrega en LIVE Studio la dirección de cada una de las otras.
+
 ## 6.9.5
 
 - 🎯 La vista previa de **Metas** muestra una sola barra: la última a la que le diste ▶ (y se queda hasta que pruebes otra), siempre grande, al 90% del recuadro.
