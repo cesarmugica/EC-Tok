@@ -1,4 +1,9 @@
 {
+  "6.9.1": {
+    "en": "- 🧭 Tidier layout. **🔴 LIVE**: Connect, then What's happening / This LIVE, Dance LIVE, 1 vs 1 Game, Song requests, Quick access and Put alerts on your LIVE. **🎯 Goals & top**: the goals preview is now inside Goals, and Top gifters and Top likes sit side by side, half and half. **🧪 Test environment**: the first thing is choosing what to test, and only that part is shown.",
+    "pt": "- 🧭 Telas mais organizadas. **🔴 Ao vivo**: Conectar, depois O que está acontecendo / Esta live, Live de Dança, Jogo 1 vs 1, Músicas pedidas, Acesso rápido e Colocar os alertas na sua live. **🎯 Metas e top**: a prévia das metas agora fica dentro de Metas, e Top doadores e Top curtidas ficam lado a lado, metade e metade. **🧪 Ambiente de teste**: a primeira coisa é escolher o que testar, e só aparece essa parte.",
+    "zh": "- 🧭 界面更整齐。**🔴 直播**：先是连接，然后是正在发生 / 本场直播、舞蹈直播、1 对 1 游戏、点歌列表、快捷操作和把提醒放到直播中。**🎯 目标和排行**：目标预览移到了目标部分内，送礼排行和点赞排行左右并排，各占一半。**🧪 测试环境**：第一步先选择要测试什么，只显示相关部分。"
+  },
   "6.9.0": {
     "en": "- 🎤 **Karaoke** checkbox in Song requests (in the window and in the floating one): when it's on, ▶ searches YouTube for the karaoke version of the song (no vocals). It comes off by default.",
     "pt": "- 🎤 Caixa **Karaokê** nas Músicas pedidas (na janela e na flutuante): quando está ligada, ▶ procura no YouTube a versão karaokê da música (sem voz). Vem desligada.",

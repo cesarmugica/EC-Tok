@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.9.1
+
+- 🧭 Pantallas más ordenadas. **🔴 En vivo**: Conectar, luego Lo que va pasando / Este live, Live de Baile, Juego 1 vs 1, Canciones pedidas, Acceso rápido y Poner las alertas en tu live. **🎯 Metas y top**: la vista previa de las metas ahora está dentro de Metas, y Top donadores y Top likes van lado a lado, mitad y mitad. **🧪 Entorno de prueba**: lo primero es elegir qué quieres probar, y solo se muestra lo de eso.
+
 ## 6.9.0
 
 - 🎤 Casilla **Karaoke** en Canciones pedidas (en la ventana y en la flotante): si está prendida, ▶ busca en YouTube la versión karaoke de la canción (sin voz). Viene apagada.
