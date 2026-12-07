@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "7.0.0"
+APP_VERSION = "7.1.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -510,7 +510,8 @@ DEFAULT_LIST_TEXTS = {  # (lista, id, campo)
 
 
 # 7.0.0: cada tipo de meta tiene SIEMPRE la misma fuente (?w=…), para que no cambie aunque borres y vuelvas a crear metas
-GOAL_SOURCES = {"likes": "goal", "diamonds": "goalcoins", "follows": "goalfollow", "shares": "goalshare", "gifts": "goalgifts"}
+GOAL_SOURCES = {"likes": "goal", "diamonds": "goalcoins", "follows": "goalfollow", "shares": "goalshare", "gifts": "goalgifts",
+                "subs": "goalsusc", "gift": "goalonegift"}  # 7.1.0: ⭐ suscripciones y 🎁 un regalo específico
 GOAL_FIXED = (("likes", "likes", True, 10000), ("diamonds", "diamonds", False, 1000))  # (id, tipo, prendida al crearla, meta)
 
 
@@ -682,11 +683,11 @@ def clean_config(data: dict) -> dict:
         t["max_chars"] = int(_num(tts.get("max_chars"), t["max_chars"], 20, 300))
     if isinstance(data.get("goals"), list):
         goals = []
-        for goal in data["goals"][:6]:
-            if isinstance(goal, dict) and goal.get("kind") in ("likes", "diamonds", "follows", "shares", "gifts"):
+        for goal in data["goals"][:12]:
+            if isinstance(goal, dict) and goal.get("kind") in GOAL_SOURCES:
                 goals.append({"id": _text(goal.get("id"), uuid.uuid4().hex[:8], 20), "on": goal.get("on") is not False,
                               "kind": goal["kind"], "target": int(_num(goal.get("target"), 100, 1, 1_000_000_000)),
-                              "title": _text(goal.get("title"), "Meta", 60),
+                              "title": _text(goal.get("title"), "Meta", 60), "gift": _text(goal.get("gift"), "", 60),
                               "anim": goal.get("anim") is not False, "anim_file": Path(str(goal.get("anim_file") or "")).name})
         cfg["goals"] = goals
         fix_goals(cfg)
@@ -1977,13 +1978,33 @@ GOAL_FX_FALLBACK = "fuegos-artificiales.webp"  # si todavía no se descarga el b
 GOAL_DONE: set = set()
 
 
+def goal_value(g: dict) -> int:
+    """Cuánto lleva una meta (7.1.0: la de un regalo específico cuenta ese regalo, con sus otros nombres)."""
+    st = LIVE.stats
+    if g["kind"] == "gift":
+        with st.lock:
+            return sum(n for name, n in st.gift_count.items() if g.get("gift") and same_gift(name, g["gift"]))
+    return int(getattr(st, g["kind"], 0) or 0)
+
+
+def goal_gift_names(name: str) -> list[str]:
+    """Los nombres de un regalo en otros idiomas (Heart Me = Corazón…), ya normalizados, para que el overlay los sume."""
+    if not name:
+        return []
+    n = _norm(name)
+    for group in GIFT_ALIASES:
+        if n in {_norm(x) for x in group}:
+            return sorted({_norm(x) for x in group})
+    return [n]
+
+
 def goals_check(sim: bool = False) -> None:
     """5.5.0: cuando una meta se llena (la primera vez), festejo: confeti en la barra y su animación. Si luego la
     subes o empiezas de cero, puede volver a festejarse."""
     for g in CONFIG["goals"]:
         if not g.get("on"):
             continue
-        value = getattr(LIVE.stats, g["kind"], 0) or 0
+        value = goal_value(g)
         if value < g["target"]:
             GOAL_DONE.discard(g["id"])
             continue
@@ -2976,7 +2997,8 @@ def overlay_actions() -> dict:
 
 def overlay_payload() -> dict:
     """Lo que necesitan los overlays: estilos, alertas, metas y el estado del live."""
-    return {"style": CONFIG["style"], "alerts": CONFIG["alerts"], "goals": CONFIG["goals"], "goals_bg": CONFIG.get("goals_bg", 72), "songs_cfg": CONFIG["songs"], "songs": SONGS, "top": CONFIG["top"], "likers": CONFIG["likers"],
+    goals = [g | ({"gift_url": _gift_url(g.get("gift", "")), "gift_names": goal_gift_names(g.get("gift", ""))} if g["kind"] == "gift" else {}) for g in CONFIG["goals"]]
+    return {"style": CONFIG["style"], "alerts": CONFIG["alerts"], "goals": goals, "goals_bg": CONFIG.get("goals_bg", 72), "songs_cfg": CONFIG["songs"], "songs": SONGS, "top": CONFIG["top"], "likers": CONFIG["likers"],
             "actions": overlay_actions(), "stats": LIVE.stats.public(CONFIG["top"]["count"]), "brb": brb_payload(), "soon": soon_payload(),
             "audio": CONFIG["audio"], "lang": CONFIG["language"], "version": APP_VERSION, "dance": dance_payload(), "game": game_payload()}
 

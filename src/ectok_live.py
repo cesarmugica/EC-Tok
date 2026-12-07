@@ -155,6 +155,8 @@ class Stats:
     def reset(self) -> None:
         self.started = time.time()
         self.likes = self.diamonds = self.follows = self.shares = self.gifts = self.comments = 0
+        self.subs = 0  # 7.1.0: suscripciones (para la meta ⭐)
+        self.gift_count: dict[str, int] = {}  # 7.1.0: cuántos de cada regalo (para la meta de un regalo específico)
         self.viewers = 0  # 5.3.0: espectadores en este momento (para «Ya casi iniciamos»)
         self.donors: dict[str, dict] = {}
         self.likers: dict[str, dict] = {}
@@ -168,6 +170,7 @@ class Stats:
                 self.gifts += gift["count"]
                 self.diamonds += gift["total"]
                 self.gift_names.add(gift["name"])
+                self.gift_count[gift["name"]] = self.gift_count.get(gift["name"], 0) + int(gift["count"] or 0)
                 user = event["user"]
                 key = user["id"] or user["name"]
                 donor = self.donors.setdefault(key, {"name": user["name"], "avatar": user["avatar"], "diamonds": 0})
@@ -188,16 +191,19 @@ class Stats:
                 self.shares += 1
             elif kind == "comment":
                 self.comments += 1
+            elif kind == "subscribe":
+                self.subs += 1
 
     def snapshot(self) -> dict:
         """6.5.0: todo lo que lleva el live (para no perderlo al actualizar a mitad del live)."""
         with self.lock:
             return {"room": "", "started": self.started, "likes": self.likes, "diamonds": self.diamonds, "follows": self.follows, "shares": self.shares,
-                    "gifts": self.gifts, "comments": self.comments, "donors": self.donors, "likers": self.likers, "gift_names": sorted(self.gift_names)}
+                    "gifts": self.gifts, "comments": self.comments, "donors": self.donors, "likers": self.likers, "gift_names": sorted(self.gift_names),
+                    "subs": self.subs, "gift_count": dict(self.gift_count)}
 
     def restore(self, d: dict) -> None:
         with self.lock:
-            for k in ("likes", "diamonds", "follows", "shares", "gifts", "comments"):
+            for k in ("likes", "diamonds", "follows", "shares", "gifts", "comments", "subs"):
                 with contextlib.suppress(TypeError, ValueError):
                     setattr(self, k, int(d.get(k) or 0))
             with contextlib.suppress(TypeError, ValueError):
@@ -207,6 +213,9 @@ class Stats:
             if isinstance(d.get("likers"), dict):
                 self.likers = {str(k): v for k, v in d["likers"].items() if isinstance(v, dict) and "likes" in v}
             self.gift_names = set(map(str, d.get("gift_names") or []))
+            if isinstance(d.get("gift_count"), dict):
+                with contextlib.suppress(TypeError, ValueError):
+                    self.gift_count = {str(k): int(v) for k, v in d["gift_count"].items()}
 
     def likers_list(self, query: str = "", limit: int = 3000) -> dict:
         """5.6.0: todos los que han dado likes (para la ventana): su lugar, likes y 💎 regalados; con búsqueda por nombre."""
@@ -230,7 +239,7 @@ class Stats:
             likers = sorted(self.likers.values(), key=lambda d: d["likes"], reverse=True)[:10]
             return {"likes": self.likes, "diamonds": self.diamonds, "follows": self.follows, "shares": self.shares,
                     "gifts": self.gifts, "comments": self.comments, "viewers": self.viewers, "top": donors, "likers": likers, "started": self.started,
-                    "gift_names": sorted(self.gift_names)}
+                    "gift_names": sorted(self.gift_names), "subs": self.subs, "gift_count": dict(self.gift_count)}
 
 
 class Live:

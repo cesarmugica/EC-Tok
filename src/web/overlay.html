@@ -175,6 +175,7 @@
   .goal .head { display: flex; justify-content: space-between; gap: 10px; font-weight: 800; font-size: calc(var(--fs) * .62); }
   .goal .head span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .goal .head span:last-child { white-space: nowrap; flex: none; }
+  .goal .head .gu { height: 1.25em; width: 1.25em; object-fit: contain; vertical-align: -.3em; }
   .goal .bar { margin-top: 8px; height: calc(var(--fs) * .62); border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
   .goal .fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--c2), var(--c1)); transition: width .6s ease; }
   .goal.done .fill { background: linear-gradient(90deg, #ffd600, #ff8a00); }
@@ -920,7 +921,7 @@
   const params = new URLSearchParams(location.search);
   const which = (params.get('w') || 'alerts').split(',');
   // 7.0.0: cada tipo de meta en su propia fuente, siempre con la misma dirección (?w=goal sigue siendo la de likes)
-  const GOAL_W = {goal: 'likes', goalcoins: 'diamonds', goalfollow: 'follows', goalshare: 'shares', goalgifts: 'gifts'};
+  const GOAL_W = {goal: 'likes', goalcoins: 'diamonds', goalfollow: 'follows', goalshare: 'shares', goalgifts: 'gifts', goalsusc: 'subs', goalonegift: 'gift'};
   const goalKinds = which.filter(w => GOAL_W[w]).map(w => GOAL_W[w]);
   const hasGoal = goalKinds.length > 0 || params.has('goalfit');
   const isPreviewFrame = params.has('preview');
@@ -1002,8 +1003,12 @@
   }
 
   // ---------- metas ----------
-  const VALUE = {likes: s => s.likes, diamonds: s => s.diamonds, follows: s => s.follows, shares: s => s.shares, gifts: s => s.gifts};
-  const UNIT = {likes: '❤️', diamonds: '💎', follows: '💖', shares: '📣', gifts: '🎁'};
+  const gnorm = x => String(x || '').trim().toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  const VALUE = {likes: s => s.likes, diamonds: s => s.diamonds, follows: s => s.follows, shares: s => s.shares, gifts: s => s.gifts,
+    subs: s => s.subs || 0,  // 7.1.0: ⭐ suscripciones
+    gift: (s, g) => Object.entries(s.gift_count || {}).reduce((n, [name, c]) => n + ((g.gift_names || []).includes(gnorm(name)) ? c : 0), 0)};  // 7.1.0: un regalo específico
+  const UNIT = {likes: '❤️', diamonds: '💎', follows: '💖', shares: '📣', gifts: '🎁', subs: '⭐', gift: '🎁'};
+  const goalUnit = g => g.kind === 'gift' && g.gift_url ? `<img class="gu" src="${esc(g.gift_url)}" alt="" referrerpolicy="no-referrer">` : UNIT[g.kind];
   // 5.4.1: fondo de los cuadros (metas, top donadores, top likes): de transparente a oscuro sólido, lo elige el usuario
   const boxBg = (pct = 72) => { const a = Math.max(0, Math.min(100, +pct)) / 100;
     return a ? `background:rgba(15,15,22,${a.toFixed(2)});border-color:rgba(255,255,255,${(0.12 * Math.min(1, a / .72)).toFixed(3)})` : 'background:transparent;border-color:transparent'; };
@@ -1067,8 +1072,8 @@
     // Vista previa de Metas: solo una barra, la última a la que le diste ▶ (aunque esté apagada); al principio, la primera prendida
     if (params.has('goalfit')) goals = cfg.goals.filter(g => g.id === goalPick).concat(goals).slice(0, 1);
     $('#goal').innerHTML = goals.map(g => {
-      const test = (goalTest[g.id] || 0) > Date.now(), v = test ? Math.max(VALUE[g.kind](stats), g.target) : VALUE[g.kind](stats), pct = Math.min(100, v / g.target * 100);
-      return `<div class="goal ${v >= g.target ? 'done' : ''}" data-id="${esc(g.id)}" style="${boxBg(cfg.goals_bg ?? 72)}"><div class="head shadow"><span>${esc(g.title)}</span><span>${UNIT[g.kind]} ${v.toLocaleString(LOC)} / ${g.target.toLocaleString(LOC)}</span></div><div class="bar"><div class="fill" style="width:${pct}%"></div></div></div>`;
+      const test = (goalTest[g.id] || 0) > Date.now(), v = test ? Math.max(VALUE[g.kind](stats, g), g.target) : VALUE[g.kind](stats, g), pct = Math.min(100, v / g.target * 100);
+      return `<div class="goal ${v >= g.target ? 'done' : ''}" data-id="${esc(g.id)}" style="${boxBg(cfg.goals_bg ?? 72)}"><div class="head shadow"><span>${esc(g.title)}</span><span>${goalUnit(g)} ${v.toLocaleString(LOC)} / ${g.target.toLocaleString(LOC)}</span></div><div class="bar"><div class="fill" style="width:${pct}%"></div></div></div>`;
     }).join('');
   }
 

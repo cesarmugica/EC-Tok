@@ -1,5 +1,11 @@
 # Cambios de EC-Tok
 
+## 7.1.0
+
+- ⭐ **Meta de suscripciones** (`?w=goalsusc`): cuenta las suscripciones de tu live.
+- 💗 **Meta de un regalo** (`?w=goalonegift`): eliges el regalo (Heart Me, Rosa…) con el mismo selector de imágenes de los bailes y solo cuenta ese; la barra muestra la imagen del regalo.
+- Las dos se agregan con ➕ Agregar meta en 🎯 Metas y top, cada una con su propia fuente. Cuentan desde que te conectas y no se pierden si actualizas a mitad del live.
+
 ## 7.0.0
 
 - 🎯 **Cada meta tiene su propia fuente**, con una dirección que nunca cambia:
