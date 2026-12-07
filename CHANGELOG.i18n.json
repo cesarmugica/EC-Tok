@@ -1,4 +1,9 @@
 {
+  "6.9.5": {
+    "en": "- 🎯 The **Goals** preview shows a single bar: the last one you pressed ▶ on (it stays until you test another), always big, at 90% of the box.",
+    "pt": "- 🎯 A prévia das **Metas** mostra uma só barra: a última em que você deu ▶ (fica até você testar outra), sempre grande, a 90% do quadro.",
+    "zh": "- 🎯 **目标**预览只显示一个进度条：你最后点 ▶ 的那个（直到你测试另一个为止），始终很大，占框的90%。"
+  },
   "6.9.4": {
     "en": "- 🎯 In the **Goals** preview the bar now fills almost the whole box (90% of the width), so it looks right instead of tiny. If you have several goals, they adjust so all of them fit.",
     "pt": "- 🎯 Na prévia das **Metas** a barra agora ocupa quase todo o quadro (90% da largura), para ficar bem visível e não tão pequena. Se você tiver várias metas, elas se ajustam para caber todas.",

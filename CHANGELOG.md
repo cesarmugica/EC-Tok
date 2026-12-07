@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.9.5
+
+- 🎯 La vista previa de **Metas** muestra una sola barra: la última a la que le diste ▶ (y se queda hasta que pruebes otra), siempre grande, al 90% del recuadro.
+
 ## 6.9.4
 
 - 🎯 En la vista previa de **Metas** la barra ahora ocupa casi todo el recuadro (90% del ancho), para que se vea bien y no tan chiquita. Si tienes varias metas, se acomodan para que quepan todas.
