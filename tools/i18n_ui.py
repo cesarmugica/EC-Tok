@@ -990,5 +990,7 @@ T = {
 'Sí, poner en cero': ('Yes, reset to zero', 'Sim, zerar'),
 'Al darle ▶, buscar en YouTube la versión karaoke de la canción (sin voz)': ('When you press ▶, search YouTube for the karaoke version of the song (no vocals)', 'Ao apertar ▶, procurar no YouTube a versão karaokê da música (sem voz)'),
 '🎤 Karaoke': ('🎤 Karaoke', '🎤 Karaokê'),
+'🎯 Vista previa de la barra de metas': ('🎯 Goals bar preview', '🎯 Prévia da barra de metas'),
+'🎉 Vista previa de la animación de meta cumplida': ('🎉 Goal reached animation preview', '🎉 Prévia da animação de meta cumprida'),
 'Quién te ha mandado más diamantes en este live.': ('Who has sent you the most diamonds in this LIVE.', 'Quem mais te mandou diamantes nesta live.'),
 }

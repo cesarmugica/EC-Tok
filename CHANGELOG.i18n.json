@@ -1,4 +1,9 @@
 {
+  "6.9.3": {
+    "en": "- 🎯 **Goals** now has two side-by-side previews: the goals bar on the left and the goal reached animation on the right, each with its own title and the same size as Top gifters and Top likes.",
+    "pt": "- 🎯 Em **Metas** agora há duas prévias lado a lado: à esquerda a barra de metas e à direita a animação de meta cumprida, cada uma com seu título e do mesmo tamanho que Top doadores e Top likes.",
+    "zh": "- 🎯 **目标**现在有两个并排的预览：左边是目标进度条，右边是目标达成动画，各有标题，大小与送礼榜和点赞榜相同。"
+  },
   "6.9.2": {
     "en": "- 🎯 The **Goals** preview is now bigger, so you can see the bar the way it will look on your LIVE.",
     "pt": "- 🎯 A prévia das **Metas** agora é maior, para você ver a barra como ela vai aparecer na sua live.",

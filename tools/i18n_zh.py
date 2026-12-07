@@ -990,5 +990,7 @@ ZH = {
 'Sí, poner en cero': '是的，清零',
 'Al darle ▶, buscar en YouTube la versión karaoke de la canción (sin voz)': '按 ▶ 时在 YouTube 上搜索这首歌的卡拉OK版本（无人声）',
 '🎤 Karaoke': '🎤 卡拉OK',
+'🎯 Vista previa de la barra de metas': '🎯 目标进度条预览',
+'🎉 Vista previa de la animación de meta cumplida': '🎉 目标达成动画预览',
 'Quién te ha mandado más diamantes en este live.': '本场直播中送你钻石最多的人。',
 }

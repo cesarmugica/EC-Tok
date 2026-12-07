@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 6.9.3
+
+- 🎯 En **Metas** ahora hay dos vistas previas lado a lado: a la izquierda la barra de metas y a la derecha la animación de meta cumplida, cada una con su título y del mismo tamaño que las de Top donadores y Top likes.
+
 ## 6.9.2
 
 - 🎯 La vista previa de **Metas** ahora es más grande, para que veas la barra como se verá en tu live.
