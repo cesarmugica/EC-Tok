@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "7.1.1"
+APP_VERSION = "7.1.2"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -3499,6 +3499,7 @@ def set_topmost(title_prefix: str, on: bool) -> int:
 # Servidor HTTP
 # ---------------------------------------------------------------------------
 LAST_PING = time.time()
+LAST_LOAD = 0.0  # última vez que una ventana cargó la página (al abrirse o recargarse)
 IDLE_EXIT_SECONDS = 120
 
 
@@ -3585,6 +3586,8 @@ class Handler(BaseHTTPRequestHandler):
         parts = urlsplit(self.path)
         path, query = parts.path, parse_qs(parts.query)
         if path in ("/", "/index.html"):
+            global LAST_LOAD
+            LAST_LOAD = time.time()
             html = (WEB_ROOT / "index.html").read_text(encoding="utf-8").replace('<html lang="es">', f'<html lang="{ui_lang()}">', 1)
             self.send_file(WEB_ROOT / "index.html", html.encode("utf-8"))
         elif path in ("/overlay", "/overlay.html"):
@@ -4370,7 +4373,9 @@ def main() -> int:
         # Tras actualizar: si la ventana vieja no se pudo cerrar, se recarga sola con esta versión;
         # solo abrir una nueva si en unos segundos ninguna se reporta.
         started = time.time()
-        threading.Timer(6, lambda: None if LAST_PING > started else open_app_window(url)).start()
+        # Antes bastaba con que la ventana vieja preguntara una vez; si luego se cerraba sola (o la cerrabas),
+        # no quedaba ninguna. Ahora solo se omite si la vieja de verdad se recargó con esta versión.
+        threading.Timer(10, lambda: None if LAST_LOAD > started else open_app_window(url)).start()
     elif not args.no_browser:
         threading.Timer(0.6, open_app_window, args=(url,)).start()
     again, keep = "", None

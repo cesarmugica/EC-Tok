@@ -1,4 +1,9 @@
 {
+  "7.1.2": {
+    "en": "- After updating, EC-Tok always ends up with its window open again. Before, if the old window managed to report it was still open and closed right after, none opened (the app kept running, but without a window).",
+    "pt": "- Depois de atualizar, o EC-Tok sempre volta a ficar com a janela aberta. Antes, se a janela antiga chegava a avisar que continuava aberta e logo depois fechava, nenhuma abria (o app continuava rodando, mas sem janela).",
+    "zh": "- 更新后，EC-Tok 一定会重新打开它的窗口。以前如果旧窗口刚报告自己还开着、随后就关闭了，就不会再打开任何窗口（程序在运行，但没有窗口）。"
+  },
   "7.1.1": {
     "en": "- Two copies of EC-Tok can no longer stay open at the same time on Windows: if one is already running, opening it again just shows its window. Before, the second one opened the same port and both shared the window.\n- When updating, the installer waits for EC-Tok to finish closing before copying the new files. If it was using the graphics card it took a few seconds, the update didn't complete and it didn't reopen by itself.\n- The log no longer fills up with warnings when the window cuts a request (for example, when you close or reload it).",
     "pt": "- Não podem mais ficar duas cópias do EC-Tok abertas ao mesmo tempo no Windows: se já houver uma, ao abri-lo de novo só aparece a janela dela. Antes a segunda abria a mesma porta e as duas dividiam a janela.\n- Ao atualizar, o instalador espera o EC-Tok terminar de fechar antes de copiar os arquivos novos. Se ele estava usando a placa de vídeo demorava alguns segundos, a atualização não terminava e ele não abria sozinho de novo.\n- O registro não se enche mais de avisos quando a janela corta uma solicitação (por exemplo, ao fechá-la ou recarregá-la).",

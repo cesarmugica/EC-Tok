@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 7.1.2
+
+- Después de actualizar, EC-Tok siempre vuelve a quedar con su ventana abierta. Antes, si la ventana vieja alcanzaba a avisar que seguía abierta y justo después se cerraba, ya no se abría ninguna (la app quedaba corriendo, pero sin ventana).
+
 ## 7.1.1
 
 - Ya no pueden quedar dos copias de EC-Tok abiertas al mismo tiempo en Windows: si ya hay una, al abrirla de nuevo solo se muestra su ventana. Antes la segunda abría el mismo puerto y las dos se repartían la ventana.
