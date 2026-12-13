@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "7.1.0"
+APP_VERSION = "7.1.1"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -4265,6 +4265,45 @@ UPDATER = Updater(app="EC-Tok", repo="EC-Tok", tag_prefix="v", current=APP_VERSI
                   busy=lambda: "Estás conectado a un live: desconéctate primero." if LIVE.state == "live" else "",
                   extra_args=lambda: [f"/LANG={CONFIG['language']}"])
 
+class AppServer(ThreadingHTTPServer):
+    """En Windows, SO_REUSEADDR (lo que activa ThreadingHTTPServer) deja que OTRA copia de la app abra el mismo
+    puerto mientras la primera sigue viva, y quedaban dos a la vez. Sin él, el segundo no puede abrirlo."""
+    allow_reuse_address = os.name != "nt"
+
+    def handle_error(self, request, client_address) -> None:
+        if isinstance(sys.exc_info()[1], (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)):
+            return  # la ventana cortó una petición (cerró, recargó o adelantó un audio): no es un error
+        super().handle_error(request, client_address)
+
+
+def _port_answers(port: int) -> bool:
+    """¿Hay una copia viva de la app en ese puerto? (cualquier respuesta HTTP cuenta)."""
+    import urllib.error
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=3):  # noqa: S310
+            return True
+    except urllib.error.HTTPError:
+        return True
+    except OSError:
+        return False
+
+
+def _open_server(port: int, handler):
+    """Abre el puerto. Si está ocupado y nadie contesta (una copia que se está cerrando), reintenta unos segundos."""
+    import time as _time
+
+    for attempt in range(20):
+        try:
+            return AppServer(("127.0.0.1", port), handler)
+        except OSError:
+            if attempt == 0 and _port_answers(port):
+                return None  # ya está abierta: solo mostrar su ventana
+            _time.sleep(0.5)
+    return None
+
+
 
 def _idle_watch(server: ThreadingHTTPServer) -> None:
     """Cerrar si ya no hay ventana, overlays ni live conectado."""
@@ -4291,7 +4330,7 @@ def main() -> int:
     url = f"http://127.0.0.1:{port}/"
     handler = type("EcTokHandler", (Handler,), {"port": port})
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+        server = AppServer(("127.0.0.1", port), handler)
     except OSError:
         # Ya hay un EC-Tok usando el puerto. Si responde, solo mostrar su ventana (como siempre).
         # 6.6.0: si NO responde (se quedó trabado por detrás), cerrarlo, junto con cualquier copia que quede, y arrancar limpio.
@@ -4302,7 +4341,7 @@ def main() -> int:
             for _ in range(20):
                 time.sleep(0.5)
                 try:
-                    server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+                    server = AppServer(("127.0.0.1", port), handler)
                     break
                 except OSError:
                     continue

@@ -1,5 +1,11 @@
 # Cambios de EC-Tok
 
+## 7.1.1
+
+- Ya no pueden quedar dos copias de EC-Tok abiertas al mismo tiempo en Windows: si ya hay una, al abrirla de nuevo solo se muestra su ventana. Antes la segunda abría el mismo puerto y las dos se repartían la ventana.
+- Al actualizar, el instalador espera a que EC-Tok termine de cerrarse antes de copiar los archivos nuevos. Si estaba usando la tarjeta de video tardaba unos segundos, la actualización no se completaba y no se volvía a abrir sola.
+- El registro ya no se llena de avisos cuando la ventana corta una petición (por ejemplo, al cerrarla o recargarla).
+
 ## 7.1.0
 
 - ⭐ **Meta de suscripciones** (`?w=goalsusc`): cuenta las suscripciones de tu live.
