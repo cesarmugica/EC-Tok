@@ -1,4 +1,9 @@
 {
+  "7.2.0": {
+    "en": "- 🔔 **New EC-Tok look**: new logo (the «EC» with the ringing bell inside the C and its alert waves) on the app icon, taskbar, shortcut, installer and window header, in the brand colors: black, white, aqua and pink.\n- Nothing moves or works differently: every tab, button, source and LIVE Studio address stays the same.\n- If Windows still shows the old icon on the desktop or taskbar, that's its icon cache: it updates by itself after a while or after restarting.",
+    "pt": "- 🔔 **Nova identidade do EC-Tok**: logo novo (o «EC» com o sino tocando dentro do C e suas ondas de aviso) no ícone do app, na barra de tarefas, no atalho, no instalador e no cabeçalho da janela, com as cores da marca: preto, branco, água-marinha e rosa.\n- Nada muda de lugar nem de funcionamento: todas as abas, botões, fontes e endereços do LIVE Studio continuam iguais.\n- Se o Windows ainda mostrar o ícone antigo na área de trabalho ou na barra de tarefas, é o cache de ícones dele: atualiza sozinho depois de um tempo ou ao reiniciar.",
+    "zh": "- 🔔 **EC-Tok 全新形象**：新标志（「EC」，C 里面是一只正在响的铃铛，外加提醒波纹）用于应用图标、任务栏、快捷方式、安装程序和窗口标题栏，采用品牌配色：黑、白、青绿和粉红。\n- 位置和功能都没有任何变化：所有标签页、按钮、来源和 LIVE Studio 地址保持不变。\n- 如果 Windows 在桌面或任务栏上仍显示旧图标，那是它的图标缓存：过一会儿或重启后会自动更新。"
+  },
   "7.1.2": {
     "en": "- After updating, EC-Tok always ends up with its window open again. Before, if the old window managed to report it was still open and closed right after, none opened (the app kept running, but without a window).",
     "pt": "- Depois de atualizar, o EC-Tok sempre volta a ficar com a janela aberta. Antes, se a janela antiga chegava a avisar que continuava aberta e logo depois fechava, nenhuma abria (o app continuava rodando, mas sem janela).",

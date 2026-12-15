@@ -1,5 +1,11 @@
 # Cambios de EC-Tok
 
+## 7.2.0
+
+- 🔔 **Nueva imagen de EC-Tok**: logo nuevo (la «EC» con la campana sonando dentro de la C y sus ondas de aviso) en el ícono de la app, la barra de tareas, el acceso directo, el instalador y el encabezado de la ventana, con los colores de la marca: negro, blanco, aguamarina y rosa.
+- Nada cambia de lugar ni de funcionamiento: todas las pestañas, botones, fuentes y direcciones de LIVE Studio siguen igual.
+- Si Windows te sigue mostrando el ícono anterior en el escritorio o la barra de tareas, es su memoria de íconos: se actualiza solo al rato o al reiniciar.
+
 ## 7.1.2
 
 - Después de actualizar, EC-Tok siempre vuelve a quedar con su ventana abierta. Antes, si la ventana vieja alcanzaba a avisar que seguía abierta y justo después se cerraba, ya no se abría ninguna (la app quedaba corriendo, pero sin ventana).
