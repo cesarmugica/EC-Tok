@@ -1,5 +1,9 @@
 # Cambios de EC-Tok
 
+## 7.2.1
+
+- 🔔 El ícono nuevo ya aparece también en la barra de título de la ventana y en la barra de tareas de Windows. Antes seguía saliendo la campana anterior, porque Edge guardaba el ícono viejo en su memoria.
+
 ## 7.2.0
 
 - 🔔 **Nueva imagen de EC-Tok**: logo nuevo (la «EC» con la campana sonando dentro de la C y sus ondas de aviso) en el ícono de la app, la barra de tareas, el acceso directo, el instalador y el encabezado de la ventana, con los colores de la marca: negro, blanco, aguamarina y rosa.
