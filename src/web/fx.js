@@ -221,7 +221,9 @@ void main(){
     }
     osdTick(t, cur) {
       const d = new Date(), p = n => String(n).padStart(2, '0');
-      const bl = this.osd.querySelector('.bl'); if (bl) bl.textContent = `${p(d.getDate())}-${p(d.getMonth() + 1)}-${d.getFullYear()}  ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      let hh = d.getHours(), mm = d.getMinutes(), ss = d.getSeconds();
+      if (this.night) { const x = 3 * 3600 + Math.floor(cur.seed * 3000) + Math.floor(t); hh = Math.floor(x / 3600); mm = Math.floor(x / 60) % 60; ss = x % 60; }  // EC-Tube: de madrugada (igual que en el video final)
+      const bl = this.osd.querySelector('.bl'); if (bl) bl.textContent = `${p(d.getDate())}-${p(d.getMonth() + 1)}-${d.getFullYear()}  ${p(hh)}:${p(mm)}:${p(ss)}`;
       this.osd.classList.toggle('blink', Math.floor(t * 1.6) % 2 === 1);
       this.osd.style.opacity = t > cur.dur - 0.12 ? '0' : '1';
     }
