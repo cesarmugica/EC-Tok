@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EC-Tok · Efectos</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #osd { position: fixed; inset: 0; pointer-events: none; font: 700 max(2.4vh, 13px) Consolas, "Courier New", monospace; color: #eaffea;
+    text-shadow: 0 0 .5vh rgba(120,255,140,.8), 0 0 .2vh #000; letter-spacing: .08em; transition: opacity .1s; }
+  #osd span { position: absolute; }
+  #osd .tl { top: 3.5vh; left: 4vw; } #osd .tr { top: 3.5vh; right: 4vw; } #osd .bl { bottom: 4vh; left: 4vw; } #osd .br { bottom: 4vh; right: 4vw; }
+  #osd .tl i { display: inline-block; width: 1.6vh; height: 1.6vh; margin-right: .8vh; border-radius: 50%; background: #ff2a2a; box-shadow: 0 0 1vh #ff2a2a; vertical-align: -.1vh; }
+  #osd.blink .tl i { visibility: hidden; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="osd" hidden></div>
+<script src="/fx.js"></script>
+<script>
+  // 👻 La fuente de efectos de EC-Tok: /overlay?w=fx (todos) o /overlay?w=fx&fx=oscuridad (solo uno).
+  // Va a pantalla completa y ENCIMA de todo en LIVE Studio u OBS, con «Activar sonido» prendido.
+  const params = new URLSearchParams(location.search);
+  const only = params.get('fx') || '', isPreview = params.has('preview');
+  const player = new ECFX.Player(document.getElementById('cv'), document.getElementById('osd'));
+  const sound = new ECFX.Sound();
+  if (isPreview) player.scale = 0.75;
+  let version = '';
+  function onEvent(ev) {
+    if (ev.type === 'hello') { if (version && ev.version && ev.version !== version) location.reload(); version = ev.version || version; return; }
+    if (ev.preview && !isPreview) return;  // ▶ Probar de la ventana: solo en la vista previa, no en tu live
+    if (ev.type === 'fx_stop') { player.stop(); sound.stop(); return; }
+    if (ev.type !== 'fx' || !ev.fx || (only && ev.fx.id !== only)) return;
+    const cur = player.play(ev.fx);
+    // El sonido sale de esta fuente, salvo que en ⚙ Ajustes › 🔈 Audio elegiste «Por EC-Tok» (entonces suena la ventana).
+    if (cur && ev.fx.sound && (isPreview || !ev.app)) { if (ev.out && isPreview) sound.setSink(ev.out); sound.play({...ev.fx, pattern: cur.pattern, seed: cur.seed}, ev.fx.volume); }
+  }
+  function ownStream() {
+    const es = new EventSource('/api/stream?who=overlay');
+    es.onmessage = m => { try { onEvent(JSON.parse(m.data)); } catch (_) {} };
+  }
+  fetch('/api/overlay?ping=1', {cache: 'no-store'}).then(r => r.json()).then(d => {
+    version = d.version || '';
+    let shared = false;
+    if (typeof SharedWorker === 'function') {  // la misma conexión que las demás fuentes de EC-Tok (el navegador solo abre 6)
+      try {
+        const w = new SharedWorker('/overlay-worker.js?v=' + encodeURIComponent(version), {name: 'ectok-eventos-' + version});
+        w.port.onmessage = m => { try { onEvent(JSON.parse(m.data)); } catch (_) {} };
+        w.port.start();
+        addEventListener('pagehide', () => { try { w.port.postMessage('bye'); } catch (_) {} });
+        w.onerror = () => { if (!shared) return; shared = false; ownStream(); };
+        shared = true;
+      } catch (_) { shared = false; }
+    }
+    if (!shared) ownStream();
+    let down = false;  // si EC-Tok se cerró (actualización) y volvió, recargarse con la versión nueva
+    setInterval(() => {
+      fetch('/api/overlay?ping=1', {cache: 'no-store'}).then(r => r.json()).then(x => { if (down || (x.version && version && x.version !== version)) location.reload(); }).catch(() => { down = true; });
+    }, 15000);
+  }).catch(() => setTimeout(() => location.reload(), 3000));
+</script>
+</body>
+</html>

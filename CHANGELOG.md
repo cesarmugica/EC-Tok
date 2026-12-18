@@ -1,16 +1,33 @@
 # Cambios de EC-Tok
 
+## 7.3.0
+
+**✨ Lo nuevo**
+
+- 👻 **Efectos** (pestaña nueva): para lives de terror, historias y relatos. Mientras cuentas, con **Ctrl + Alt + la tecla** (aunque estés en LIVE Studio) la imagen se llena de interferencia, se oscurece, se va la luz… Cada uno con su sonido:
+  - 📺 Interferencia · 📡 Estática · 🌀 Distorsión digital · 🌑 Oscuridad (1 a 1.5 s, se ve tu silueta)
+  - 💡 Luz que falla · ⬛ Apagón de TV · 🫀 Latido · 📹 Cámara nocturna (con letrero «REC»)
+  - Tienen su propia fuente (`?w=fx`), a pantalla completa y encima de todo; o una para cada efecto (`?w=fx&fx=oscuridad`). Les ajustas duración, intensidad, sonido y tecla, y los pruebas en la vista previa antes de usarlos.
+- 📜 **Historial de versión** (pestaña nueva): las últimas 4 versiones de EC-Tok, con lo que traen de nuevo y los problemas que resuelven.
+- 🗂 El menú de arriba ahora va en 3 renglones, más ordenado: «En vivo · Entorno de prueba · Cómo empezar · Ajustes», luego «Alertas · Animaciones · Efectos · Metas y top», y «Sonidos · Voz (leer chat) · Staff EC-Tok · Historial de versión». Lo de adentro de cada pestaña no cambió.
+
 ## 7.2.1
+
+**🛠 Arreglos**
 
 - 🔔 El ícono nuevo ya aparece también en la barra de título de la ventana y en la barra de tareas de Windows. Antes seguía saliendo la campana anterior, porque Edge guardaba el ícono viejo en su memoria.
 
 ## 7.2.0
+
+**✨ Lo nuevo**
 
 - 🔔 **Nueva imagen de EC-Tok**: logo nuevo (la «EC» con la campana sonando dentro de la C y sus ondas de aviso) en el ícono de la app, la barra de tareas, el acceso directo, el instalador y el encabezado de la ventana, con los colores de la marca: negro, blanco, aguamarina y rosa.
 - Nada cambia de lugar ni de funcionamiento: todas las pestañas, botones, fuentes y direcciones de LIVE Studio siguen igual.
 - Si Windows te sigue mostrando el ícono anterior en el escritorio o la barra de tareas, es su memoria de íconos: se actualiza solo al rato o al reiniciar.
 
 ## 7.1.2
+
+**🛠 Arreglos**
 
 - Después de actualizar, EC-Tok siempre vuelve a quedar con su ventana abierta. Antes, si la ventana vieja alcanzaba a avisar que seguía abierta y justo después se cerraba, ya no se abría ninguna (la app quedaba corriendo, pero sin ventana).
 

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960" preserveAspectRatio="xMidYMid slice">
+  <!-- Escena de ejemplo para la vista previa de 👻 Efectos: un cuarto de noche con alguien contando un relato -->
+  <defs>
+    <radialGradient id="luz" cx="50%" cy="58%" r="62%">
+      <stop offset="0" stop-color="#7a5a3c"/><stop offset=".45" stop-color="#3a2b22"/><stop offset="1" stop-color="#120e0d"/>
+    </radialGradient>
+    <linearGradient id="ventana" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d4a6e"/><stop offset="1" stop-color="#121d30"/>
+    </linearGradient>
+    <radialGradient id="cara" cx="50%" cy="62%" r="60%">
+      <stop offset="0" stop-color="#e8b48a"/><stop offset=".6" stop-color="#b07a55"/><stop offset="1" stop-color="#5a3a28"/>
+    </radialGradient>
+    <linearGradient id="sudadera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b3f4a"/><stop offset="1" stop-color="#16181d"/>
+    </linearGradient>
+    <radialGradient id="vela" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="540" height="960" fill="url(#luz)"/>
+  <rect x="330" y="120" width="150" height="210" rx="6" fill="url(#ventana)"/>
+  <path d="M405 120v210M330 225h150" stroke="#0b0d12" stroke-width="8"/>
+  <circle cx="440" cy="165" r="16" fill="#cfe0f5" opacity=".75"/>
+  <rect x="40" y="610" width="460" height="350" fill="#1a1411"/>
+  <rect x="60" y="250" width="120" height="16" rx="3" fill="#2a1f19"/>
+  <rect x="70" y="214" width="24" height="36" fill="#4d3a2c"/><rect x="100" y="222" width="20" height="28" fill="#5c2f2a"/><rect x="128" y="206" width="26" height="44" fill="#2f3a44"/>
+  <!-- persona -->
+  <path d="M150 960 C150 760 190 690 270 690 C350 690 390 760 390 960 Z" fill="url(#sudadera)"/>
+  <path d="M190 560 C190 470 230 420 270 420 C310 420 350 470 350 560 C350 640 312 700 270 700 C228 700 190 640 190 560 Z" fill="url(#cara)"/>
+  <path d="M184 560 C176 440 224 392 272 392 C326 392 366 440 356 560 C350 500 330 468 300 462 C268 476 230 470 206 482 C194 500 188 530 184 560 Z" fill="#1c1410"/>
+  <ellipse cx="240" cy="572" rx="12" ry="7" fill="#2a1a12"/><ellipse cx="300" cy="572" rx="12" ry="7" fill="#2a1a12"/>
+  <path d="M250 640 Q270 650 290 640" stroke="#6e3e2c" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- vela -->
+  <circle cx="420" cy="700" r="90" fill="url(#vela)"/>
+  <rect x="408" y="700" width="24" height="70" rx="3" fill="#efe3cf"/>
+  <path d="M420 668 C430 684 428 696 420 700 C412 696 410 684 420 668 Z" fill="#ffcf6a"/>
+</svg>

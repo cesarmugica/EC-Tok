@@ -29,6 +29,10 @@ jobs:
           python -c "import TikTokLive, importlib.metadata as m; from TikTokLive.events import GiftEvent, LikeEvent, CommentEvent, FollowEvent, ShareEvent; print('TikTokLive', m.version('TikTokLive'))"
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
 
+      - name: Historial de versión (las últimas 4 del CHANGELOG)
+        shell: pwsh
+        run: python tools/build_history.py
+
       - name: Compilar instalador
         shell: pwsh
         run: ./windows/build.ps1

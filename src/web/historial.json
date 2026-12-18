@@ -1,0 +1,42 @@
+[
+ {
+  "version": "7.3.0",
+  "date": "2026-12-18",
+  "notes": {
+   "es": "**✨ Lo nuevo**\n\n- 👻 **Efectos** (pestaña nueva): para lives de terror, historias y relatos. Mientras cuentas, con **Ctrl + Alt + la tecla** (aunque estés en LIVE Studio) la imagen se llena de interferencia, se oscurece, se va la luz… Cada uno con su sonido:\n  - 📺 Interferencia · 📡 Estática · 🌀 Distorsión digital · 🌑 Oscuridad (1 a 1.5 s, se ve tu silueta)\n  - 💡 Luz que falla · ⬛ Apagón de TV · 🫀 Latido · 📹 Cámara nocturna (con letrero «REC»)\n  - Tienen su propia fuente (`?w=fx`), a pantalla completa y encima de todo; o una para cada efecto (`?w=fx&fx=oscuridad`). Les ajustas duración, intensidad, sonido y tecla, y los pruebas en la vista previa antes de usarlos.\n- 📜 **Historial de versión** (pestaña nueva): las últimas 4 versiones de EC-Tok, con lo que traen de nuevo y los problemas que resuelven.\n- 🗂 El menú de arriba ahora va en 3 renglones, más ordenado: «En vivo · Entorno de prueba · Cómo empezar · Ajustes», luego «Alertas · Animaciones · Efectos · Metas y top», y «Sonidos · Voz (leer chat) · Staff EC-Tok · Historial de versión». Lo de adentro de cada pestaña no cambió.",
+   "en": "**✨ What's new**\n\n- 👻 **Effects** (new tab): for horror, story and tale LIVEs. While you tell the story, with **Ctrl + Alt + the key** (even in LIVE Studio) the picture fills with interference, goes dark, the lights fail… Each one with its sound:\n  - 📺 Interference · 📡 Static · 🌀 Digital distortion · 🌑 Darkness (1 to 1.5 s, your silhouette still shows)\n  - 💡 Failing light · ⬛ TV blackout · 🫀 Heartbeat · 📹 Night camera (with a “REC” label)\n  - They have their own source (`?w=fx`), full screen and above everything; or one per effect (`?w=fx&fx=oscuridad`). You set duration, intensity, sound and key, and test them in the preview before using them.\n- 📜 **Version history** (new tab): the last 4 EC-Tok versions, with what's new and the problems they fix.\n- 🗂 The top menu now has 3 rows, better organized: “LIVE · Test environment · Getting started · Settings”, then “Alerts · Animations · Effects · Goals & top”, and “Sounds · Voice (read chat) · EC-Tok Staff · Version history”. Nothing inside the tabs changed.",
+   "pt": "**✨ Novidades**\n\n- 👻 **Efeitos** (aba nova): para lives de terror, histórias e relatos. Enquanto você conta, com **Ctrl + Alt + a tecla** (mesmo no LIVE Studio) a imagem se enche de interferência, escurece, a luz falha… Cada um com seu som:\n  - 📺 Interferência · 📡 Estática · 🌀 Distorção digital · 🌑 Escuridão (1 a 1,5 s, sua silhueta continua aparecendo)\n  - 💡 Luz falhando · ⬛ Apagão de TV · 🫀 Batimento · 📹 Câmera noturna (com o letreiro «REC»)\n  - Têm sua própria fonte (`?w=fx`), em tela cheia e acima de tudo; ou uma para cada efeito (`?w=fx&fx=oscuridad`). Você ajusta duração, intensidade, som e tecla, e testa na prévia antes de usar.\n- 📜 **Histórico de versões** (aba nova): as últimas 4 versões do EC-Tok, com o que trazem de novo e os problemas que resolvem.\n- 🗂 O menu de cima agora tem 3 linhas, mais organizado: «Ao vivo · Ambiente de teste · Como começar · Ajustes», depois «Alertas · Animações · Efeitos · Metas e top», e «Sons · Voz (ler chat) · Staff EC-Tok · Histórico de versões». O conteúdo das abas não mudou.",
+   "zh": "**✨ 新功能**\n\n- 👻 **特效**（新标签页）：适合恐怖、故事和讲述类直播。讲故事时按 **Ctrl + Alt + 按键**（在 LIVE Studio 里也可以），画面会出现干扰、突然变暗、灯光故障……每个特效都有自己的声音：\n  - 📺 信号干扰 · 📡 雪花屏 · 🌀 数字失真 · 🌑 黑暗（1 到 1.5 秒，仍能看到你的轮廓）\n  - 💡 灯光故障 · ⬛ 电视断电 · 🫀 心跳 · 📹 夜视摄像头（带「REC」标志）\n  - 它们有自己的来源（`?w=fx`），全屏并放在所有来源之上；也可以每个特效一个来源（`?w=fx&fx=oscuridad`）。可以调整时长、强度、声音和按键，并在预览中先试试看。\n- 📜 **版本历史**（新标签页）：EC-Tok 最近 4 个版本，包含新功能和修复的问题。\n- 🗂 顶部菜单现在分 3 行，更整齐：«直播 · 测试环境 · 如何开始 · 设置»，然后 «提醒 · 动画 · 特效 · 目标和排行»，以及 «声音 · 语音（读聊天）· EC-Tok 团队 · 版本历史»。各标签页里的内容没有变化。"
+  }
+ },
+ {
+  "version": "7.2.1",
+  "date": "2026-12-18",
+  "notes": {
+   "es": "**🛠 Arreglos**\n\n- 🔔 El ícono nuevo ya aparece también en la barra de título de la ventana y en la barra de tareas de Windows. Antes seguía saliendo la campana anterior, porque Edge guardaba el ícono viejo en su memoria.",
+   "en": "**🛠 Fixes**\n\n- 🔔 The new icon now also shows in the window's title bar and on the Windows taskbar. Before, the old bell kept appearing because Edge had the old icon saved in its memory.",
+   "pt": "**🛠 Correções**\n\n- 🔔 O ícone novo agora também aparece na barra de título da janela e na barra de tarefas do Windows. Antes continuava aparecendo o sino antigo, porque o Edge guardava o ícone velho na memória.",
+   "zh": "**🛠 修复**\n\n- 🔔 新图标现在也会显示在窗口标题栏和 Windows 任务栏上。以前仍显示旧铃铛，因为 Edge 把旧图标存在了它的缓存里。"
+  }
+ },
+ {
+  "version": "7.2.0",
+  "date": "2026-12-14",
+  "notes": {
+   "es": "**✨ Lo nuevo**\n\n- 🔔 **Nueva imagen de EC-Tok**: logo nuevo (la «EC» con la campana sonando dentro de la C y sus ondas de aviso) en el ícono de la app, la barra de tareas, el acceso directo, el instalador y el encabezado de la ventana, con los colores de la marca: negro, blanco, aguamarina y rosa.\n- Nada cambia de lugar ni de funcionamiento: todas las pestañas, botones, fuentes y direcciones de LIVE Studio siguen igual.\n- Si Windows te sigue mostrando el ícono anterior en el escritorio o la barra de tareas, es su memoria de íconos: se actualiza solo al rato o al reiniciar.",
+   "en": "**✨ What's new**\n\n- 🔔 **New EC-Tok look**: new logo (the «EC» with the ringing bell inside the C and its alert waves) on the app icon, taskbar, shortcut, installer and window header, in the brand colors: black, white, aqua and pink.\n- Nothing moves or works differently: every tab, button, source and LIVE Studio address stays the same.\n- If Windows still shows the old icon on the desktop or taskbar, that's its icon cache: it updates by itself after a while or after restarting.",
+   "pt": "**✨ Novidades**\n\n- 🔔 **Nova identidade do EC-Tok**: logo novo (o «EC» com o sino tocando dentro do C e suas ondas de aviso) no ícone do app, na barra de tarefas, no atalho, no instalador e no cabeçalho da janela, com as cores da marca: preto, branco, água-marinha e rosa.\n- Nada muda de lugar nem de funcionamento: todas as abas, botões, fontes e endereços do LIVE Studio continuam iguais.\n- Se o Windows ainda mostrar o ícone antigo na área de trabalho ou na barra de tarefas, é o cache de ícones dele: atualiza sozinho depois de um tempo ou ao reiniciar.",
+   "zh": "**✨ 新功能**\n\n- 🔔 **EC-Tok 全新形象**：新标志（「EC」，C 里面是一只正在响的铃铛，外加提醒波纹）用于应用图标、任务栏、快捷方式、安装程序和窗口标题栏，采用品牌配色：黑、白、青绿和粉红。\n- 位置和功能都没有任何变化：所有标签页、按钮、来源和 LIVE Studio 地址保持不变。\n- 如果 Windows 在桌面或任务栏上仍显示旧图标，那是它的图标缓存：过一会儿或重启后会自动更新。"
+  }
+ },
+ {
+  "version": "7.1.2",
+  "date": "2026-12-12",
+  "notes": {
+   "es": "**🛠 Arreglos**\n\n- Después de actualizar, EC-Tok siempre vuelve a quedar con su ventana abierta. Antes, si la ventana vieja alcanzaba a avisar que seguía abierta y justo después se cerraba, ya no se abría ninguna (la app quedaba corriendo, pero sin ventana).",
+   "en": "**🛠 Fixes**\n\n- After updating, EC-Tok always ends up with its window open again. Before, if the old window managed to report it was still open and closed right after, none opened (the app kept running, but without a window).",
+   "pt": "**🛠 Correções**\n\n- Depois de atualizar, o EC-Tok sempre volta a ficar com a janela aberta. Antes, se a janela antiga chegava a avisar que continuava aberta e logo depois fechava, nenhuma abria (o app continuava rodando, mas sem janela).",
+   "zh": "**🛠 修复**\n\n- 更新后，EC-Tok 一定会重新打开它的窗口。以前如果旧窗口刚报告自己还开着、随后就关闭了，就不会再打开任何窗口（程序在运行，但没有窗口）。"
+  }
+ }
+]

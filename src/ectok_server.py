@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-APP_VERSION = "7.2.1"
+APP_VERSION = "7.3.0"
 ALERT_ONE_OF = ("gift", "follow", "share", "like", "gift_special")  # 4.8.6: alerta O animación en todas (la animación trae su letrero)
 
 try:  # lo genera windows/build.ps1
@@ -46,7 +46,7 @@ LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]", "::1"}
 # Nombres con dominio que apuntan a esta misma PC, para programas que no aceptan
 # «localhost» ni «127.0.0.1» (TikTok LIVE Studio). Solo sirven los overlays.
 OVERLAY_HOSTS = {"ectok.localhost", "localtest.me", "ectok.localtest.me", "127.0.0.1.nip.io"}
-OVERLAY_PATHS = ("/overlay", "/overlay.html", "/overlay-worker.js", "/api/overlay", "/api/stream")
+OVERLAY_PATHS = ("/overlay", "/overlay.html", "/overlay-worker.js", "/api/overlay", "/api/stream", "/fx.js")
 OVERLAY_PREFIXES = ("/img/", "/anim/", "/sound/", "/metas/", "/mis-metas/", "/baile/", "/fonts/")
 IS_WINDOWS = os.name == "nt"
 
@@ -274,6 +274,71 @@ def dance_fix_config(cfg: dict) -> None:
 
 DEFAULT_CONFIG["dance"] = dance_default()
 
+# 7.3.0 👻 Efectos de ambiente (lives de terror, historias y relatos): su propia fuente w=fx (o w=fx&fx=<id>, uno solo).
+# (id, segundos, intensidad 0–100, tecla preferida). Lo mismo que LIST en web/fx.js.
+FX_DEFAULTS = [("interferencia", 1.4, 70, "I"), ("estatica", 0.9, 75, "S"), ("distorsion", 1.2, 70, "D"), ("oscuridad", 1.4, 80, "O"),
+               ("parpadeo", 2.2, 80, "L"), ("apagon", 1.8, 100, "A"), ("latido", 2.4, 70, "K"), ("nocturna", 8.0, 70, "N")]
+FX_IDS = [f[0] for f in FX_DEFAULTS]
+DEFAULT_CONFIG["fx"] = {"volume": 80, "items": [{"id": i, "seconds": sec, "power": pw, "sound": True, "key": ""} for i, sec, pw, _k in FX_DEFAULTS]}
+
+
+def fix_fx(cfg: dict) -> None:
+    """Los 8 efectos, siempre en el mismo orden y con datos válidos (lo guardado se respeta)."""
+    def _num(v, d, lo, hi):  # (aquí todavía no existe el _num de más abajo: esto corre al cargar la configuración)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
+            return d
+        return min(hi, max(lo, v))
+    fx = cfg.get("fx") if isinstance(cfg.get("fx"), dict) else {}
+    saved = {x.get("id"): x for x in fx.get("items", []) if isinstance(x, dict)} if isinstance(fx.get("items"), list) else {}
+    items = []
+    for i, sec, pw, _k in FX_DEFAULTS:
+        x = saved.get(i) or {}
+        items.append({"id": i, "seconds": round(_num(x.get("seconds"), sec, 0.3, 60), 1), "power": int(_num(x.get("power"), pw, 0, 100)),
+                      "sound": x["sound"] if isinstance(x.get("sound"), bool) else True,
+                      "key": x.get("key") if x.get("key") in HOTKEY_KEYS else ""})
+    cfg["fx"] = {"volume": int(_num(fx.get("volume"), 80, 0, 100)), "items": items}
+
+
+def _taken_keys(cfg: dict) -> set:
+    a = cfg["anims"]
+    used = {i.get("key") for i in [*a.get("custom", []), *a.get("quick", []), *a.get("special", []), a.get("brb") or {}, a.get("soon") or {}] if i.get("key")}
+    return used | {v for v in (cfg.get("dance") or {}).get("keys", {}).values() if v}
+
+
+def fx_fix_keys(cfg: dict) -> None:
+    """Una tecla, un solo botón: un efecto no puede repetir la tecla de una animación o del live de baile."""
+    used = _taken_keys(cfg)
+    for x in cfg["fx"]["items"]:
+        if x["key"] and (x["key"] in used or x["key"] not in HOTKEY_KEYS):
+            x["key"] = ""
+        elif x["key"]:
+            used.add(x["key"])
+
+
+def fx_seed_keys(cfg: dict, saved: dict) -> None:
+    """7.3.0: los efectos traen su tecla (la letra de su nombre si está libre; si no, la siguiente libre), una sola vez."""
+    if saved.get("fx_keys"):
+        return
+    cfg["fx_keys"] = True
+    used = _taken_keys(cfg) | {x["key"] for x in cfg["fx"]["items"] if x["key"]}
+    pref = {i: k for i, _s, _p, k in FX_DEFAULTS}
+    for x in cfg["fx"]["items"]:
+        if x["key"]:
+            continue
+        k = pref[x["id"]] if pref[x["id"]] not in used else next((k for k in HOTKEY_KEYS[::-1] if k not in used and len(k) == 1 and k.isalpha()), "")
+        x["key"] = k
+        if k:
+            used.add(k)
+
+
+def fx_event(fx_id: str, preview: bool = False) -> dict | None:
+    x = next((i for i in CONFIG["fx"]["items"] if i["id"] == fx_id), None)
+    if not x:
+        return None
+    au = CONFIG["audio"]
+    return new_event("fx", fx={**x, "volume": CONFIG["fx"]["volume"], "seed": round(random.random(), 4)},
+                     app=au.get("anim_sound") == "app", out=au.get("out", ""), preview=bool(preview))
+
 
 def _merge(base: dict, saved: dict) -> dict:
     out = {}
@@ -385,6 +450,9 @@ def load_config() -> dict:
                 if al.get("banner") and al.get("anim"):
                     al["banner"] = False
             fix_goals(cfg)
+            fix_fx(cfg)
+            fx_fix_keys(cfg)
+            fx_seed_keys(cfg, saved)
             return cfg
     cfg = _merge(DEFAULT_CONFIG, {})
     cfg["fresh_off"] = True
@@ -393,6 +461,8 @@ def load_config() -> dict:
     cfg["soon_key"] = True
     _keys_for_all(cfg, {})
     _seed_console(cfg, {})
+    fix_fx(cfg)
+    fx_seed_keys(cfg, {})
     return cfg
 
 
@@ -864,6 +934,11 @@ def clean_config(data: dict) -> dict:
     if isinstance(data.get("dance"), dict):
         cfg["dance"] = clean_dance(data["dance"], cfg["dance"])
     dance_fix_keys(cfg)
+    if isinstance(data.get("fx"), dict):  # 👻 efectos
+        cfg["fx"] = {"volume": data["fx"].get("volume", cfg["fx"]["volume"]),
+                     "items": data["fx"].get("items") if isinstance(data["fx"].get("items"), list) else cfg["fx"]["items"]}
+        fix_fx(cfg)
+    fx_fix_keys(cfg)
     actions = data.get("actions")
     if isinstance(actions, dict):
         a = cfg["actions"]
@@ -1332,6 +1407,12 @@ def fire_button(kind: str, item_id: str, preview: bool = False) -> str:
     if kind == "soon":  # 🚀 la tecla de «Ya casi iniciamos» la pone y la quita
         set_soon(not SOON["on"])
         return ""
+    if kind == "fx":  # 👻 efecto de ambiente
+        ev = fx_event(item_id, preview)
+        if not ev:
+            return "No encontré ese efecto."
+        BUS.emit(ev)
+        return ""
     if kind == "dance":  # 💃 live de baile
         err = dance_action(item_id)
         if err.startswith("ASK:"):  # con tecla: la pregunta sale en la ventana de EC-Tok
@@ -1447,6 +1528,20 @@ class Hotkeys:
                     hid += 1
                 else:
                     self.problems[key] = "ocupada"
+        for x in CONFIG["fx"]["items"]:  # 👻 efectos
+            key = x.get("key") or ""
+            if key not in HOTKEY_KEYS:
+                continue
+            vk = self.vk(key)
+            typed = self._typed_char(user32, vk) if not (key.startswith("F") and len(key) > 1) else ""
+            if typed:
+                self.problems[key] = typed
+                continue
+            if user32.RegisterHotKey(None, hid, self.MOD, vk):
+                self.ids[hid] = ("fx", x["id"])
+                hid += 1
+            else:
+                self.problems[key] = "ocupada"
         self.active = True
 
     def _run(self) -> None:
@@ -3591,7 +3686,14 @@ class Handler(BaseHTTPRequestHandler):
             html = (WEB_ROOT / "index.html").read_text(encoding="utf-8").replace('<html lang="es">', f'<html lang="{ui_lang()}">', 1)
             self.send_file(WEB_ROOT / "index.html", html.encode("utf-8"))
         elif path in ("/overlay", "/overlay.html"):
-            self.send_file(WEB_ROOT / "overlay.html")
+            if query.get("w", [""])[0] == "fx":  # 👻 efectos: su propia página (WebGL)
+                self.send_file(WEB_ROOT / "efectos.html")
+            else:
+                self.send_file(WEB_ROOT / "overlay.html")
+        elif path == "/fx.js":
+            self._send_bytes(WEB_ROOT / "fx.js", "text/javascript; charset=utf-8")
+        elif path == "/historial.json":  # 📜 las últimas 4 versiones (tools/build_history.py)
+            self._send_bytes(WEB_ROOT / "historial.json", "application/json; charset=utf-8")
         elif path == "/guia.js":  # 📘 Cómo empezar (los 4 idiomas)
             self._send_bytes(WEB_ROOT / "guia.js", "text/javascript; charset=utf-8")
         elif path == "/overlay-worker.js":
@@ -4237,6 +4339,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"ok": True})
         elif path == "/api/special/stop":
             BUS.emit(new_event("special_stop"))
+            self.send_json({"ok": True})
+        elif path == "/api/fx/stop":  # 👻 quitar el efecto que está saliendo
+            BUS.emit(new_event("fx_stop", preview=bool(data.get("preview"))))
             self.send_json({"ok": True})
         elif path == "/api/sounds/open":
             open_in_explorer(SOUNDS_DIR)
